@@ -1,6 +1,6 @@
 # deepread-hub 项目协作与架构边界约束
 
-本仓库包含严格隔离的三层职责，所有开发与内容生产必须遵守以下边界：
+本仓库包含严格隔离的三层职责，所有开发、内容生产与文档修订必须遵守以下边界：
 
 1. **公开 Web 静态站（`apps/web/` + `content/reading/`）**
    - 仅承载 **产物 1（深度领读）**，构建输出到 `dist/`。
@@ -16,5 +16,10 @@
      - 产物 2：`content/podcast/episodes/<slug>.ts` + `artifacts/<slug>/podcast/script.md`（入 Git，本地工作台展示）
      - 产物 3：`artifacts/<slug>/podcast/{edge,fish}.timings.json`（入 Git）+ `{edge,fish}.mp3`（仅本地，`.gitignore`）
      - 产物 4（规划）：`artifacts/<slug>/video/storyboard.json`（入 Git）+ `frames/*.png` / `final.mp4`（仅本地，`.gitignore`）
-4. **验证命令**
+4. **文档修订准则**
+   - 修订项目规范、技能说明与协作文档时，先明确修订意图，再输出完整新版：
+     - **守界**：讨论过程中的解释说明与举例仅作理解用途，正文保持纯规范表达，不含修订理由、元评论或旧版痕迹。
+     - **转译**：定位需调整的章节或方向后，以目标文档自身的正面规范语言重写，直接融入原有语体结构。
+     - **重建**：以旧版为诊断参考，直接重塑完整自洽的新版全文，不在正文保留修补痕迹或变更记录。
+5. **验证命令**
    - 每次改动后必须保证 `npm run lint`、`npm test`、`npm run build` 全部通过；提交前确认 `git status` 不包含 `.mp3`、`.mp4`、`artifacts/sources/` 或 `video/frames/`。
