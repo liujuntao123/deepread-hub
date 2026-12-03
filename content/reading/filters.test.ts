@@ -102,7 +102,7 @@ test('getOutlineAnchorsForView builds dataset-aware anchors for all registered b
 });
 
 test('all registered books pass structural integrity, provenance, shortLabel, and part filter checks', () => {
-  assert.equal(BOOKS_CATALOG.length, 6);
+  assert.equal(BOOKS_CATALOG.length, 7);
   const expectedSlugs = [
     'amusing-ourselves-to-death',
     'xiangtu-zhongguo',
@@ -110,6 +110,7 @@ test('all registered books pass structural integrity, provenance, shortLabel, an
     'sapiens',
     'homo-deus',
     '21-lessons-for-the-21st-century',
+    'surfaces-and-essences',
   ];
   for (const slug of expectedSlugs) {
     assert.ok(getBookBySlug(BOOKS_CATALOG, slug), `Expected book slug "${slug}" to be registered`);

@@ -6,6 +6,7 @@ import { BOOK_DATASET as PUBLIC_OPINION_DATASET } from './books/public-opinion';
 import { BOOK_DATASET as SAPIENS_DATASET } from './books/sapiens';
 import { BOOK_DATASET as HOMO_DEUS_DATASET } from './books/homo-deus';
 import { BOOK_DATASET as TWENTY_ONE_LESSONS_DATASET } from './books/21-lessons-for-the-21st-century';
+import { BOOK_DATASET as SURFACES_AND_ESSENCES_DATASET } from './books/surfaces-and-essences';
 
 const BOOK_DATASETS_BY_SLUG: Record<string, BookReadingDataset> = {
   'amusing-ourselves-to-death': AMUSING_DATASET,
@@ -14,6 +15,7 @@ const BOOK_DATASETS_BY_SLUG: Record<string, BookReadingDataset> = {
   sapiens: SAPIENS_DATASET,
   'homo-deus': HOMO_DEUS_DATASET,
   '21-lessons-for-the-21st-century': TWENTY_ONE_LESSONS_DATASET,
+  'surfaces-and-essences': SURFACES_AND_ESSENCES_DATASET,
 };
 
 /**

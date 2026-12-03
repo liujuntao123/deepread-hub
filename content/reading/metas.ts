@@ -125,4 +125,24 @@ export const BOOK_CATALOG_METAS: BookCatalogMeta[] = [
       originCounts: { total: 20, original: 0, backTranslation: 20, chineseOriginal: 0 },
     },
   },
+  {
+    slug: 'surfaces-and-essences',
+    title: '《表象与本质》',
+    originalTitle: 'Surfaces and Essences: Analogy as the Fuel and Fire of Thinking',
+    author: '侯世达、桑德尔',
+    translator: '胡海、陈祺、刘健 译',
+    publisherInfo: '浙江人民出版社 / 湛庐文化 2018',
+    publicationYear: '2013',
+    category: '认知科学与思维哲学',
+    readingTimeLabel: '约 32 分钟通读',
+    premiseHook:
+      '为什么计算机算 27×92 只需毫秒、记忆海量无误，却连“酸葡萄”或杨绛一句“南书房行走”都读不懂，而两岁幼童把撕香蕉皮说成“脱衣服”、1905 年爱因斯坦把热辐射比作气体分子，竟用着同一套底层机制？侯世达与桑德尔历时八年双语合著，拆穿“逻辑与盒子分类”的幻觉，证明类比就是人类思维的燃料与火焰。',
+    ultimateThesisText:
+      '人类思维的发动机既不是计算机式的形式逻辑演绎，也不是词典般泾渭分明的“抽屉分类”，而是每时每刻都在无意识运转的“通过类比进行范畴化”——大脑中的每一个概念都由一长串类比生长而成，而每一个当下的理解、言语、决策乃至爱因斯坦式的科学革命，本质上都是在用已知旧经验类比未知新情境，从而穿透表象直击本质；范畴化与作类比原本就是同一枚硬币的两面。',
+    stats: {
+      mapStepCount: 6,
+      chapterCount: 10,
+      originCounts: { total: 20, original: 0, backTranslation: 20, chineseOriginal: 0 },
+    },
+  },
 ];
