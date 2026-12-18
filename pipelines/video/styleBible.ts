@@ -24,13 +24,33 @@ export const DEFAULT_VIDEO_STYLE_BIBLE: VideoStyleBible = {
   },
 };
 
+export const CINEMATIC_DOCUMENTARY_STYLE_BIBLE: VideoStyleBible = {
+  promptPrefix: [
+    'Widescreen 16:9 cinematic historical documentary film still shot on 35mm Kodak Vision3 film, directed in the restrained, atmospheric aesthetic of prestige BBC/A24 visual essays.',
+    'Lighting & atmosphere: rich warm tungsten and chiaroscuro natural window light, subtle volumetric dust motes, deep shadow contrast, filmic amber-and-slate color grading, shallow depth of field with gentle natural bokeh.',
+    'Composition: immersive wide-to-medium narrative framing with authentic period props, human posture, and quiet emotional gravity; keep the top 10% and bottom 15% of the frame slightly darker and uncluttered for clean documentary navigation bar and subtitles.',
+  ].join(' '),
+  promptSuffix: [
+    'Photorealistic cinema cinematography, authentic 35mm film grain, rich tactile materials (wood, paper, wool, brass, glass, warm lamplight).',
+    'STRICTLY NO text, NO letters, NO Chinese characters, NO subtitles, NO UI overlays, NO watermarks, NO borders, NO collage panels, NO cartoon or comic-book drawing lines.',
+  ].join(' '),
+  palette: {
+    paperBg: '#0E0D0C',
+    inkPrimary: '#F7F4EF',
+    accent: '#F59E0B',
+  },
+};
+
 export function composeStyledImagePrompt(
   scenePrompt: string,
   styleBible: VideoStyleBible = DEFAULT_VIDEO_STYLE_BIBLE
 ): string {
+  const isCinema = styleBible.palette.paperBg.toLowerCase().startsWith('#0');
   return [
     styleBible.promptPrefix,
-    `Slide content & Chinese annotations: ${scenePrompt.trim()}`,
+    isCinema
+      ? `Cinematic scene description: ${scenePrompt.trim()}`
+      : `Slide content & Chinese annotations: ${scenePrompt.trim()}`,
     styleBible.promptSuffix,
   ].join('\n\n');
 }

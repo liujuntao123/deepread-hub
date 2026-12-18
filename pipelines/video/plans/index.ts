@@ -1,6 +1,7 @@
 import type { BookVideoPlan } from '../types';
 import { AMUSING_VIDEO_PLAN } from './amusing';
 import { AMUSING_SOLO_VIDEO_PLAN } from './amusingSolo';
+import { SURFACES_SOLO_VIDEO_PLAN } from './surfacesSolo';
 import { XIANGTU_VIDEO_PLAN } from './xiangtuZhongguo';
 
 export const VIDEO_PLANS_BY_BOOK: Record<string, BookVideoPlan> = {
@@ -10,4 +11,5 @@ export const VIDEO_PLANS_BY_BOOK: Record<string, BookVideoPlan> = {
 
 export const SOLO_VIDEO_PLANS_BY_BOOK: Record<string, BookVideoPlan> = {
   [AMUSING_SOLO_VIDEO_PLAN.bookSlug]: AMUSING_SOLO_VIDEO_PLAN,
+  [SURFACES_SOLO_VIDEO_PLAN.bookSlug]: SURFACES_SOLO_VIDEO_PLAN,
 };

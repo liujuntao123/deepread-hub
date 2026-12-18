@@ -131,10 +131,14 @@ function buildBroadcastCues(
   const actTransitions = resolveActTransitionStarts(bookSlug, timingsFile);
   const offsetCycle = [0, 24, 52, 78, 102, 14, 40, 66];
   const lastSegStart = timingsFile.timings[timingsFile.timings.length - 1]?.startSec ?? voiceDurationSec - 45;
+  const outroStart = Math.max(
+    introDur + 10,
+    Math.min(voiceDurationSec - 34, Math.max(lastSegStart, voiceDurationSec - 56))
+  );
 
   actTransitions.forEach((act, idx) => {
     // Skip if too close to intro or outro
-    if (act.startSec < introDur + 15 || act.startSec > lastSegStart - 18) return;
+    if (act.startSec < introDur + 15 || act.startSec > outroStart - 18) return;
     const stingDur = 10.5;
     const rawOffset = offsetCycle[idx % offsetCycle.length];
     const maxOffset = Math.max(0, stemDurations.transition - stingDur - 2);
@@ -152,13 +156,9 @@ function buildBroadcastCues(
     });
   });
 
-  // 3. Outro bed: softly enters on final segment, swells warmly for 4.2s after host's closing line
+  // 3. Outro bed: softly enters on final ~52-56s closing window, swells warmly for 4.2s after host finishes
   const outroTailSec = 4.2;
   const totalOutputDurationSec = Number((voiceDurationSec + outroTailSec).toFixed(2));
-  const outroStart = Math.max(
-    introDur + 10,
-    Math.min(voiceDurationSec - 34, lastSegStart)
-  );
   const outroDur = Number((totalOutputDurationSec - outroStart).toFixed(2));
   cues.push({
     label: 'outro-bed',

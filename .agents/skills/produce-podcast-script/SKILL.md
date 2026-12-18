@@ -21,7 +21,8 @@ description: >-
 
 2. **编写单人节拍演播稿 TS 模块**
    - 参照 [soloTypes.ts](../../../content/podcast/soloTypes.ts) 与标准样本 [amusingSolo.ts](../../../content/podcast/soloEpisodes/amusingSolo.ts)、[xiangtuSolo.ts](../../../content/podcast/soloEpisodes/xiangtuSolo.ts)、[surfacesSolo.ts](../../../content/podcast/soloEpisodes/surfacesSolo.ts)，新建 `content/podcast/soloEpisodes/<camelCaseSlug>Solo.ts`：
-     - 固定 7 幕结构（`act-1` ~ `act-7`），全篇净字数控制在 `3500–8500` 字（典型单集 `5500–7800` 字，约 20–30 分钟）。
+     - 固定 7 幕结构（`act-1` ~ `act-7`），每幕 `title` 凝练为 **4 字精炼短标题** 以适配视频顶部全局章节导航栏；全篇净字数控制在 `3500–8500` 字（典型单集 `5500–7000` 字，约 20–26 分钟）。
+     - **纪录片开场 30 秒钩子**：前 3 秒清晰定调，紧接以反常识设问、先排他再反转或具象历史现场切入，并在正文中善用生活化体感换算与提前回应反驳强化思想张力。
      - 默认声线通过 [voices.ts](../../../content/podcast/voices.ts) 的 `createSoloHost('male' | 'female', ...)` 生成（统一绑定 Fish Audio `s3-pro-free` 男声林舟与女声苏晴参数，后续合成支持 `--voice male|female|both` 自由输出双版本）。
      - **单句级精细拆分**：每个 `SoloBeat` 控制在 `<= 85` 净汉字（理想 `20–65` 字），全篇不少于 `80` 个节拍（典型 `125–190` 拍），确保几乎每句均可独立控制语速、重音与停顿。
      - **真实人声节奏波浪**：全篇语速动态跨度至少 `12%`、不少于 `8` 档语速级别（叙事铺陈 `+2% ~ +7%`，设问扬起 `+1% ~ +5%`，转折刹车 `-1% ~ -7%`，原典精引 `-6% ~ -11%`）；相邻节拍主动形成快慢与轻重交替。

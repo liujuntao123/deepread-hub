@@ -1,51 +1,49 @@
 ---
 name: produce-podcast-video
 description: >-
-  Use this skill when planning, designing, or producing automated podcast videos
-  (Artifact 4) combining HTML+SVG editorial architecture diagrams, GPT Image 2.5
-  hand-drawn scene interludes, and the zero-redundant-frame Remotion + FFmpeg
-  compositor in deepread-hub.
+  Use this skill when planning, designing, or producing automated cinematic
+  documentary podcast videos (Artifact 4) with GPT Image 2.5 film stills,
+  global top chapter navigation bar, subtle Ken Burns motion, movie-dialogue
+  subtitles, and dynamic BGM muxing in deepread-hub.
 ---
 
-# 产物 4：自动化播客视频制作流程（HTML+SVG 架构图 + AI 手绘穿插 + 零冗余帧合成）
+# 产物 4：电影纪录片级播客视频制作流程
 
-基于产物 1~3（领读底本、单人精细节拍演播稿、`beatTimings` 时间戳与成品音频）自动化生产 1920×1080 高频静态切换编辑风播客视频。
+基于产物 1~3（领读底本、纪录片单人演播稿、`beatTimings` 时间戳与动态 BGM 混音音轨）自动化生产 1920×1080 电影纪录片级视觉听书成片。
 
-## 设计文档与数据契约
-- 混合架构与视觉规范：[video-production-design.md](../../../docs/video-production-design.md)
-- AI 穿插图风格圣经：[pipelines/video/styleBible.ts](../../../pipelines/video/styleBible.ts)
-- HTML+SVG 图表组件库：[pipelines/video/remotion/src/DiagramSlides.tsx](../../../pipelines/video/remotion/src/DiagramSlides.tsx)
-- 分镜契约与注册入口：[pipelines/video/types.ts](../../../pipelines/video/types.ts)、[pipelines/video/plans/index.ts](../../../pipelines/video/plans/index.ts)（单人混合范例：[amusingSolo.ts](../../../pipelines/video/plans/amusingSolo.ts)）
+## 设计文档与核心模块
+- 架构与视觉规范：[video-production-design.md](../../../docs/video-production-design.md)
+- 视觉风格圣经：[pipelines/video/styleBible.ts](../../../pipelines/video/styleBible.ts)（主力 `CINEMATIC_DOCUMENTARY_STYLE_BIBLE`）
+- 顶栏叠层与预览合成：[pipelines/video/remotion/src/PodcastVideo.tsx](../../../pipelines/video/remotion/src/PodcastVideo.tsx)
+- 渲染管线与分镜计划：[pipelines/video/render-video.ts](../../../pipelines/video/render-video.ts)、[pipelines/video/plans/index.ts](../../../pipelines/video/plans/index.ts)（范例：[amusingSolo.ts](../../../pipelines/video/plans/amusingSolo.ts)、[surfacesSolo.ts](../../../pipelines/video/plans/surfacesSolo.ts)）
 
 ## 四阶段作业流
 
-1. **阶段 4A：编排高频混合分镜（`solo-storyboard.json`）**
-   - 读取 `content/podcast/soloEpisodes/<camelCaseSlug>Solo.ts` 与 `artifacts/<slug>/podcast/solo-fish.timings.json`（或 `solo-{male,female}-fish.timings.json`）。
-   - 将整期 20–27 分钟播客按意群与节拍细分为 **45–60 页混合 PPT**（平均每 **25–35 秒**切换一页，起止精确到 `startBeatIndex` / `endBeatIndex`）：
-     - **60%–70% 为 HTML+SVG 杂志编辑风知识架构图页**（共 9 类灵活版式：`diagram-comparison` 维度对齐对照、`diagram-flow` 平铺/阶梯因果流、`diagram-mindmap` 放射导图、`diagram-matrix` 网格/Bento 矩阵、`diagram-timeline` 上下交替时间轴、`diagram-data` 环形仪表盘数据卡、`diagram-split` 40/60 非对称跨页、`diagram-visual` 定制矢量概念模型、`diagram-quote` 美术馆海报金句），按需搭配 `paper`/`ivory`/`mist` 画纸质感、`marginNote` 旁注与案例条，避免相邻页视觉重复。
-     - **30%–40% 为 AI 手绘场景穿插页**（`ppt-cover` / `ppt-slide` / `ppt-closing`），专攻文字与框图难以展现的具象历史现场、人物神态与讽刺隐喻画面。
-     - **克制静态过场**：普通翻页 `transition: 'fade'`（`0.30s`），换幕节点 `transition: 'smoothleft'`（`0.36s`）。
-   - 生成并锁定分镜时间轴（同步入 Git）：
+1. **阶段 4A：编排电影叙事分镜计划（`pipelines/video/plans/<slug>Solo.ts`）**
+   - 读取 `content/podcast/soloEpisodes/<camelCaseSlug>Solo.ts` 与对应声线的 `solo[-voice]-fish.timings.json`。
+   - 设置 `styleMode: 'cinema-documentary'`、`subtitleStyle: 'cinema'`、`styleBible: CINEMATIC_DOCUMENTARY_STYLE_BIBLE`，将全片按核心历史现场、人物神态与意象拆分为 **30–38 个电影分镜**（每镜 `35–48s`，起止精确到 `startBeatIndex` / `endBeatIndex`，`layout: 'cinema-frame'`，交替配置 `zoom-in` / `zoom-out` / `pan-left` / `pan-right` 与 `transition: 'fade'`）。
+   - 每条 `imagePrompt` 专注描述具象电影场景、时代道具、人物姿态与光影情绪，**严禁在画面中设计任何文字或边框**。
+   - 在 [plans/index.ts](../../../pipelines/video/plans/index.ts) 注册 `SOLO_VIDEO_PLANS_BY_BOOK`，生成分镜清单（同步入 Git）：
      ```bash
-     npm run video:storyboard -- --book <book-slug> --source solo --provider fish
+     npm run video:storyboard -- --book <book-slug> --source solo [--voice male|female] --provider fish
      ```
 
-2. **阶段 4B：按需生成 AI 手绘穿插帧（`npm run video:image`）**
-   - 仅为配置了 `imageFile` + `imagePrompt` 的穿插场景生成/复用手绘插画（纯 HTML+SVG 架构图页无需调用生图 API）：
+2. **阶段 4B：批量生成 35mm 电影叙事静帧（`npm run video:image`）**
+   - 并发调用 `gpt-image-2.5` 生成全套无字电影静帧至 `artifacts/<slug>/video/frames/cinema-XX.png`（按 `promptHash` 自动缓存）：
      ```bash
-     npm run video:image -- --book <book-slug> --size 1536x1024 --concurrency 3
+     npm run video:image -- --book <book-slug> --source solo [--voice male|female] --size 1536x1024 --concurrency 4
+     ```
+   - 生成完毕后抽检跨幕代表帧，确认整体暗暖胶片色调统一、无意外画内文字或畸变；单镜不满意可加 `--scene cXX --force` 单独重刷。
+
+3. **阶段 4C：合成 1080p 电影成片（`npm run video:render -- --bgm`）**
+   - 自动渲染 7 张透明顶部全局导航栏叠层 PNG，并行执行亚像素 Ken Burns 缓推运镜、`0.72s` 平滑叠化、12–19 字语意边界电影短字幕烧录与动态 BGM 混音封装：
+     ```bash
+     npm run video:render -- --book <book-slug> --source solo [--voice male|female] --bgm --workers 4
      ```
 
-3. **阶段 4C：静态母版快速出图与目视抽检（`--slides-only`）**
-   - 先仅渲染 N 张 1920×1080 静态母版 PNG（约 30–45 秒），目视抽检各类 HTML+SVG 架构图的文字折行、连线对齐、底部字幕安全区与 AI 穿插图的色调一致性：
+4. **阶段 4D：成片抽帧质检与全仓审计**
+   - 使用 `ffprobe` 校验成片音画时长差（`< 0.2s`），抽取跨幕成品帧核对顶部 7 幕导航栏高亮推进、无黑边裁切、字幕可读性与自然断句。
+   - 执行全仓边界校验：
      ```bash
-     npm run video:render -- --book <book-slug> --source solo --slides-only
+     npm run lint && npm test && npm run build && npm run workbench:build && npm run audit
      ```
-
-4. **阶段 4D：并行 FFmpeg 合成与验收（`npm run video:render`）**
-   - 并行合成 `xfade` 静态过场、节拍级圆角暗墨悬浮胶囊字幕与音频封装，输出 `artifacts/<slug>/video/solo-final.mp4`（仅本地保留，`.gitignore`）；追加 `--bgm` 可直接封装动态声景混音版音轨（`*-bgm.mp3`）并自动匹配结尾余韵时长：
-     ```bash
-     npm run video:render -- --book <book-slug> --source solo
-     npm run video:render -- --book <book-slug> --source solo --bgm
-     ```
-   - 核对成片音画时长差（`< 0.2s`）、抽检过渡帧与字幕安全区，最后运行 `npm run lint && npm test && npm run build && npm run audit` 确认全仓无误。

@@ -172,6 +172,8 @@ async function buildSoloStoryboard(params: {
     audioVoice: payload.voice ?? voiceOverride ?? episode.host.voice,
     audioFile,
     timingsFile,
+    ...(plan.styleMode ? { styleMode: plan.styleMode } : {}),
+    ...(plan.subtitleStyle ? { subtitleStyle: plan.subtitleStyle } : {}),
     audioProvider: provider,
     aspectRatio: '16:9',
     fps: 24,
@@ -179,7 +181,7 @@ async function buildSoloStoryboard(params: {
     height: 1080,
     totalDurationSec,
     generatedAt: new Date().toISOString(),
-    styleBible: DEFAULT_VIDEO_STYLE_BIBLE,
+    styleBible: plan.styleBible ?? DEFAULT_VIDEO_STYLE_BIBLE,
     scenes,
   };
 

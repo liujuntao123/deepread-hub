@@ -59,6 +59,8 @@ export interface PodcastVideoProps {
   forceSceneIndex?: number;
   /** When true, omits subtitle overlay so FFmpeg burns styled subtitles cleanly */
   hideSubtitle?: boolean;
+  /** When set, renders ONLY the transparent cinema Top Chapter Bar + bottom scrim PNG for this actId */
+  cinemaNavOverlayActId?: string;
 }
 
 const FONT_SERIF =
@@ -77,6 +79,7 @@ export const PodcastVideo: React.FC<PodcastVideoProps> = ({
   subtitles,
   forceSceneIndex,
   hideSubtitle = false,
+  cinemaNavOverlayActId,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -144,6 +147,116 @@ export const PodcastVideo: React.FC<PodcastVideoProps> = ({
     `
     : '';
 
+  const renderCinemaTopBarAndScrim = (currentActId: string) => {
+    const activeActIdx = Math.max(
+      0,
+      acts.findIndex((a) => a.id === currentActId)
+    );
+    return (
+      <>
+        {/* Top Translucent Global Chapter Navigation Bar */}
+        <div
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            height: 64,
+            background:
+              'linear-gradient(180deg, rgba(10, 10, 13, 0.86) 0%, rgba(10, 10, 13, 0.70) 100%)',
+            borderBottom: '1px solid rgba(255, 255, 255, 0.14)',
+            display: 'grid',
+            gridTemplateColumns: `repeat(${Math.max(1, acts.length)}, 1fr)`,
+            alignItems: 'stretch',
+            zIndex: 20,
+          }}
+        >
+          {acts.map((act, idx) => {
+            const isCurrent = idx === activeActIdx;
+            const isPast = idx < activeActIdx;
+            return (
+              <div
+                key={act.id}
+                style={{
+                  position: 'relative',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  borderRight:
+                    idx < acts.length - 1 ? '1px solid rgba(255, 255, 255, 0.13)' : 'none',
+                  background: isCurrent
+                    ? 'linear-gradient(180deg, rgba(245, 158, 11, 0.16) 0%, rgba(245, 158, 11, 0.04) 100%)'
+                    : 'transparent',
+                }}
+              >
+                <span
+                  style={{
+                    fontFamily: FONT_SANS,
+                    fontSize: isCurrent ? 25 : 23,
+                    fontWeight: isCurrent ? 700 : 500,
+                    letterSpacing: '0.1em',
+                    color: isCurrent
+                      ? '#FFFFFF'
+                      : isPast
+                        ? 'rgba(255, 255, 255, 0.60)'
+                        : 'rgba(255, 255, 255, 0.42)',
+                    textShadow: isCurrent ? '0 1px 10px rgba(0,0,0,0.65)' : 'none',
+                  }}
+                >
+                  {act.title}
+                </span>
+                {isCurrent ? (
+                  <div
+                    style={{
+                      position: 'absolute',
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      height: 3.5,
+                      background: 'linear-gradient(90deg, #F59E0B 0%, #FDE68A 50%, #F59E0B 100%)',
+                      boxShadow: '0 0 12px rgba(245, 158, 11, 0.7)',
+                    }}
+                  />
+                ) : null}
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Subtle Bottom Subtitle Scrim for Cinema Readability */}
+        <div
+          style={{
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: 168,
+            background:
+              'linear-gradient(0deg, rgba(6, 6, 8, 0.66) 0%, rgba(6, 6, 8, 0.24) 48%, rgba(6, 6, 8, 0) 100%)',
+            pointerEvents: 'none',
+            zIndex: 15,
+          }}
+        />
+      </>
+    );
+  };
+
+  if (cinemaNavOverlayActId) {
+    return (
+      <AbsoluteFill
+        style={{
+          backgroundColor: 'transparent',
+          fontFamily: FONT_SANS,
+          position: 'relative',
+          overflow: 'hidden',
+        }}
+      >
+        {fontFaceCss ? <style>{fontFaceCss}</style> : null}
+        {renderCinemaTopBarAndScrim(cinemaNavOverlayActId)}
+      </AbsoluteFill>
+    );
+  }
+
   return (
     <AbsoluteFill
       style={{
@@ -173,7 +286,27 @@ export const PodcastVideo: React.FC<PodcastVideoProps> = ({
           flexDirection: 'column',
         }}
       >
-        {isDiagramSlide && activeScene?.diagram ? (
+        {layout === 'cinema-frame' && activeScene?.imageFile ? (
+          <div
+            style={{
+              width: '100%',
+              height: '100%',
+              backgroundColor: '#0B0B0D',
+              position: 'relative',
+              overflow: 'hidden',
+            }}
+          >
+            <Img
+              src={`${assetBaseUrl}/video/frames/${activeScene.imageFile}`}
+              style={{
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
+              }}
+            />
+            {renderCinemaTopBarAndScrim(activeScene.actId)}
+          </div>
+        ) : isDiagramSlide && activeScene?.diagram ? (
           <DiagramSlide
             layout={layout}
             diagram={activeScene.diagram}

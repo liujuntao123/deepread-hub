@@ -82,6 +82,8 @@ async function runSingleGeneration(args: string[]) {
 
 async function runStoryboardBatch(args: string[], bookSlug: string) {
   const onlyScene = readArg(args, '--scene');
+  const sourceArg = readArg(args, '--source') ?? 'dual';
+  const voiceArg = readArg(args, '--voice') ?? 'default';
   const force = args.includes('--force');
   const size = readArg(args, '--size') ?? '1536x1024';
   const concurrency = Math.max(
@@ -89,7 +91,10 @@ async function runStoryboardBatch(args: string[], bookSlug: string) {
     Math.min(6, Number.parseInt(readArg(args, '--concurrency') ?? '3', 10) || 3)
   );
   const videoDir = path.resolve(process.cwd(), 'artifacts', bookSlug, 'video');
-  const storyboardPath = path.join(videoDir, 'storyboard.json');
+  const isSolo = sourceArg === 'solo';
+  const voiceSuffix = isSolo && (voiceArg === 'male' || voiceArg === 'female') ? `-${voiceArg}` : '';
+  const storyboardFilename = isSolo ? `solo${voiceSuffix}-storyboard.json` : 'storyboard.json';
+  const storyboardPath = path.join(videoDir, storyboardFilename);
   const framesDir = path.join(videoDir, 'frames');
 
   const raw = await fs.readFile(storyboardPath, 'utf8');
@@ -176,7 +181,7 @@ async function runStoryboardBatch(args: string[], bookSlug: string) {
 
   await Promise.all(workers);
   await saveChain;
-  console.log(`[updated] artifacts/${bookSlug}/video/storyboard.json (promptHash synced)`);
+  console.log(`[updated] artifacts/${bookSlug}/video/${storyboardFilename} (promptHash synced)`);
 }
 
 async function main() {

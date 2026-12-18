@@ -8,6 +8,7 @@ export type VideoAudioSource = 'dual' | 'solo';
 export type VideoTransitionKind = 'fade' | 'smoothleft' | 'dissolve' | 'none';
 
 export type VideoSceneLayout =
+  | 'cinema-frame'
   | 'ppt-cover'
   | 'ppt-slide'
   | 'ppt-quote'
@@ -252,10 +253,16 @@ export interface DeclarativeVideoScene {
   overlay?: VideoSceneOverlay;
 }
 
+export type VideoStyleMode = 'hybrid-ppt' | 'cinema-documentary';
+export type VideoSubtitleStyle = 'pill' | 'cinema';
+
 export interface BookVideoPlan {
   bookSlug: string;
   /** Whether this plan addresses dual-host segments or solo beat-level segments */
   audioSource?: VideoAudioSource;
+  styleMode?: VideoStyleMode;
+  subtitleStyle?: VideoSubtitleStyle;
+  styleBible?: VideoStyleBible;
   scenes: DeclarativeVideoScene[];
 }
 
@@ -270,6 +277,8 @@ export interface VideoStoryboard {
   audioFile?: string;
   /** Filename under artifacts/<slug>/podcast/, e.g. "solo-fish.timings.json" */
   timingsFile?: string;
+  styleMode?: VideoStyleMode;
+  subtitleStyle?: VideoSubtitleStyle;
   audioProvider: PodcastTtsProvider;
   aspectRatio: VideoAspectRatio;
   fps: number;

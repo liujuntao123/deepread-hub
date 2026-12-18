@@ -183,8 +183,9 @@ async function auditSoloTracks(bookSlug: string): Promise<string> {
 
 async function auditVideo(bookSlug: string): Promise<string> {
   const vDir = path.join(process.cwd(), 'artifacts', bookSlug, 'video');
-  const hasStoryboard = await pathExists(path.join(vDir, 'storyboard.json'));
-  const hasFinal = await pathExists(path.join(vDir, 'final.mp4'));
+  const entries = (await pathExists(vDir)) ? await fs.readdir(vDir) : [];
+  const hasStoryboard = entries.some((f) => f.endsWith('storyboard.json'));
+  const hasFinal = entries.some((f) => f.endsWith('final.mp4'));
   const frames = await listFilesRecursive(path.join(vDir, 'frames'));
   const pngCount = frames.filter((f) => f.endsWith('.png')).length;
 
