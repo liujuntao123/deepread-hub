@@ -5,6 +5,8 @@ import { promisify } from 'node:util';
 import { BOOKS_CATALOG } from '../content/reading/registry.ts';
 import { getPodcastEpisodeByBookSlug } from '../content/podcast/registry.ts';
 import { countSpokenCharacters } from '../content/podcast/script.ts';
+import { getSoloPodcastEpisodeByBookSlug } from '../content/podcast/soloRegistry.ts';
+import { countSoloSpokenCharacters } from '../content/podcast/soloScript.ts';
 import type { BookEntry } from '../content/reading/types.ts';
 import type { PodcastEpisode, PodcastTtsProvider } from '../content/podcast/types.ts';
 
@@ -153,6 +155,32 @@ async function auditTrack(
   };
 }
 
+async function auditSoloTracks(bookSlug: string): Promise<string> {
+  const soloEp = getSoloPodcastEpisodeByBookSlug(bookSlug);
+  const pDir = path.join(process.cwd(), 'artifacts', bookSlug, 'podcast');
+  if (!soloEp) return '未建稿';
+
+  const stems = [
+    { stem: 'solo-male-fish', label: '男声' },
+    { stem: 'solo-female-fish', label: '女声' },
+    { stem: 'solo-fish', label: soloEp.host.voice === 'female' ? '女声' : '男声' },
+  ];
+
+  const ready: string[] = [];
+  for (const item of stems) {
+    const mp3Ok = await pathExists(path.join(pDir, `${item.stem}.mp3`));
+    const timOk = await pathExists(path.join(pDir, `${item.stem}.timings.json`));
+    if (mp3Ok && timOk) {
+      const raw = await fs.readFile(path.join(pDir, `${item.stem}.timings.json`), 'utf8');
+      const parsed = JSON.parse(raw) as { durationSec?: number };
+      const mins = typeof parsed.durationSec === 'number' ? `${(parsed.durationSec / 60).toFixed(1)}m` : '✓';
+      ready.push(`${item.label}(${mins})`);
+    }
+  }
+  const chars = countSoloSpokenCharacters(soloEp.segments);
+  return ready.length > 0 ? `${chars}字/${ready.join('+')}` : `${chars}字/待合成`;
+}
+
 async function auditVideo(bookSlug: string): Promise<string> {
   const vDir = path.join(process.cwd(), 'artifacts', bookSlug, 'video');
   const hasStoryboard = await pathExists(path.join(vDir, 'storyboard.json'));
@@ -172,9 +200,9 @@ async function main() {
 
   console.log('\n=== deepread-hub 全仓产物与工程边界审计 ===\n');
   console.log(
-    `${'书目 Slug'.padEnd(32)} | ${'原稿'.padEnd(4)} | ${'产物1(章/原句)'.padEnd(13)} | ${'产物2(TS/MD)'.padEnd(14)} | ${'产物3(Edge)'.padEnd(20)} | ${'产物3(Fish)'.padEnd(20)} | 产物4`
+    `${'书目 Slug'.padEnd(32)} | ${'原稿'.padEnd(4)} | ${'产物1(章/原句)'.padEnd(13)} | ${'单人播客(主线)'.padEnd(20)} | ${'双人(Edge)'.padEnd(18)} | ${'双人(Fish)'.padEnd(18)} | 产物4`
   );
-  console.log('-'.repeat(126));
+  console.log('-'.repeat(132));
 
   const registeredSlugs = new Set(BOOKS_CATALOG.map((b) => b.slug));
 
@@ -182,7 +210,7 @@ async function main() {
     const srcOk = await pathExists(path.join(root, 'artifacts', 'sources', `${book.slug}.md`));
     const readingAudit = await auditReadingSourceFidelity(root, book);
     const ep = getPodcastEpisodeByBookSlug(book.slug);
-    const mdOk = await pathExists(path.join(root, 'artifacts', book.slug, 'podcast', 'script.md'));
+    const soloSummary = await auditSoloTracks(book.slug);
 
     const edge = await auditTrack(book.slug, 'edge', ep);
     const fish = await auditTrack(book.slug, 'fish', ep);
@@ -194,10 +222,9 @@ async function main() {
       ? `${readingAudit.matchedCount}/${book.dataset.keyInsights.length}`
       : `${book.dataset.keyInsights.length}句`;
     const a1 = `${book.dataset.chapters.length}章/${quoteBadge}`;
-    const a2 = ep ? `${countSpokenCharacters(ep.segments)}字/${mdOk ? 'MD✓' : '无MD'}` : '待创作';
 
     console.log(
-      `${book.slug.padEnd(32)} | ${(srcOk ? '✓' : '✗').padEnd(4)} | ${a1.padEnd(13)} | ${a2.padEnd(14)} | ${edge.summary.padEnd(20)} | ${fish.summary.padEnd(20)} | ${videoSummary}`
+      `${book.slug.padEnd(32)} | ${(srcOk ? '✓' : '✗').padEnd(4)} | ${a1.padEnd(13)} | ${soloSummary.padEnd(20)} | ${edge.summary.padEnd(18)} | ${fish.summary.padEnd(18)} | ${videoSummary}`
     );
   }
 

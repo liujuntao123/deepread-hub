@@ -16,11 +16,10 @@ description: >-
    ```bash
    npm run audit
    ```
-   自动输出 6 本书（及后续新增书目）的：
+   自动输出全书目的：
    - 原书底本（`artifacts/sources/<slug>.md`）
-   - 产物 1（章节数 / Key20 数）
-   - 产物 2（TS 演播稿字数 & `script.md` 同步状态）
-   - 产物 3（Edge / Fish 时长、体积、语速告警与 timings 段落数对齐检查）
+   - 产物 1（章节数 / Key20 原文核验数）
+   - 产物 2 & 3 单人播客主线（演播稿字数、男声/女声成品就绪时长）及历史双人音轨状态
    - 产物 4（分镜 / 生图帧数 / 成片状态）
    - 公开站隔离性检查（`apps/web/`、`content/reading/` 与 `dist/`）及 Git 忽略边界校验。
 
@@ -30,5 +29,5 @@ description: >-
    ```
 
 3. **异常修复提示**
-   - 如 `script.md` 缺失或过期，执行 `npm run podcast:export`。
-   - 如某音轨缺失，按需使用 `produce-podcast-audio` 补齐。
+   - 如 `solo-script.md` 或 `script.md` 缺失/过期，执行 `npm run podcast:export`。
+   - 如单人男声/女声音轨缺失，按 `produce-podcast-audio` 流程使用 `npm run podcast:solo -- --book <slug> --voice both --provider fish` 补齐。

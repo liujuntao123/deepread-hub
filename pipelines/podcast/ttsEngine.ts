@@ -293,7 +293,7 @@ async function synthesizeFishSpeechBuffer(
       headers: {
         Authorization: `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
-        model: 's2.1-pro-free',
+        model: 's3-pro-free',
       },
       body: JSON.stringify({
         text,
@@ -353,7 +353,7 @@ export async function synthesizePodcastEpisode(
   }
 
   if (provider === 'fish' && !isFishApiKeyConfigured()) {
-    throw new Error('FISH_API_KEY 尚未配置，无法调用 Fish Audio s2.1-pro-free API。');
+    throw new Error('FISH_API_KEY 尚未配置，无法调用 Fish Audio s3-pro-free API。');
   }
 
   const fishApiKey = process.env.FISH_API_KEY?.trim() ?? '';
@@ -574,7 +574,7 @@ export async function synthesizePodcastEpisode(
     const modelName =
       provider === 'edge'
         ? `Edge TTS (${episode.hosts.A.edgeVoice} + ${episode.hosts.B.edgeVoice})`
-        : `Fish Audio s2.1-pro-free (${episode.hosts.A.fishVoiceTitle} × ${episode.hosts.B.fishVoiceTitle})`;
+        : `Fish Audio s3-pro-free (${episode.hosts.A.fishVoiceTitle} × ${episode.hosts.B.fishVoiceTitle})`;
 
     const timingsPayload: TimingsFilePayload = {
       bookSlug: episode.bookSlug,
@@ -588,7 +588,7 @@ export async function synthesizePodcastEpisode(
 
     return {
       provider,
-      label: provider === 'edge' ? 'Edge TTS' : 'Fish Audio s2.1-pro-free',
+      label: provider === 'edge' ? 'Edge TTS' : 'Fish Audio s3-pro-free',
       modelName,
       available: true,
       audioUrl: `/${episode.bookSlug}/podcast/${outFilenames.mp3}`,
@@ -610,11 +610,11 @@ async function readTrackState(
   const filenames = getTrackFilenames(provider);
   const mp3Path = path.join(podcastDir, filenames.mp3);
   const timingsPath = path.join(podcastDir, filenames.timings);
-  const label = provider === 'edge' ? 'Edge TTS' : 'Fish Audio s2.1-pro-free';
+  const label = provider === 'edge' ? 'Edge TTS' : 'Fish Audio s3-pro-free';
   const defaultModelName =
     provider === 'edge'
       ? `Edge TTS (${episode.hosts.A.edgeVoice} + ${episode.hosts.B.edgeVoice})`
-      : `Fish Audio s2.1-pro-free (${episode.hosts.A.fishVoiceTitle} × ${episode.hosts.B.fishVoiceTitle})`;
+      : `Fish Audio s3-pro-free (${episode.hosts.A.fishVoiceTitle} × ${episode.hosts.B.fishVoiceTitle})`;
 
   try {
     const stat = await fs.stat(mp3Path);

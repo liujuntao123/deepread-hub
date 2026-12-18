@@ -1,0 +1,1612 @@
+{
+  "bookSlug": "xiangtu-zhongguo",
+  "format": "solo",
+  "provider": "fish",
+  "modelName": "Fish Audio s3-pro-free Solo (金)",
+  "generatedAt": "2026-12-18T07:40:35.929Z",
+  "durationSec": 1637.35,
+  "timings": [
+    {
+      "segmentId": "xt-seg-01",
+      "startSec": 0.4,
+      "endSec": 88.41,
+      "durationSec": 88.01
+    },
+    {
+      "segmentId": "xt-seg-02",
+      "startSec": 89.01,
+      "endSec": 202.01,
+      "durationSec": 113
+    },
+    {
+      "segmentId": "xt-seg-03",
+      "startSec": 202.57,
+      "endSec": 321.25,
+      "durationSec": 118.68
+    },
+    {
+      "segmentId": "xt-seg-04",
+      "startSec": 322.63,
+      "endSec": 471.63,
+      "durationSec": 149
+    },
+    {
+      "segmentId": "xt-seg-05",
+      "startSec": 472.33,
+      "endSec": 577.38,
+      "durationSec": 105.05
+    },
+    {
+      "segmentId": "xt-seg-06",
+      "startSec": 578.78,
+      "endSec": 679.85,
+      "durationSec": 101.07
+    },
+    {
+      "segmentId": "xt-seg-07",
+      "startSec": 680.41,
+      "endSec": 786.19,
+      "durationSec": 105.78
+    },
+    {
+      "segmentId": "xt-seg-08",
+      "startSec": 787.59,
+      "endSec": 897.51,
+      "durationSec": 109.91
+    },
+    {
+      "segmentId": "xt-seg-09",
+      "startSec": 898.19,
+      "endSec": 1021.74,
+      "durationSec": 123.55
+    },
+    {
+      "segmentId": "xt-seg-10",
+      "startSec": 1023.14,
+      "endSec": 1149.43,
+      "durationSec": 126.3
+    },
+    {
+      "segmentId": "xt-seg-11",
+      "startSec": 1150.09,
+      "endSec": 1250.35,
+      "durationSec": 100.26
+    },
+    {
+      "segmentId": "xt-seg-12",
+      "startSec": 1251.75,
+      "endSec": 1341.09,
+      "durationSec": 89.34
+    },
+    {
+      "segmentId": "xt-seg-13",
+      "startSec": 1341.83,
+      "endSec": 1417.78,
+      "durationSec": 75.95
+    },
+    {
+      "segmentId": "xt-seg-14",
+      "startSec": 1419.2,
+      "endSec": 1541.96,
+      "durationSec": 122.76
+    },
+    {
+      "segmentId": "xt-seg-15",
+      "startSec": 1542.7,
+      "endSec": 1636.49,
+      "durationSec": 93.79
+    }
+  ],
+  "beatTimings": [
+    {
+      "segmentId": "xt-seg-01",
+      "beatIndex": 0,
+      "role": "narrative",
+      "ratePercent": -3,
+      "pauseAfterMs": 440,
+      "startSec": 0.4,
+      "endSec": 2.89,
+      "durationSec": 2.49
+    },
+    {
+      "segmentId": "xt-seg-01",
+      "beatIndex": 1,
+      "role": "emphasis",
+      "ratePercent": -5,
+      "pauseAfterMs": 700,
+      "startSec": 3.33,
+      "endSec": 13.04,
+      "durationSec": 9.71
+    },
+    {
+      "segmentId": "xt-seg-01",
+      "beatIndex": 2,
+      "role": "narrative",
+      "ratePercent": 3,
+      "pauseAfterMs": 380,
+      "startSec": 13.74,
+      "endSec": 17.39,
+      "durationSec": 3.65
+    },
+    {
+      "segmentId": "xt-seg-01",
+      "beatIndex": 3,
+      "role": "narrative",
+      "ratePercent": 5,
+      "pauseAfterMs": 420,
+      "startSec": 17.77,
+      "endSec": 30.42,
+      "durationSec": 12.65
+    },
+    {
+      "segmentId": "xt-seg-01",
+      "beatIndex": 4,
+      "role": "aside",
+      "ratePercent": 3,
+      "pauseAfterMs": 560,
+      "startSec": 30.84,
+      "endSec": 44.64,
+      "durationSec": 13.8
+    },
+    {
+      "segmentId": "xt-seg-01",
+      "beatIndex": 5,
+      "role": "pivot",
+      "ratePercent": -2,
+      "pauseAfterMs": 440,
+      "startSec": 45.2,
+      "endSec": 51.78,
+      "durationSec": 6.58
+    },
+    {
+      "segmentId": "xt-seg-01",
+      "beatIndex": 6,
+      "role": "emphasis",
+      "ratePercent": -4,
+      "pauseAfterMs": 620,
+      "startSec": 52.22,
+      "endSec": 65.86,
+      "durationSec": 13.64
+    },
+    {
+      "segmentId": "xt-seg-01",
+      "beatIndex": 7,
+      "role": "aside",
+      "ratePercent": 2,
+      "pauseAfterMs": 360,
+      "startSec": 66.48,
+      "endSec": 80.68,
+      "durationSec": 14.2
+    },
+    {
+      "segmentId": "xt-seg-01",
+      "beatIndex": 8,
+      "role": "aside",
+      "ratePercent": 0,
+      "pauseAfterMs": 600,
+      "startSec": 81.04,
+      "endSec": 88.41,
+      "durationSec": 7.37
+    },
+    {
+      "segmentId": "xt-seg-02",
+      "beatIndex": 0,
+      "role": "question",
+      "ratePercent": 3,
+      "pauseAfterMs": 480,
+      "startSec": 89.01,
+      "endSec": 94.72,
+      "durationSec": 5.71
+    },
+    {
+      "segmentId": "xt-seg-02",
+      "beatIndex": 1,
+      "role": "narrative",
+      "ratePercent": 5,
+      "pauseAfterMs": 360,
+      "startSec": 95.2,
+      "endSec": 103.8,
+      "durationSec": 8.6
+    },
+    {
+      "segmentId": "xt-seg-02",
+      "beatIndex": 2,
+      "role": "narrative",
+      "ratePercent": 2,
+      "pauseAfterMs": 520,
+      "startSec": 104.16,
+      "endSec": 115.69,
+      "durationSec": 11.53
+    },
+    {
+      "segmentId": "xt-seg-02",
+      "beatIndex": 3,
+      "role": "narrative",
+      "ratePercent": 4,
+      "pauseAfterMs": 440,
+      "startSec": 116.21,
+      "endSec": 129.5,
+      "durationSec": 13.29
+    },
+    {
+      "segmentId": "xt-seg-02",
+      "beatIndex": 4,
+      "role": "quote",
+      "ratePercent": -8,
+      "pauseAfterMs": 820,
+      "startSec": 129.94,
+      "endSec": 143.86,
+      "durationSec": 13.92
+    },
+    {
+      "segmentId": "xt-seg-02",
+      "beatIndex": 5,
+      "role": "emphasis",
+      "ratePercent": -3,
+      "pauseAfterMs": 480,
+      "startSec": 144.68,
+      "endSec": 157.05,
+      "durationSec": 12.36
+    },
+    {
+      "segmentId": "xt-seg-02",
+      "beatIndex": 6,
+      "role": "narrative",
+      "ratePercent": 5,
+      "pauseAfterMs": 460,
+      "startSec": 157.53,
+      "endSec": 171.22,
+      "durationSec": 13.69
+    },
+    {
+      "segmentId": "xt-seg-02",
+      "beatIndex": 7,
+      "role": "narrative",
+      "ratePercent": 2,
+      "pauseAfterMs": 380,
+      "startSec": 171.68,
+      "endSec": 181.66,
+      "durationSec": 9.99
+    },
+    {
+      "segmentId": "xt-seg-02",
+      "beatIndex": 8,
+      "role": "aside",
+      "ratePercent": 2,
+      "pauseAfterMs": 320,
+      "startSec": 182.04,
+      "endSec": 189.4,
+      "durationSec": 7.35
+    },
+    {
+      "segmentId": "xt-seg-02",
+      "beatIndex": 9,
+      "role": "aside",
+      "ratePercent": 3,
+      "pauseAfterMs": 560,
+      "startSec": 189.72,
+      "endSec": 202.01,
+      "durationSec": 12.3
+    },
+    {
+      "segmentId": "xt-seg-03",
+      "beatIndex": 0,
+      "role": "pivot",
+      "ratePercent": 0,
+      "pauseAfterMs": 400,
+      "startSec": 202.57,
+      "endSec": 208.07,
+      "durationSec": 5.5
+    },
+    {
+      "segmentId": "xt-seg-03",
+      "beatIndex": 1,
+      "role": "narrative",
+      "ratePercent": 5,
+      "pauseAfterMs": 340,
+      "startSec": 208.47,
+      "endSec": 216.86,
+      "durationSec": 8.39
+    },
+    {
+      "segmentId": "xt-seg-03",
+      "beatIndex": 2,
+      "role": "narrative",
+      "ratePercent": 4,
+      "pauseAfterMs": 480,
+      "startSec": 217.2,
+      "endSec": 230.22,
+      "durationSec": 13.02
+    },
+    {
+      "segmentId": "xt-seg-03",
+      "beatIndex": 3,
+      "role": "emphasis",
+      "ratePercent": -5,
+      "pauseAfterMs": 500,
+      "startSec": 230.7,
+      "endSec": 235.56,
+      "durationSec": 4.86
+    },
+    {
+      "segmentId": "xt-seg-03",
+      "beatIndex": 4,
+      "role": "question",
+      "ratePercent": 3,
+      "pauseAfterMs": 460,
+      "startSec": 236.06,
+      "endSec": 244.39,
+      "durationSec": 8.33
+    },
+    {
+      "segmentId": "xt-seg-03",
+      "beatIndex": 5,
+      "role": "narrative",
+      "ratePercent": 4,
+      "pauseAfterMs": 360,
+      "startSec": 244.85,
+      "endSec": 256.04,
+      "durationSec": 11.19
+    },
+    {
+      "segmentId": "xt-seg-03",
+      "beatIndex": 6,
+      "role": "aside",
+      "ratePercent": 3,
+      "pauseAfterMs": 520,
+      "startSec": 256.4,
+      "endSec": 270.07,
+      "durationSec": 13.67
+    },
+    {
+      "segmentId": "xt-seg-03",
+      "beatIndex": 7,
+      "role": "question",
+      "ratePercent": 3,
+      "pauseAfterMs": 560,
+      "startSec": 270.59,
+      "endSec": 278.92,
+      "durationSec": 8.33
+    },
+    {
+      "segmentId": "xt-seg-03",
+      "beatIndex": 8,
+      "role": "aside",
+      "ratePercent": 4,
+      "pauseAfterMs": 340,
+      "startSec": 279.48,
+      "endSec": 290.4,
+      "durationSec": 10.92
+    },
+    {
+      "segmentId": "xt-seg-03",
+      "beatIndex": 9,
+      "role": "aside",
+      "ratePercent": 2,
+      "pauseAfterMs": 540,
+      "startSec": 290.74,
+      "endSec": 298.22,
+      "durationSec": 7.48
+    },
+    {
+      "segmentId": "xt-seg-03",
+      "beatIndex": 10,
+      "role": "emphasis",
+      "ratePercent": -4,
+      "pauseAfterMs": 520,
+      "startSec": 298.76,
+      "endSec": 312.24,
+      "durationSec": 13.48
+    },
+    {
+      "segmentId": "xt-seg-03",
+      "beatIndex": 11,
+      "role": "reflection",
+      "ratePercent": -6,
+      "pauseAfterMs": 1380,
+      "startSec": 312.76,
+      "endSec": 321.25,
+      "durationSec": 8.5
+    },
+    {
+      "segmentId": "xt-seg-04",
+      "beatIndex": 0,
+      "role": "pivot",
+      "ratePercent": -2,
+      "pauseAfterMs": 440,
+      "startSec": 322.63,
+      "endSec": 328.62,
+      "durationSec": 5.99
+    },
+    {
+      "segmentId": "xt-seg-04",
+      "beatIndex": 1,
+      "role": "question",
+      "ratePercent": 3,
+      "pauseAfterMs": 620,
+      "startSec": 329.06,
+      "endSec": 338.21,
+      "durationSec": 9.14
+    },
+    {
+      "segmentId": "xt-seg-04",
+      "beatIndex": 2,
+      "role": "narrative",
+      "ratePercent": 5,
+      "pauseAfterMs": 380,
+      "startSec": 338.83,
+      "endSec": 352.52,
+      "durationSec": 13.69
+    },
+    {
+      "segmentId": "xt-seg-04",
+      "beatIndex": 3,
+      "role": "narrative",
+      "ratePercent": 5,
+      "pauseAfterMs": 440,
+      "startSec": 352.9,
+      "endSec": 368.04,
+      "durationSec": 15.14
+    },
+    {
+      "segmentId": "xt-seg-04",
+      "beatIndex": 4,
+      "role": "emphasis",
+      "ratePercent": -4,
+      "pauseAfterMs": 520,
+      "startSec": 368.48,
+      "endSec": 379.08,
+      "durationSec": 10.6
+    },
+    {
+      "segmentId": "xt-seg-04",
+      "beatIndex": 5,
+      "role": "pivot",
+      "ratePercent": -2,
+      "pauseAfterMs": 520,
+      "startSec": 379.6,
+      "endSec": 394.12,
+      "durationSec": 14.52
+    },
+    {
+      "segmentId": "xt-seg-04",
+      "beatIndex": 6,
+      "role": "narrative",
+      "ratePercent": 4,
+      "pauseAfterMs": 460,
+      "startSec": 394.64,
+      "endSec": 410.71,
+      "durationSec": 16.07
+    },
+    {
+      "segmentId": "xt-seg-04",
+      "beatIndex": 7,
+      "role": "pivot",
+      "ratePercent": -4,
+      "pauseAfterMs": 500,
+      "startSec": 411.17,
+      "endSec": 417.36,
+      "durationSec": 6.18
+    },
+    {
+      "segmentId": "xt-seg-04",
+      "beatIndex": 8,
+      "role": "quote",
+      "ratePercent": -9,
+      "pauseAfterMs": 840,
+      "startSec": 417.86,
+      "endSec": 428.61,
+      "durationSec": 10.75
+    },
+    {
+      "segmentId": "xt-seg-04",
+      "beatIndex": 9,
+      "role": "narrative",
+      "ratePercent": 2,
+      "pauseAfterMs": 360,
+      "startSec": 429.45,
+      "endSec": 435.34,
+      "durationSec": 5.89
+    },
+    {
+      "segmentId": "xt-seg-04",
+      "beatIndex": 10,
+      "role": "narrative",
+      "ratePercent": 5,
+      "pauseAfterMs": 500,
+      "startSec": 435.7,
+      "endSec": 450.77,
+      "durationSec": 15.07
+    },
+    {
+      "segmentId": "xt-seg-04",
+      "beatIndex": 11,
+      "role": "emphasis",
+      "ratePercent": -3,
+      "pauseAfterMs": 420,
+      "startSec": 451.27,
+      "endSec": 460.1,
+      "durationSec": 8.83
+    },
+    {
+      "segmentId": "xt-seg-04",
+      "beatIndex": 12,
+      "role": "reflection",
+      "ratePercent": -5,
+      "pauseAfterMs": 700,
+      "startSec": 460.52,
+      "endSec": 471.63,
+      "durationSec": 11.11
+    },
+    {
+      "segmentId": "xt-seg-05",
+      "beatIndex": 0,
+      "role": "pivot",
+      "ratePercent": -3,
+      "pauseAfterMs": 460,
+      "startSec": 472.33,
+      "endSec": 477.08,
+      "durationSec": 4.75
+    },
+    {
+      "segmentId": "xt-seg-05",
+      "beatIndex": 1,
+      "role": "narrative",
+      "ratePercent": 4,
+      "pauseAfterMs": 340,
+      "startSec": 477.54,
+      "endSec": 487.71,
+      "durationSec": 10.17
+    },
+    {
+      "segmentId": "xt-seg-05",
+      "beatIndex": 2,
+      "role": "narrative",
+      "ratePercent": 2,
+      "pauseAfterMs": 460,
+      "startSec": 488.05,
+      "endSec": 495,
+      "durationSec": 6.95
+    },
+    {
+      "segmentId": "xt-seg-05",
+      "beatIndex": 3,
+      "role": "narrative",
+      "ratePercent": 3,
+      "pauseAfterMs": 360,
+      "startSec": 495.46,
+      "endSec": 508.04,
+      "durationSec": 12.58
+    },
+    {
+      "segmentId": "xt-seg-05",
+      "beatIndex": 4,
+      "role": "emphasis",
+      "ratePercent": -2,
+      "pauseAfterMs": 500,
+      "startSec": 508.4,
+      "endSec": 516.88,
+      "durationSec": 8.47
+    },
+    {
+      "segmentId": "xt-seg-05",
+      "beatIndex": 5,
+      "role": "question",
+      "ratePercent": 3,
+      "pauseAfterMs": 600,
+      "startSec": 517.38,
+      "endSec": 530.24,
+      "durationSec": 12.86
+    },
+    {
+      "segmentId": "xt-seg-05",
+      "beatIndex": 6,
+      "role": "emphasis",
+      "ratePercent": -3,
+      "pauseAfterMs": 580,
+      "startSec": 530.84,
+      "endSec": 545.61,
+      "durationSec": 14.78
+    },
+    {
+      "segmentId": "xt-seg-05",
+      "beatIndex": 7,
+      "role": "quote",
+      "ratePercent": -9,
+      "pauseAfterMs": 780,
+      "startSec": 546.19,
+      "endSec": 556.07,
+      "durationSec": 9.88
+    },
+    {
+      "segmentId": "xt-seg-05",
+      "beatIndex": 8,
+      "role": "narrative",
+      "ratePercent": 2,
+      "pauseAfterMs": 380,
+      "startSec": 556.85,
+      "endSec": 567.06,
+      "durationSec": 10.21
+    },
+    {
+      "segmentId": "xt-seg-05",
+      "beatIndex": 9,
+      "role": "reflection",
+      "ratePercent": -5,
+      "pauseAfterMs": 1400,
+      "startSec": 567.44,
+      "endSec": 577.38,
+      "durationSec": 9.94
+    },
+    {
+      "segmentId": "xt-seg-06",
+      "beatIndex": 0,
+      "role": "question",
+      "ratePercent": 3,
+      "pauseAfterMs": 560,
+      "startSec": 578.78,
+      "endSec": 587.48,
+      "durationSec": 8.7
+    },
+    {
+      "segmentId": "xt-seg-06",
+      "beatIndex": 1,
+      "role": "pivot",
+      "ratePercent": -5,
+      "pauseAfterMs": 500,
+      "startSec": 588.04,
+      "endSec": 592.94,
+      "durationSec": 4.9
+    },
+    {
+      "segmentId": "xt-seg-06",
+      "beatIndex": 2,
+      "role": "narrative",
+      "ratePercent": 5,
+      "pauseAfterMs": 340,
+      "startSec": 593.44,
+      "endSec": 604.21,
+      "durationSec": 10.76
+    },
+    {
+      "segmentId": "xt-seg-06",
+      "beatIndex": 3,
+      "role": "pivot",
+      "ratePercent": -2,
+      "pauseAfterMs": 460,
+      "startSec": 604.55,
+      "endSec": 611.63,
+      "durationSec": 7.08
+    },
+    {
+      "segmentId": "xt-seg-06",
+      "beatIndex": 4,
+      "role": "narrative",
+      "ratePercent": 5,
+      "pauseAfterMs": 400,
+      "startSec": 612.09,
+      "endSec": 625.87,
+      "durationSec": 13.77
+    },
+    {
+      "segmentId": "xt-seg-06",
+      "beatIndex": 5,
+      "role": "quote",
+      "ratePercent": -8,
+      "pauseAfterMs": 780,
+      "startSec": 626.27,
+      "endSec": 640.76,
+      "durationSec": 14.49
+    },
+    {
+      "segmentId": "xt-seg-06",
+      "beatIndex": 6,
+      "role": "emphasis",
+      "ratePercent": -3,
+      "pauseAfterMs": 500,
+      "startSec": 641.54,
+      "endSec": 657.42,
+      "durationSec": 15.88
+    },
+    {
+      "segmentId": "xt-seg-06",
+      "beatIndex": 7,
+      "role": "narrative",
+      "ratePercent": 5,
+      "pauseAfterMs": 340,
+      "startSec": 657.92,
+      "endSec": 669.08,
+      "durationSec": 11.16
+    },
+    {
+      "segmentId": "xt-seg-06",
+      "beatIndex": 8,
+      "role": "aside",
+      "ratePercent": 2,
+      "pauseAfterMs": 560,
+      "startSec": 669.42,
+      "endSec": 679.85,
+      "durationSec": 10.43
+    },
+    {
+      "segmentId": "xt-seg-07",
+      "beatIndex": 0,
+      "role": "pivot",
+      "ratePercent": -1,
+      "pauseAfterMs": 420,
+      "startSec": 680.41,
+      "endSec": 685.65,
+      "durationSec": 5.24
+    },
+    {
+      "segmentId": "xt-seg-07",
+      "beatIndex": 1,
+      "role": "narrative",
+      "ratePercent": 4,
+      "pauseAfterMs": 420,
+      "startSec": 686.07,
+      "endSec": 699.27,
+      "durationSec": 13.2
+    },
+    {
+      "segmentId": "xt-seg-07",
+      "beatIndex": 2,
+      "role": "quote",
+      "ratePercent": -9,
+      "pauseAfterMs": 800,
+      "startSec": 699.69,
+      "endSec": 708.41,
+      "durationSec": 8.72
+    },
+    {
+      "segmentId": "xt-seg-07",
+      "beatIndex": 3,
+      "role": "emphasis",
+      "ratePercent": -3,
+      "pauseAfterMs": 460,
+      "startSec": 709.21,
+      "endSec": 717.29,
+      "durationSec": 8.08
+    },
+    {
+      "segmentId": "xt-seg-07",
+      "beatIndex": 4,
+      "role": "narrative",
+      "ratePercent": 4,
+      "pauseAfterMs": 360,
+      "startSec": 717.75,
+      "endSec": 729.2,
+      "durationSec": 11.45
+    },
+    {
+      "segmentId": "xt-seg-07",
+      "beatIndex": 5,
+      "role": "narrative",
+      "ratePercent": 2,
+      "pauseAfterMs": 460,
+      "startSec": 729.56,
+      "endSec": 741.53,
+      "durationSec": 11.97
+    },
+    {
+      "segmentId": "xt-seg-07",
+      "beatIndex": 6,
+      "role": "pivot",
+      "ratePercent": -2,
+      "pauseAfterMs": 380,
+      "startSec": 741.99,
+      "endSec": 748.73,
+      "durationSec": 6.74
+    },
+    {
+      "segmentId": "xt-seg-07",
+      "beatIndex": 7,
+      "role": "narrative",
+      "ratePercent": 3,
+      "pauseAfterMs": 560,
+      "startSec": 749.11,
+      "endSec": 764.28,
+      "durationSec": 15.17
+    },
+    {
+      "segmentId": "xt-seg-07",
+      "beatIndex": 8,
+      "role": "reflection",
+      "ratePercent": -3,
+      "pauseAfterMs": 380,
+      "startSec": 764.84,
+      "endSec": 775.15,
+      "durationSec": 10.3
+    },
+    {
+      "segmentId": "xt-seg-07",
+      "beatIndex": 9,
+      "role": "reflection",
+      "ratePercent": -5,
+      "pauseAfterMs": 1400,
+      "startSec": 775.53,
+      "endSec": 786.19,
+      "durationSec": 10.67
+    },
+    {
+      "segmentId": "xt-seg-08",
+      "beatIndex": 0,
+      "role": "question",
+      "ratePercent": 3,
+      "pauseAfterMs": 580,
+      "startSec": 787.59,
+      "endSec": 801.61,
+      "durationSec": 14.01
+    },
+    {
+      "segmentId": "xt-seg-08",
+      "beatIndex": 1,
+      "role": "pivot",
+      "ratePercent": -1,
+      "pauseAfterMs": 360,
+      "startSec": 802.19,
+      "endSec": 814.44,
+      "durationSec": 12.25
+    },
+    {
+      "segmentId": "xt-seg-08",
+      "beatIndex": 2,
+      "role": "emphasis",
+      "ratePercent": -6,
+      "pauseAfterMs": 540,
+      "startSec": 814.8,
+      "endSec": 818.29,
+      "durationSec": 3.49
+    },
+    {
+      "segmentId": "xt-seg-08",
+      "beatIndex": 3,
+      "role": "emphasis",
+      "ratePercent": -3,
+      "pauseAfterMs": 480,
+      "startSec": 818.83,
+      "endSec": 834.41,
+      "durationSec": 15.58
+    },
+    {
+      "segmentId": "xt-seg-08",
+      "beatIndex": 4,
+      "role": "narrative",
+      "ratePercent": 3,
+      "pauseAfterMs": 380,
+      "startSec": 834.89,
+      "endSec": 842.15,
+      "durationSec": 7.26
+    },
+    {
+      "segmentId": "xt-seg-08",
+      "beatIndex": 5,
+      "role": "narrative",
+      "ratePercent": 5,
+      "pauseAfterMs": 340,
+      "startSec": 842.53,
+      "endSec": 850.67,
+      "durationSec": 8.15
+    },
+    {
+      "segmentId": "xt-seg-08",
+      "beatIndex": 6,
+      "role": "narrative",
+      "ratePercent": 4,
+      "pauseAfterMs": 480,
+      "startSec": 851.01,
+      "endSec": 862.94,
+      "durationSec": 11.93
+    },
+    {
+      "segmentId": "xt-seg-08",
+      "beatIndex": 7,
+      "role": "reflection",
+      "ratePercent": -1,
+      "pauseAfterMs": 380,
+      "startSec": 863.42,
+      "endSec": 876.02,
+      "durationSec": 12.6
+    },
+    {
+      "segmentId": "xt-seg-08",
+      "beatIndex": 8,
+      "role": "reflection",
+      "ratePercent": -3,
+      "pauseAfterMs": 560,
+      "startSec": 876.4,
+      "endSec": 888.3,
+      "durationSec": 11.9
+    },
+    {
+      "segmentId": "xt-seg-08",
+      "beatIndex": 9,
+      "role": "emphasis",
+      "ratePercent": -6,
+      "pauseAfterMs": 680,
+      "startSec": 888.86,
+      "endSec": 897.51,
+      "durationSec": 8.64
+    },
+    {
+      "segmentId": "xt-seg-09",
+      "beatIndex": 0,
+      "role": "pivot",
+      "ratePercent": -2,
+      "pauseAfterMs": 440,
+      "startSec": 898.19,
+      "endSec": 905.47,
+      "durationSec": 7.28
+    },
+    {
+      "segmentId": "xt-seg-09",
+      "beatIndex": 1,
+      "role": "narrative",
+      "ratePercent": 4,
+      "pauseAfterMs": 360,
+      "startSec": 905.91,
+      "endSec": 915,
+      "durationSec": 9.09
+    },
+    {
+      "segmentId": "xt-seg-09",
+      "beatIndex": 2,
+      "role": "narrative",
+      "ratePercent": 5,
+      "pauseAfterMs": 480,
+      "startSec": 915.36,
+      "endSec": 928.72,
+      "durationSec": 13.36
+    },
+    {
+      "segmentId": "xt-seg-09",
+      "beatIndex": 3,
+      "role": "narrative",
+      "ratePercent": 6,
+      "pauseAfterMs": 320,
+      "startSec": 929.2,
+      "endSec": 942.32,
+      "durationSec": 13.12
+    },
+    {
+      "segmentId": "xt-seg-09",
+      "beatIndex": 4,
+      "role": "narrative",
+      "ratePercent": 5,
+      "pauseAfterMs": 420,
+      "startSec": 942.64,
+      "endSec": 950.99,
+      "durationSec": 8.35
+    },
+    {
+      "segmentId": "xt-seg-09",
+      "beatIndex": 5,
+      "role": "narrative",
+      "ratePercent": 5,
+      "pauseAfterMs": 340,
+      "startSec": 951.41,
+      "endSec": 964.65,
+      "durationSec": 13.24
+    },
+    {
+      "segmentId": "xt-seg-09",
+      "beatIndex": 6,
+      "role": "aside",
+      "ratePercent": 1,
+      "pauseAfterMs": 580,
+      "startSec": 964.99,
+      "endSec": 972.82,
+      "durationSec": 7.83
+    },
+    {
+      "segmentId": "xt-seg-09",
+      "beatIndex": 7,
+      "role": "pivot",
+      "ratePercent": -3,
+      "pauseAfterMs": 460,
+      "startSec": 973.4,
+      "endSec": 980.94,
+      "durationSec": 7.54
+    },
+    {
+      "segmentId": "xt-seg-09",
+      "beatIndex": 8,
+      "role": "narrative",
+      "ratePercent": 4,
+      "pauseAfterMs": 320,
+      "startSec": 981.4,
+      "endSec": 991.93,
+      "durationSec": 10.53
+    },
+    {
+      "segmentId": "xt-seg-09",
+      "beatIndex": 9,
+      "role": "pivot",
+      "ratePercent": 1,
+      "pauseAfterMs": 540,
+      "startSec": 992.25,
+      "endSec": 1005.53,
+      "durationSec": 13.28
+    },
+    {
+      "segmentId": "xt-seg-09",
+      "beatIndex": 10,
+      "role": "quote",
+      "ratePercent": -9,
+      "pauseAfterMs": 1400,
+      "startSec": 1006.07,
+      "endSec": 1021.74,
+      "durationSec": 15.67
+    },
+    {
+      "segmentId": "xt-seg-10",
+      "beatIndex": 0,
+      "role": "question",
+      "ratePercent": 3,
+      "pauseAfterMs": 540,
+      "startSec": 1023.14,
+      "endSec": 1031.96,
+      "durationSec": 8.82
+    },
+    {
+      "segmentId": "xt-seg-10",
+      "beatIndex": 1,
+      "role": "pivot",
+      "ratePercent": -2,
+      "pauseAfterMs": 460,
+      "startSec": 1032.5,
+      "endSec": 1044.19,
+      "durationSec": 11.7
+    },
+    {
+      "segmentId": "xt-seg-10",
+      "beatIndex": 2,
+      "role": "narrative",
+      "ratePercent": 5,
+      "pauseAfterMs": 420,
+      "startSec": 1044.65,
+      "endSec": 1060.67,
+      "durationSec": 16.01
+    },
+    {
+      "segmentId": "xt-seg-10",
+      "beatIndex": 3,
+      "role": "quote",
+      "ratePercent": -8,
+      "pauseAfterMs": 740,
+      "startSec": 1061.09,
+      "endSec": 1069.83,
+      "durationSec": 8.74
+    },
+    {
+      "segmentId": "xt-seg-10",
+      "beatIndex": 4,
+      "role": "narrative",
+      "ratePercent": 5,
+      "pauseAfterMs": 360,
+      "startSec": 1070.57,
+      "endSec": 1082.72,
+      "durationSec": 12.15
+    },
+    {
+      "segmentId": "xt-seg-10",
+      "beatIndex": 5,
+      "role": "narrative",
+      "ratePercent": 3,
+      "pauseAfterMs": 520,
+      "startSec": 1083.08,
+      "endSec": 1096.22,
+      "durationSec": 13.14
+    },
+    {
+      "segmentId": "xt-seg-10",
+      "beatIndex": 6,
+      "role": "question",
+      "ratePercent": 3,
+      "pauseAfterMs": 540,
+      "startSec": 1096.74,
+      "endSec": 1105.71,
+      "durationSec": 8.97
+    },
+    {
+      "segmentId": "xt-seg-10",
+      "beatIndex": 7,
+      "role": "emphasis",
+      "ratePercent": -2,
+      "pauseAfterMs": 400,
+      "startSec": 1106.25,
+      "endSec": 1114.66,
+      "durationSec": 8.41
+    },
+    {
+      "segmentId": "xt-seg-10",
+      "beatIndex": 8,
+      "role": "narrative",
+      "ratePercent": 4,
+      "pauseAfterMs": 460,
+      "startSec": 1115.06,
+      "endSec": 1127.71,
+      "durationSec": 12.64
+    },
+    {
+      "segmentId": "xt-seg-10",
+      "beatIndex": 9,
+      "role": "narrative",
+      "ratePercent": 3,
+      "pauseAfterMs": 380,
+      "startSec": 1128.17,
+      "endSec": 1142.64,
+      "durationSec": 14.47
+    },
+    {
+      "segmentId": "xt-seg-10",
+      "beatIndex": 10,
+      "role": "reflection",
+      "ratePercent": -5,
+      "pauseAfterMs": 660,
+      "startSec": 1143.02,
+      "endSec": 1149.43,
+      "durationSec": 6.42
+    },
+    {
+      "segmentId": "xt-seg-11",
+      "beatIndex": 0,
+      "role": "pivot",
+      "ratePercent": -2,
+      "pauseAfterMs": 460,
+      "startSec": 1150.09,
+      "endSec": 1158.81,
+      "durationSec": 8.72
+    },
+    {
+      "segmentId": "xt-seg-11",
+      "beatIndex": 1,
+      "role": "narrative",
+      "ratePercent": 5,
+      "pauseAfterMs": 340,
+      "startSec": 1159.27,
+      "endSec": 1171.85,
+      "durationSec": 12.58
+    },
+    {
+      "segmentId": "xt-seg-11",
+      "beatIndex": 2,
+      "role": "aside",
+      "ratePercent": 2,
+      "pauseAfterMs": 480,
+      "startSec": 1172.19,
+      "endSec": 1179.71,
+      "durationSec": 7.52
+    },
+    {
+      "segmentId": "xt-seg-11",
+      "beatIndex": 3,
+      "role": "narrative",
+      "ratePercent": 4,
+      "pauseAfterMs": 440,
+      "startSec": 1180.19,
+      "endSec": 1195.21,
+      "durationSec": 15.02
+    },
+    {
+      "segmentId": "xt-seg-11",
+      "beatIndex": 4,
+      "role": "narrative",
+      "ratePercent": 5,
+      "pauseAfterMs": 360,
+      "startSec": 1195.65,
+      "endSec": 1207.75,
+      "durationSec": 12.1
+    },
+    {
+      "segmentId": "xt-seg-11",
+      "beatIndex": 5,
+      "role": "narrative",
+      "ratePercent": 5,
+      "pauseAfterMs": 320,
+      "startSec": 1208.11,
+      "endSec": 1217.3,
+      "durationSec": 9.2
+    },
+    {
+      "segmentId": "xt-seg-11",
+      "beatIndex": 6,
+      "role": "emphasis",
+      "ratePercent": -2,
+      "pauseAfterMs": 420,
+      "startSec": 1217.62,
+      "endSec": 1225.06,
+      "durationSec": 7.44
+    },
+    {
+      "segmentId": "xt-seg-11",
+      "beatIndex": 7,
+      "role": "narrative",
+      "ratePercent": 4,
+      "pauseAfterMs": 480,
+      "startSec": 1225.48,
+      "endSec": 1239.31,
+      "durationSec": 13.83
+    },
+    {
+      "segmentId": "xt-seg-11",
+      "beatIndex": 8,
+      "role": "quote",
+      "ratePercent": -9,
+      "pauseAfterMs": 1400,
+      "startSec": 1239.79,
+      "endSec": 1250.35,
+      "durationSec": 10.56
+    },
+    {
+      "segmentId": "xt-seg-12",
+      "beatIndex": 0,
+      "role": "question",
+      "ratePercent": 2,
+      "pauseAfterMs": 560,
+      "startSec": 1251.75,
+      "endSec": 1260.38,
+      "durationSec": 8.62
+    },
+    {
+      "segmentId": "xt-seg-12",
+      "beatIndex": 1,
+      "role": "pivot",
+      "ratePercent": -3,
+      "pauseAfterMs": 480,
+      "startSec": 1260.94,
+      "endSec": 1268.43,
+      "durationSec": 7.5
+    },
+    {
+      "segmentId": "xt-seg-12",
+      "beatIndex": 2,
+      "role": "emphasis",
+      "ratePercent": -2,
+      "pauseAfterMs": 360,
+      "startSec": 1268.91,
+      "endSec": 1275.69,
+      "durationSec": 6.78
+    },
+    {
+      "segmentId": "xt-seg-12",
+      "beatIndex": 3,
+      "role": "narrative",
+      "ratePercent": 4,
+      "pauseAfterMs": 480,
+      "startSec": 1276.05,
+      "endSec": 1284.96,
+      "durationSec": 8.91
+    },
+    {
+      "segmentId": "xt-seg-12",
+      "beatIndex": 4,
+      "role": "emphasis",
+      "ratePercent": -4,
+      "pauseAfterMs": 500,
+      "startSec": 1285.44,
+      "endSec": 1297.56,
+      "durationSec": 12.12
+    },
+    {
+      "segmentId": "xt-seg-12",
+      "beatIndex": 5,
+      "role": "pivot",
+      "ratePercent": -2,
+      "pauseAfterMs": 480,
+      "startSec": 1298.06,
+      "endSec": 1305.94,
+      "durationSec": 7.88
+    },
+    {
+      "segmentId": "xt-seg-12",
+      "beatIndex": 6,
+      "role": "narrative",
+      "ratePercent": 5,
+      "pauseAfterMs": 300,
+      "startSec": 1306.42,
+      "endSec": 1315.98,
+      "durationSec": 9.56
+    },
+    {
+      "segmentId": "xt-seg-12",
+      "beatIndex": 7,
+      "role": "narrative",
+      "ratePercent": 3,
+      "pauseAfterMs": 480,
+      "startSec": 1316.28,
+      "endSec": 1325.26,
+      "durationSec": 8.98
+    },
+    {
+      "segmentId": "xt-seg-12",
+      "beatIndex": 8,
+      "role": "reflection",
+      "ratePercent": -5,
+      "pauseAfterMs": 740,
+      "startSec": 1325.74,
+      "endSec": 1341.09,
+      "durationSec": 15.35
+    },
+    {
+      "segmentId": "xt-seg-13",
+      "beatIndex": 0,
+      "role": "pivot",
+      "ratePercent": -2,
+      "pauseAfterMs": 440,
+      "startSec": 1341.83,
+      "endSec": 1348.32,
+      "durationSec": 6.49
+    },
+    {
+      "segmentId": "xt-seg-13",
+      "beatIndex": 1,
+      "role": "aside",
+      "ratePercent": 4,
+      "pauseAfterMs": 460,
+      "startSec": 1348.76,
+      "endSec": 1358.13,
+      "durationSec": 9.37
+    },
+    {
+      "segmentId": "xt-seg-13",
+      "beatIndex": 2,
+      "role": "question",
+      "ratePercent": 3,
+      "pauseAfterMs": 560,
+      "startSec": 1358.59,
+      "endSec": 1372.85,
+      "durationSec": 14.26
+    },
+    {
+      "segmentId": "xt-seg-13",
+      "beatIndex": 3,
+      "role": "quote",
+      "ratePercent": -9,
+      "pauseAfterMs": 800,
+      "startSec": 1373.41,
+      "endSec": 1383.53,
+      "durationSec": 10.12
+    },
+    {
+      "segmentId": "xt-seg-13",
+      "beatIndex": 4,
+      "role": "narrative",
+      "ratePercent": 3,
+      "pauseAfterMs": 460,
+      "startSec": 1384.33,
+      "endSec": 1397.34,
+      "durationSec": 13.01
+    },
+    {
+      "segmentId": "xt-seg-13",
+      "beatIndex": 5,
+      "role": "pivot",
+      "ratePercent": -1,
+      "pauseAfterMs": 400,
+      "startSec": 1397.8,
+      "endSec": 1405.69,
+      "durationSec": 7.89
+    },
+    {
+      "segmentId": "xt-seg-13",
+      "beatIndex": 6,
+      "role": "emphasis",
+      "ratePercent": -5,
+      "pauseAfterMs": 1420,
+      "startSec": 1406.09,
+      "endSec": 1417.78,
+      "durationSec": 11.69
+    },
+    {
+      "segmentId": "xt-seg-14",
+      "beatIndex": 0,
+      "role": "pivot",
+      "ratePercent": -3,
+      "pauseAfterMs": 400,
+      "startSec": 1419.2,
+      "endSec": 1423.98,
+      "durationSec": 4.78
+    },
+    {
+      "segmentId": "xt-seg-14",
+      "beatIndex": 1,
+      "role": "narrative",
+      "ratePercent": 1,
+      "pauseAfterMs": 560,
+      "startSec": 1424.38,
+      "endSec": 1435.65,
+      "durationSec": 11.26
+    },
+    {
+      "segmentId": "xt-seg-14",
+      "beatIndex": 2,
+      "role": "narrative",
+      "ratePercent": 4,
+      "pauseAfterMs": 340,
+      "startSec": 1436.21,
+      "endSec": 1444.45,
+      "durationSec": 8.24
+    },
+    {
+      "segmentId": "xt-seg-14",
+      "beatIndex": 3,
+      "role": "emphasis",
+      "ratePercent": -2,
+      "pauseAfterMs": 520,
+      "startSec": 1444.79,
+      "endSec": 1458.07,
+      "durationSec": 13.29
+    },
+    {
+      "segmentId": "xt-seg-14",
+      "beatIndex": 4,
+      "role": "pivot",
+      "ratePercent": -5,
+      "pauseAfterMs": 560,
+      "startSec": 1458.59,
+      "endSec": 1469.26,
+      "durationSec": 10.66
+    },
+    {
+      "segmentId": "xt-seg-14",
+      "beatIndex": 5,
+      "role": "emphasis",
+      "ratePercent": -7,
+      "pauseAfterMs": 740,
+      "startSec": 1469.82,
+      "endSec": 1482.28,
+      "durationSec": 12.46
+    },
+    {
+      "segmentId": "xt-seg-14",
+      "beatIndex": 6,
+      "role": "reflection",
+      "ratePercent": -1,
+      "pauseAfterMs": 300,
+      "startSec": 1483.02,
+      "endSec": 1491.66,
+      "durationSec": 8.65
+    },
+    {
+      "segmentId": "xt-seg-14",
+      "beatIndex": 7,
+      "role": "reflection",
+      "ratePercent": -4,
+      "pauseAfterMs": 540,
+      "startSec": 1491.96,
+      "endSec": 1501.94,
+      "durationSec": 9.98
+    },
+    {
+      "segmentId": "xt-seg-14",
+      "beatIndex": 8,
+      "role": "narrative",
+      "ratePercent": 5,
+      "pauseAfterMs": 380,
+      "startSec": 1502.48,
+      "endSec": 1514.38,
+      "durationSec": 11.9
+    },
+    {
+      "segmentId": "xt-seg-14",
+      "beatIndex": 9,
+      "role": "emphasis",
+      "ratePercent": -2,
+      "pauseAfterMs": 500,
+      "startSec": 1514.76,
+      "endSec": 1524.41,
+      "durationSec": 9.65
+    },
+    {
+      "segmentId": "xt-seg-14",
+      "beatIndex": 10,
+      "role": "narrative",
+      "ratePercent": 1,
+      "pauseAfterMs": 320,
+      "startSec": 1524.91,
+      "endSec": 1533.09,
+      "durationSec": 8.18
+    },
+    {
+      "segmentId": "xt-seg-14",
+      "beatIndex": 11,
+      "role": "reflection",
+      "ratePercent": -5,
+      "pauseAfterMs": 740,
+      "startSec": 1533.41,
+      "endSec": 1541.96,
+      "durationSec": 8.55
+    },
+    {
+      "segmentId": "xt-seg-15",
+      "beatIndex": 0,
+      "role": "pivot",
+      "ratePercent": -2,
+      "pauseAfterMs": 460,
+      "startSec": 1542.7,
+      "endSec": 1550.24,
+      "durationSec": 7.54
+    },
+    {
+      "segmentId": "xt-seg-15",
+      "beatIndex": 1,
+      "role": "narrative",
+      "ratePercent": 4,
+      "pauseAfterMs": 340,
+      "startSec": 1550.7,
+      "endSec": 1562.85,
+      "durationSec": 12.15
+    },
+    {
+      "segmentId": "xt-seg-15",
+      "beatIndex": 2,
+      "role": "emphasis",
+      "ratePercent": -2,
+      "pauseAfterMs": 460,
+      "startSec": 1563.19,
+      "endSec": 1569.12,
+      "durationSec": 5.93
+    },
+    {
+      "segmentId": "xt-seg-15",
+      "beatIndex": 3,
+      "role": "narrative",
+      "ratePercent": 2,
+      "pauseAfterMs": 440,
+      "startSec": 1569.58,
+      "endSec": 1580.69,
+      "durationSec": 11.11
+    },
+    {
+      "segmentId": "xt-seg-15",
+      "beatIndex": 4,
+      "role": "reflection",
+      "ratePercent": -3,
+      "pauseAfterMs": 440,
+      "startSec": 1581.13,
+      "endSec": 1594.19,
+      "durationSec": 13.06
+    },
+    {
+      "segmentId": "xt-seg-15",
+      "beatIndex": 5,
+      "role": "emphasis",
+      "ratePercent": -5,
+      "pauseAfterMs": 680,
+      "startSec": 1594.63,
+      "endSec": 1600.62,
+      "durationSec": 5.98
+    },
+    {
+      "segmentId": "xt-seg-15",
+      "beatIndex": 6,
+      "role": "reflection",
+      "ratePercent": -4,
+      "pauseAfterMs": 520,
+      "startSec": 1601.3,
+      "endSec": 1617.14,
+      "durationSec": 15.84
+    },
+    {
+      "segmentId": "xt-seg-15",
+      "beatIndex": 7,
+      "role": "quote",
+      "ratePercent": -8,
+      "pauseAfterMs": 960,
+      "startSec": 1617.66,
+      "endSec": 1629.62,
+      "durationSec": 11.96
+    },
+    {
+      "segmentId": "xt-seg-15",
+      "beatIndex": 8,
+      "role": "reflection",
+      "ratePercent": -6,
+      "pauseAfterMs": 0,
+      "startSec": 1630.58,
+      "endSec": 1636.49,
+      "durationSec": 5.91
+    }
+  ]
+}
