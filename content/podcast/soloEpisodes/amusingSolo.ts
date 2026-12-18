@@ -18,7 +18,6 @@ export const AMUSING_SOLO_PODCAST: SoloPodcastEpisode = {
   host: createSoloHost('male', {
     personaNote:
       '温厚清醒、松弛有度的单人讲书人，善于通过语速骤缓、句间停顿与轻重音对比，把深层媒介批评讲成一场面对面的深夜长谈。',
-    fishRateOffset: -3,
   }),
   acts: [
     {

@@ -7,24 +7,18 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from 'remotion';
+import type { DiagramSpec, VideoSceneLayout } from '../../types';
+import { DiagramSlide } from './DiagramSlides';
 
 export interface VideoSceneData {
   sceneId: string;
   actId: string;
   startSec: number;
   endSec: number;
-  layout:
-    | 'ppt-cover'
-    | 'ppt-slide'
-    | 'ppt-quote'
-    | 'ppt-closing'
-    | 'act-title-card'
-    | 'editorial-illustration'
-    | 'quote-spotlight'
-    | 'data-contrast'
-    | 'closing-card';
+  layout: VideoSceneLayout;
   motion: 'zoom-in' | 'zoom-out' | 'pan-left' | 'pan-right' | 'static';
   imageFile?: string;
+  diagram?: DiagramSpec;
   overlay?: {
     chapterTag?: string;
     headline?: string;
@@ -122,8 +116,10 @@ export const PodcastVideo: React.FC<PodcastVideoProps> = ({
 
   const slideNumLabel = `${String(activeSceneIndex + 1).padStart(2, '0')} / ${String(totalSlides).padStart(2, '0')}`;
   const layout = activeScene?.layout ?? 'ppt-slide';
-  const hasSlideImage = Boolean(activeScene?.imageFile);
-  const isDarkSlide = !hasSlideImage && (layout === 'ppt-closing' || layout === 'closing-card');
+  const isDiagramSlide = layout.startsWith('diagram-') && Boolean(activeScene?.diagram);
+  const hasSlideImage = !isDiagramSlide && Boolean(activeScene?.imageFile);
+  const isDarkSlide =
+    !hasSlideImage && !isDiagramSlide && (layout === 'ppt-closing' || layout === 'closing-card');
 
   const fontFaceCss = assetBaseUrl
     ? `
@@ -177,7 +173,14 @@ export const PodcastVideo: React.FC<PodcastVideoProps> = ({
           flexDirection: 'column',
         }}
       >
-        {hasSlideImage ? (
+        {isDiagramSlide && activeScene?.diagram ? (
+          <DiagramSlide
+            layout={layout}
+            diagram={activeScene.diagram}
+            chapterTag={activeScene.overlay?.chapterTag ?? activeAct?.title ?? bookTitle}
+            slideNumLabel={slideNumLabel}
+          />
+        ) : hasSlideImage ? (
           <div
             style={{
               width: '100%',

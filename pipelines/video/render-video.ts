@@ -9,8 +9,10 @@ import ffmpegStatic from 'ffmpeg-static';
 import ffprobeStatic from 'ffprobe-static';
 import { getPodcastEpisodeByBookSlug } from '../../content/podcast/registry.ts';
 import { toPlainReadableText } from '../../content/podcast/script.ts';
+import { getSoloPodcastEpisodeByBookSlug } from '../../content/podcast/soloRegistry.ts';
+import type { SoloTimingsPayload } from '../../content/podcast/soloTypes.ts';
 import type { SegmentTiming } from '../../content/podcast/types.ts';
-import type { VideoStoryboard } from './types.ts';
+import type { VideoStoryboard, VideoTransitionKind } from './types.ts';
 
 const execFileAsync = promisify(execFile);
 const FFMPEG_BIN = process.env.FFMPEG_PATH?.trim() || ffmpegStatic || 'ffmpeg';
@@ -384,8 +386,12 @@ async function concatVideoChunksWithAudio(
 async function main() {
   const args = process.argv.slice(2);
   const bookSlug = readArg(args, '--book', 'amusing-ourselves-to-death');
+  const sourceArg = readArg(args, '--source', 'dual'); // 'solo' | 'dual'
+  const voiceArg = readArg(args, '--voice', 'default'); // 'default' | 'male' | 'female'
   const preset = readArg(args, '--preset', 'hd'); // 'hd' (1920x1080 24fps) | 'fast' (1280x720 20fps)
   const useCache = !args.includes('--no-cache');
+  const slidesOnly = args.includes('--slides-only');
+  const useBgm = args.includes('--bgm');
 
   const defaultFps = preset === 'fast' ? 20 : 24;
   const defaultWidth = preset === 'fast' ? 1280 : 1920;
@@ -394,16 +400,25 @@ async function main() {
   const outWidth = Number.parseInt(readArg(args, '--width', String(defaultWidth)), 10);
   const outHeight = Number.parseInt(readArg(args, '--height', String(defaultHeight)), 10);
   const crfArg = Number.parseInt(readArg(args, '--crf', '22'), 10);
-  const fadeSecDefault = Number.parseFloat(readArg(args, '--fade', '0.35'));
+  const fadeSecDefault = Number.parseFloat(readArg(args, '--fade', '0.30'));
   const clipConcurrency = Math.max(
     1,
     Math.min(6, Number.parseInt(readArg(args, '--workers', '4'), 10) || 4)
   );
 
+  const isSoloSource = sourceArg === 'solo';
+  const voiceSuffix =
+    isSoloSource && (voiceArg === 'male' || voiceArg === 'female') ? `-${voiceArg}` : '';
+  const storyboardFilename = isSoloSource
+    ? `solo${voiceSuffix}-storyboard.json`
+    : 'storyboard.json';
+  const outputFilename = isSoloSource ? `solo${voiceSuffix}-final.mp4` : 'final.mp4';
+
   const bookArtifactsDir = path.resolve(process.cwd(), 'artifacts', bookSlug);
-  const storyboardPath = path.join(bookArtifactsDir, 'video', 'storyboard.json');
-  const outputPath = path.join(bookArtifactsDir, 'video', 'final.mp4');
-  const cacheRoot = path.resolve(process.cwd(), '.cache', 'video', bookSlug);
+  const storyboardPath = path.join(bookArtifactsDir, 'video', storyboardFilename);
+  const outputPath = path.join(bookArtifactsDir, 'video', outputFilename);
+  const cacheSubdir = isSoloSource ? `solo${voiceSuffix}` : 'dual';
+  const cacheRoot = path.resolve(process.cwd(), '.cache', 'video', bookSlug, cacheSubdir);
   const slidesCacheDir = path.join(cacheRoot, 'slides');
   const clipsCacheDir = path.join(cacheRoot, 'slide-clips');
   const fontsDir = path.resolve(process.cwd(), '.cache', 'fonts');
@@ -413,32 +428,87 @@ async function main() {
   await ensureFontsCached(fontsDir);
 
   const storyboard = JSON.parse(await fs.readFile(storyboardPath, 'utf8')) as VideoStoryboard;
-  const episode = getPodcastEpisodeByBookSlug(bookSlug);
-  if (!episode) {
-    throw new Error(`未找到书目 ${bookSlug} 的播客演播稿。`);
-  }
+  const effectiveIsSolo = storyboard.audioSource === 'solo' || isSoloSource;
 
-  const audioFilePath = path.join(
-    bookArtifactsDir,
-    'podcast',
-    `${storyboard.audioProvider}.mp3`
-  );
-  const timingsPath = path.join(
-    bookArtifactsDir,
-    'podcast',
-    `${storyboard.audioProvider}.timings.json`
-  );
+  const baseAudioFileName = storyboard.audioFile ?? `${storyboard.audioProvider}.mp3`;
+  const audioFileName = useBgm
+    ? baseAudioFileName.replace(/\.mp3$/i, '-bgm.mp3')
+    : baseAudioFileName;
+  const timingsFileName = storyboard.timingsFile ?? `${storyboard.audioProvider}.timings.json`;
+  const audioFilePath = path.join(bookArtifactsDir, 'podcast', audioFileName);
+  const timingsPath = path.join(bookArtifactsDir, 'podcast', timingsFileName);
   await fs.access(audioFilePath);
 
-  const timingsPayload = JSON.parse(await fs.readFile(timingsPath, 'utf8')) as {
-    timings: SegmentTiming[];
-  };
-  const timingsMap = new Map(timingsPayload.timings.map((t) => [t.segmentId, t]));
+  let effectiveTotalDurationSec = storyboard.totalDurationSec;
+  if (useBgm) {
+    const { stdout: bgmDurOut } = await execFileAsync(FFPROBE_BIN, [
+      '-v',
+      'error',
+      '-show_entries',
+      'format=duration',
+      '-of',
+      'default=noprint_wrappers=1:nokey=1',
+      audioFilePath,
+    ]);
+    const bgmDur = Number.parseFloat(bgmDurOut.trim());
+    if (Number.isFinite(bgmDur) && bgmDur > effectiveTotalDurationSec) {
+      effectiveTotalDurationSec = Number(bgmDur.toFixed(2));
+    }
+  }
+
+  let acts: Array<{ id: string; indexLabel: string; title: string }> = [];
+  const subtitles: SubtitleCue[] = [];
+
+  if (effectiveIsSolo) {
+    const soloEpisode = getSoloPodcastEpisodeByBookSlug(bookSlug);
+    if (!soloEpisode) {
+      throw new Error(`未找到书目 ${bookSlug} 的单人播客演播稿。`);
+    }
+    acts = soloEpisode.acts.map((a) => ({
+      id: a.id,
+      indexLabel: a.indexLabel,
+      title: a.title,
+    }));
+    const soloPayload = JSON.parse(await fs.readFile(timingsPath, 'utf8')) as SoloTimingsPayload;
+    const beatMap = new Map(
+      (soloPayload.beatTimings ?? []).map((bt) => [`${bt.segmentId}#${bt.beatIndex}`, bt])
+    );
+    for (const seg of soloEpisode.segments) {
+      seg.beats.forEach((beat, bIdx) => {
+        const bt = beatMap.get(`${seg.id}#${bIdx}`);
+        if (!bt) return;
+        const plain = toPlainReadableText(beat.text);
+        subtitles.push(
+          ...buildSubtitleCues(`${seg.id}-b${bIdx}`, seg.actId, 'A', plain, bt.startSec, bt.endSec)
+        );
+      });
+    }
+  } else {
+    const dualEpisode = getPodcastEpisodeByBookSlug(bookSlug);
+    if (!dualEpisode) {
+      throw new Error(`未找到书目 ${bookSlug} 的播客演播稿。`);
+    }
+    acts = dualEpisode.acts.map((a) => ({
+      id: a.id,
+      indexLabel: a.indexLabel,
+      title: a.title,
+    }));
+    const timingsPayload = JSON.parse(await fs.readFile(timingsPath, 'utf8')) as {
+      timings: SegmentTiming[];
+    };
+    const timingsMap = new Map(timingsPayload.timings.map((t) => [t.segmentId, t]));
+    for (const seg of dualEpisode.segments) {
+      const t = timingsMap.get(seg.id);
+      if (!t) continue;
+      const plain = toPlainReadableText(seg.scriptText);
+      subtitles.push(...buildSubtitleCues(seg.id, seg.actId, seg.hostId, plain, t.startSec, t.endSec));
+    }
+  }
 
   // Validate all referenced illustration frames exist before starting
   const frameMtimes = new Map<string, number>();
   for (const scene of storyboard.scenes) {
-    if (!scene.imageFile) continue;
+    if (scene.layout.startsWith('diagram-') || !scene.imageFile) continue;
     const framePath = path.join(bookArtifactsDir, 'video', 'frames', scene.imageFile);
     const stat = await fs.stat(framePath).catch(() => {
       throw new Error(
@@ -448,17 +518,9 @@ async function main() {
     frameMtimes.set(scene.imageFile, Math.round(stat.mtimeMs));
   }
 
-  const subtitles: SubtitleCue[] = [];
-  for (const seg of episode.segments) {
-    const t = timingsMap.get(seg.id);
-    if (!t) continue;
-    const plain = toPlainReadableText(seg.scriptText);
-    subtitles.push(...buildSubtitleCues(seg.id, seg.actId, seg.hostId, plain, t.startSec, t.endSec));
-  }
-
   const overallStart = Date.now();
   console.log(
-    `[render-v2] Zero-Redundant-Frame PPT Engine | ${outWidth}x${outHeight} @ ${renderFps}fps | ${storyboard.scenes.length} slides | ${subtitles.length} captions | fade=${fadeSecDefault}s`
+    `[render-v3] Hybrid Diagram+Illustration PPT Engine | ${outWidth}x${outHeight} @ ${renderFps}fps | ${storyboard.scenes.length} slides | ${subtitles.length} captions | fade=${fadeSecDefault}s`
   );
 
   // ==================== STAGE 1: Render ONLY N Base PPT Slides via Remotion renderStill ====================
@@ -485,7 +547,7 @@ async function main() {
       .createHash('sha256')
       .update(
         JSON.stringify({
-          v: 6,
+          v: 10,
           scene,
           index: i,
           total: storyboard.scenes.length,
@@ -529,11 +591,7 @@ async function main() {
         width: storyboard.width,
         height: storyboard.height,
         totalDurationSec: storyboard.totalDurationSec,
-        acts: episode.acts.map((a) => ({
-          id: a.id,
-          indexLabel: a.indexLabel,
-          title: a.title,
-        })),
+        acts,
         scenes: storyboard.scenes,
         subtitles: [],
         hideSubtitle: true,
@@ -582,8 +640,13 @@ async function main() {
     console.log(`[stage-1] All ${storyboard.scenes.length} base PPT slides loaded from cache.`);
   }
 
+  if (slidesOnly) {
+    console.log(`[done:slides-only] ${slidePngPaths.length} PNG slides ready in ${slidesCacheDir}`);
+    return;
+  }
+
   // ==================== STAGE 2: Parallel Native FFmpeg Slide Clips + Crossfade + ASS Subtitles ====================
-  const totalFrames = Math.ceil(storyboard.totalDurationSec * renderFps);
+  const totalFrames = Math.ceil(effectiveTotalDurationSec * renderFps);
   const clipPlans = storyboard.scenes.map((scene, idx) => {
     const startFrame = idx === 0 ? 0 : Math.round(scene.startSec * renderFps);
     const endFrame =
@@ -629,16 +692,18 @@ async function main() {
         outHeight
       );
 
+      const transitionKind: VideoTransitionKind = plan.scene.transition ?? 'fade';
       const clipHash = crypto
         .createHash('sha256')
         .update(
           JSON.stringify({
-            v: 4,
+            v: 6,
             outWidth,
             outHeight,
             renderFps,
             crfArg,
             fadeSecDefault,
+            transitionKind,
             frameCount: plan.frameCount,
             currSlide: path.basename(currSlidePng),
             prevSlide: prevSlidePng ? path.basename(prevSlidePng) : null,
@@ -662,10 +727,13 @@ async function main() {
 
       const escapedAss = escapeFfmpegFilterPath(assPath);
       const escapedFonts = escapeFfmpegFilterPath(fontsDir);
-      const fadeSec = prevSlidePng ? Math.min(fadeSecDefault, plan.durationSec * 0.4) : 0;
+      const fadeSec =
+        prevSlidePng && transitionKind !== 'none'
+          ? Math.min(transitionKind === 'smoothleft' ? 0.36 : fadeSecDefault, plan.durationSec * 0.4)
+          : 0;
 
       const ffArgs: string[] = ['-y', '-threads', '4'];
-      if (prevSlidePng && fadeSec >= 0.08) {
+      if (prevSlidePng && fadeSec >= 0.08 && transitionKind !== 'none') {
         ffArgs.push(
           '-loop',
           '1',
@@ -684,7 +752,7 @@ async function main() {
           '-i',
           currSlidePng,
           '-filter_complex',
-          `[0:v]fps=${renderFps},scale=${outWidth}:${outHeight},format=yuv420p,setsar=1[v0];[1:v]fps=${renderFps},scale=${outWidth}:${outHeight},format=yuv420p,setsar=1[v1];[v0][v1]xfade=transition=fade:duration=${fadeSec.toFixed(4)}:offset=0,ass='${escapedAss}':fontsdir='${escapedFonts}'[vout]`,
+          `[0:v]fps=${renderFps},scale=${outWidth}:${outHeight},format=yuv420p,setsar=1[v0];[1:v]fps=${renderFps},scale=${outWidth}:${outHeight},format=yuv420p,setsar=1[v1];[v0][v1]xfade=transition=${transitionKind}:duration=${fadeSec.toFixed(4)}:offset=0,ass='${escapedAss}':fontsdir='${escapedFonts}'[vout]`,
           '-map',
           '[vout]'
         );
@@ -742,7 +810,7 @@ async function main() {
 
   // ==================== STAGE 3: Lossless Concat + Audio Mux ====================
   console.log(
-    `[stage-3] Concatenating ${clipOutputPaths.length} slide clips + muxing ${storyboard.audioProvider}.mp3 -> artifacts/${bookSlug}/video/final.mp4`
+    `[stage-3] Concatenating ${clipOutputPaths.length} slide clips + muxing ${audioFileName} -> artifacts/${bookSlug}/video/${outputFilename}`
   );
   await concatVideoChunksWithAudio(clipOutputPaths, audioFilePath, outputPath);
 
@@ -759,7 +827,7 @@ async function main() {
   const finalDur = Number.parseFloat(probeOut.trim()) || storyboard.totalDurationSec;
 
   console.log(
-    `[done] artifacts/${bookSlug}/video/final.mp4 | ${outWidth}x${outHeight} @ ${renderFps}fps | duration=${finalDur.toFixed(1)}s | size=${(stat.size / (1024 * 1024)).toFixed(1)} MB | elapsed=${Math.round((Date.now() - overallStart) / 1000)}s`
+    `[done] artifacts/${bookSlug}/video/${outputFilename} | ${outWidth}x${outHeight} @ ${renderFps}fps | duration=${finalDur.toFixed(1)}s | size=${(stat.size / (1024 * 1024)).toFixed(1)} MB | elapsed=${Math.round((Date.now() - overallStart) / 1000)}s`
   );
 }
 

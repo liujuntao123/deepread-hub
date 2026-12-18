@@ -11,6 +11,7 @@
     "workbench:build": "vite build --config vite.workbench.config.ts",
     "podcast:generate": "NODE_USE_ENV_PROXY=1 tsx pipelines/podcast/generate.ts",
     "podcast:solo": "NODE_USE_ENV_PROXY=1 tsx pipelines/podcast/generate-solo.ts",
+    "podcast:mix": "tsx pipelines/podcast/mix-bgm.ts",
     "podcast:export": "tsx pipelines/podcast/export-scripts.ts",
     "video:storyboard": "tsx pipelines/video/build-storyboard.ts",
     "video:image": "NODE_USE_ENV_PROXY=1 tsx pipelines/video/generate-image.ts",

@@ -101,6 +101,18 @@
 2. **温和离群响度保护**：统计全片常规节拍 `mean_volume` 中位数；仅当单个节拍偏离中位数超过 `±2.2 dB`（低能量/耳语节拍允许至 `±3.5 dB` 并保留 `-2.2 dB` 轻声落差）时温和回调，兼顾听感平稳与真实强弱动态。
 3. **全片母带响度标准化**：拼接后执行 `-af "loudnorm=I=-16:TP=-1.5:LRA=11"`，输出 `128kbps / 24kHz / mono` MP3，原子落盘至 `artifacts/<slug>/podcast/` 并同步生成精确到节拍级的 `*.timings.json`。
 
+### 4.4 非破坏性动态声景混音（`podcast:mix`）
+
+在保留纯净干声母带与 `*.timings.json` 时间轴零漂移的前提下，支持通过独立 FFmpeg 混音引擎（`pipelines/podcast/mix-bgm.ts`）叠加免版税纯器乐动态声景，产出 `*-bgm.mp3`（本地保留）：
+
+1. **声景编排模式**：
+   - **`broadcast`（广播级呼吸声景，默认）**：读取演播稿与 `*.timings.json` 自动定位三层音乐进出——片头铺底（`0s` 起托住首段开场后平滑长淡出）、全部幕间换幕过门（每逢 `actId` 切换自动插入 `10.5s` 极简器乐桥段并轮换乐句偏移避免重复）、终章余韵收尾（末段悄然渐入，主讲收尾后延展 `4.2s` 柔和淡出）。
+   - **`underscore`（极简微铺底）**：在三层声景基础上叠加极低密度循环器乐底色，适合伴随式收听。
+2. **广播级混音链**：
+   - 单声道干声采用等幅双声道映射（`pan=stereo|c0=c0|c1=c0`）保证人声响度无衰减；
+   - BGM 总线先做人声清晰度频段 EQ 挖坑（高通 `95Hz`、`1.4kHz` `-3.5dB`、`2.8kHz` `-3.0dB`、低通 `9.5kHz`），再由干声驱动 `sidechaincompress` 侧链自动闪避（开口瞬时退让、句间停顿与结尾自然上浮），终混经透明峰值限幅保护输出 `192kbps / 44.1kHz / stereo` MP3。
+3. **本地器乐曲库**：按风格目录存放于 `artifacts/bgm/<profile>/{intro,transition,outro}.mp3`（如 `editorial-piano`），统一使用 CC0 / Public Domain 无鼓点纯器乐并由 `.gitignore` 严格隔离于 Git 之外。
+
 ---
 
 ## 5. 产物命名、CLI 命令与发布质检
@@ -122,6 +134,9 @@ npm run podcast:solo -- --book <book-slug> --voice both --provider fish
 # 单独合成男声版或女声版
 npm run podcast:solo -- --book <book-slug> --voice male --provider fish
 npm run podcast:solo -- --book <book-slug> --voice female --provider fish
+
+# 基于干声与节拍时间戳执行非破坏性动态声景混音（输出 solo-fish-bgm.mp3）
+npm run podcast:mix -- --book <book-slug> --mode broadcast --profile editorial-piano
 ```
 
 ### 5.2 交付前必检项

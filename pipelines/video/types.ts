@@ -1,12 +1,26 @@
+import type { SoloVoiceGender } from '../../content/podcast/soloTypes';
 import type { PodcastTtsProvider } from '../../content/podcast/types';
 
 export type VideoAspectRatio = '16:9' | '9:16';
+
+export type VideoAudioSource = 'dual' | 'solo';
+
+export type VideoTransitionKind = 'fade' | 'smoothleft' | 'dissolve' | 'none';
 
 export type VideoSceneLayout =
   | 'ppt-cover'
   | 'ppt-slide'
   | 'ppt-quote'
   | 'ppt-closing'
+  | 'diagram-comparison'
+  | 'diagram-flow'
+  | 'diagram-mindmap'
+  | 'diagram-matrix'
+  | 'diagram-timeline'
+  | 'diagram-data'
+  | 'diagram-quote'
+  | 'diagram-split'
+  | 'diagram-visual'
   | 'act-title-card'
   | 'editorial-illustration'
   | 'quote-spotlight'
@@ -14,6 +28,16 @@ export type VideoSceneLayout =
   | 'closing-card';
 
 export type KenBurnsMotion = 'zoom-in' | 'zoom-out' | 'pan-left' | 'pan-right' | 'static';
+
+export type DiagramAccentTone = 'crimson' | 'cobalt' | 'amber' | 'forest' | 'slate';
+
+export type DiagramSurfaceKind = 'paper' | 'ivory' | 'mist';
+
+export type VisualModelKind =
+  | 'tipping-point'
+  | 'balance-scale'
+  | 'concentric-rings'
+  | 'dual-converge';
 
 export interface VideoStyleBible {
   /** Shared art-direction prefix prepended to every GPT Image 2.5 prompt */
@@ -25,6 +49,149 @@ export interface VideoStyleBible {
     paperBg: string;
     inkPrimary: string;
     accent: string;
+  };
+}
+
+export interface ComparisonColumnSpec {
+  badge: string;
+  title: string;
+  subtitle?: string;
+  tone: DiagramAccentTone;
+  points: string[];
+  verdict?: string;
+}
+
+export interface FlowNodeSpec {
+  step: string;
+  title: string;
+  detail: string;
+  example?: string;
+  arrowLabel?: string;
+  tone?: DiagramAccentTone;
+}
+
+export interface MindmapBranchSpec {
+  label: string;
+  detail: string;
+  example?: string;
+  tone: DiagramAccentTone;
+  tag?: string;
+}
+
+export interface MatrixCardSpec {
+  indexLabel: string;
+  title: string;
+  detail: string;
+  example?: string;
+  tone: DiagramAccentTone;
+  badge?: string;
+}
+
+export interface TimelineEventSpec {
+  year: string;
+  title: string;
+  detail: string;
+  tag?: string;
+  tone?: DiagramAccentTone;
+}
+
+export interface DataMetricSpec {
+  value: string;
+  unit?: string;
+  label: string;
+  detail: string;
+  footnote?: string;
+  tone: DiagramAccentTone;
+  /** Optional 0–100 bar or ring percentage for crisp SVG visual gauge */
+  barPercent?: number;
+}
+
+export interface SplitItemSpec {
+  tag: string;
+  title: string;
+  detail: string;
+  tone?: DiagramAccentTone;
+}
+
+export interface VisualModelCalloutSpec {
+  badge: string;
+  title: string;
+  detail: string;
+  tone: DiagramAccentTone;
+}
+
+export interface DiagramSpec {
+  kicker?: string;
+  title: string;
+  subtitle?: string;
+  /** Subtle page paper surface variation */
+  surface?: DiagramSurfaceKind;
+  /** Optional Tufte-style top-right editorial margin note */
+  marginNote?: string;
+  takeaway?: string;
+  /** For diagram-comparison */
+  comparison?: {
+    left: ComparisonColumnSpec;
+    right: ComparisonColumnSpec;
+    centerBadge?: string;
+    /** Optional row-by-row aligned dimension labels matching left.points / right.points */
+    dimensions?: string[];
+  };
+  /** For diagram-flow */
+  flow?: {
+    variant?: 'horizontal' | 'stepped';
+    nodes: FlowNodeSpec[];
+    footnote?: string;
+  };
+  /** For diagram-mindmap */
+  mindmap?: {
+    centerTitle: string;
+    centerSubtitle?: string;
+    branches: MindmapBranchSpec[];
+  };
+  /** For diagram-matrix */
+  matrix?: {
+    variant?: 'grid' | 'bento';
+    columns?: 2 | 3;
+    cards: MatrixCardSpec[];
+  };
+  /** For diagram-timeline */
+  timeline?: {
+    events: TimelineEventSpec[];
+    trendLabel?: string;
+  };
+  /** For diagram-data */
+  data?: {
+    variant?: 'bento' | 'columns';
+    metrics: DataMetricSpec[];
+    callout?: string;
+  };
+  /** For diagram-quote */
+  quote?: {
+    text: string;
+    highlightPhrase?: string;
+    source: string;
+    commentary?: string;
+    secondaryNote?: string;
+    chapterBadge?: string;
+    tone?: DiagramAccentTone;
+  };
+  /** For diagram-split (asymmetric 40/60 editorial spread) */
+  split?: {
+    leftTheme?: 'dark' | 'warm';
+    heroStat?: string;
+    heroUnit?: string;
+    heroLabel: string;
+    heroBody: string;
+    heroTags?: string[];
+    tone?: DiagramAccentTone;
+    items: SplitItemSpec[];
+  };
+  /** For diagram-visual (bespoke conceptual SVG illustrations + editorial annotations) */
+  visual?: {
+    model: VisualModelKind;
+    svgLabels?: Record<string, string>;
+    callouts: VisualModelCalloutSpec[];
   };
 }
 
@@ -47,17 +214,25 @@ export interface VideoStoryboardScene {
   actId: string;
   startSegmentId: string;
   endSegmentId: string;
-  /** Resolved directly from artifacts/<slug>/podcast/<provider>.timings.json */
+  /** Optional 0-based beat index within startSegmentId (solo podcast beat-level cuts) */
+  startBeatIndex?: number;
+  /** Optional 0-based beat index within endSegmentId (inclusive, solo podcast beat-level cuts) */
+  endBeatIndex?: number;
+  /** Resolved directly from podcast timings.json */
   startSec: number;
   endSec: number;
   layout: VideoSceneLayout;
   motion: KenBurnsMotion;
-  /** Illustration prompt for GPT Image 2.5 (recommended for all slides including hand-drawn ppt-cover and ppt-closing) */
+  /** Optional static slide transition when entering this scene */
+  transition?: VideoTransitionKind;
+  /** Illustration prompt for GPT Image 2.5 (used for vivid scene interlude slides) */
   imagePrompt?: string;
   /** Relative filename under artifacts/<slug>/video/frames/, e.g. "scene-02.png" */
   imageFile?: string;
   /** SHA-256 prefix of (styleBible + imagePrompt) for incremental re-roll caching */
   promptHash?: string;
+  /** Declarative HTML+SVG architecture/infographic payload */
+  diagram?: DiagramSpec;
   overlay?: VideoSceneOverlay;
 }
 
@@ -66,23 +241,35 @@ export interface DeclarativeVideoScene {
   actId: string;
   startSegmentId: string;
   endSegmentId: string;
+  startBeatIndex?: number;
+  endBeatIndex?: number;
   layout: VideoSceneLayout;
   motion: KenBurnsMotion;
+  transition?: VideoTransitionKind;
   imagePrompt?: string;
   imageFile?: string;
+  diagram?: DiagramSpec;
   overlay?: VideoSceneOverlay;
 }
 
 export interface BookVideoPlan {
   bookSlug: string;
+  /** Whether this plan addresses dual-host segments or solo beat-level segments */
+  audioSource?: VideoAudioSource;
   scenes: DeclarativeVideoScene[];
 }
 
 export interface VideoStoryboard {
-  schemaVersion: '1.0';
+  schemaVersion: '1.0' | '2.0';
   bookSlug: string;
   bookTitle: string;
   episodeTitle: string;
+  audioSource?: VideoAudioSource;
+  audioVoice?: SoloVoiceGender;
+  /** Filename under artifacts/<slug>/podcast/, e.g. "solo-fish.mp3" or "fish.mp3" */
+  audioFile?: string;
+  /** Filename under artifacts/<slug>/podcast/, e.g. "solo-fish.timings.json" */
+  timingsFile?: string;
   audioProvider: PodcastTtsProvider;
   aspectRatio: VideoAspectRatio;
   fps: number;

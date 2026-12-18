@@ -284,7 +284,8 @@ async function main() {
       return (
         /(^|\/)\.cache\//.test(target) ||
         /^artifacts\/sources\//.test(target) ||
-        /^artifacts\/.*\.(mp3|wav|mp4|mov)$/.test(target) ||
+        /^artifacts\/bgm\//.test(target) ||
+        /^artifacts\/.*\.(mp3|wav|ogg|mp4|mov)$/.test(target) ||
         /^artifacts\/.*\/video\/frames\//.test(target)
       );
     });

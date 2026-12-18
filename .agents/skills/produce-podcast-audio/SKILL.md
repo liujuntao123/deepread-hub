@@ -32,6 +32,9 @@ npm run podcast:solo -- --book <book-slug> --provider fish
 # 使用 Edge TTS 离线合成试听，或加 --no-cache 强制全量重录
 npm run podcast:solo -- --book <book-slug> --voice both --provider edge
 npm run podcast:solo -- --book <book-slug> --voice male --provider fish --no-cache
+
+# 非破坏性叠加广播级动态 BGM 声景（片头铺底 + 换幕过门 + 结尾余韵，输出 *-bgm.mp3）
+npm run podcast:mix -- --book <book-slug> --mode broadcast --profile editorial-piano
 ```
 
 ## 产出校验清单
