@@ -40,7 +40,7 @@ export const SURFACES_SOLO_VIDEO_PLAN: BookVideoPlan = {
       transition: 'fade',
       imageFile: 'cinema-02.png',
       imagePrompt:
-        'Moody atmospheric contrast inside a dim 1990s research laboratory at night: towering dark mainframe server cabinets blinking with cold electric-blue indicator lights behind glass, while in the warm amber foreground a solitary thinker looks thoughtfully out a rain-beaded window at glowing city streetlamps.',
+        'Uninhabited moody 1990s computer science research room at night (strictly no people, no humans): towering dark mainframe server racks glowing with cold steel-blue indicator lights in the background, contrasted with a quiet warm-lit wooden foreground desk holding an open printed book and handwritten math scratchpad beside a rain-beaded window.',
     },
     {
       sceneId: 'c03',
@@ -126,7 +126,7 @@ export const SURFACES_SOLO_VIDEO_PLAN: BookVideoPlan = {
       transition: 'fade',
       imageFile: 'cinema-08.png',
       imagePrompt:
-        'Epic atmospheric mountain dawn: a solitary climber ascending a towering mist-wrapped granite cliff face in warm golden sunrise light, reaching up to grasp a weathered iron piton anchored firmly into ancient rock while vast cloud-filled valleys stretch far below.',
+        'Epic distant wide shot of misty alpine granite cliffs at sunrise: a rugged male mountaineer in heavy weathered canvas climbing jacket, wool cap, and rope harness seen in three-quarter rear silhouette ascending a sheer rock face, reaching up to clip into an iron piton hammered firmly into ancient stone above a vast sea of clouds.',
     },
 
     // ==================== ACT 3: 抽象阶梯 ====================
@@ -198,7 +198,7 @@ export const SURFACES_SOLO_VIDEO_PLAN: BookVideoPlan = {
       transition: 'fade',
       imageFile: 'cinema-13.png',
       imagePrompt:
-        'Warm twilight study room transitioning between eras: an antique solid-oak writing desk spread with papers, fountain pen, and open folders illuminated by a brass lamp, next to a softly glowing minimalist 1990s computer monitor casting warm ambient light across the wooden surface.',
+        'Empty uninhabited twilight scholar study (strictly no people, no humans): a heavy antique solid-oak writing desk spread with manila folders, fountain pen, and paper notebooks illuminated by a warm brass lamp, positioned directly beside a glowing minimalist 1990s beige desktop computer monitor displaying a clean abstract desktop workspace.',
     },
     {
       sceneId: 'c14',
@@ -242,7 +242,7 @@ export const SURFACES_SOLO_VIDEO_PLAN: BookVideoPlan = {
       transition: 'fade',
       imageFile: 'cinema-16.png',
       imagePrompt:
-        'Moody psychological close-up in a dim quiet room with cool window light: a person slowly wiping their hands with a crisp white moist towel over a dark stone sink, soft shadows and subtle reflection in a dimly lit mirror evoking quiet inner guilt and ritual cleansing.',
+        'Tight cinematic macro close-up of only a pair of ordinary adult hands (no face, no torso, no school uniform) over a quiet pale ceramic sink in cool soft window light, slowly wiping the palms with a crisp white moist towelette, restrained psychological documentary realism.',
     },
     {
       sceneId: 'c17',
@@ -270,7 +270,7 @@ export const SURFACES_SOLO_VIDEO_PLAN: BookVideoPlan = {
       transition: 'fade',
       imageFile: 'cinema-18.png',
       imagePrompt:
-        'Deeply poignant, quiet sunlit Italian hospital room in soft morning light: sheer white linen curtains gently billowing beside a tall shuttered window, a solitary bright yellow lemon resting silently on a pale wooden bedside table next to an empty glass of water, overwhelming stillness and understated grief.',
+        'Empty, uninhabited quiet sunlit Italian hospital room in soft morning light (strictly no people, no patients, no figures): an empty neatly made white hospital bed beside a tall shuttered window with sheer white linen curtains billowing gently, and a solitary bright yellow lemon resting silently on a pale wooden bedside table next to a clear glass of water; overwhelming stillness and poignant memory.',
     },
     {
       sceneId: 'c19',
@@ -300,7 +300,7 @@ export const SURFACES_SOLO_VIDEO_PLAN: BookVideoPlan = {
       transition: 'fade',
       imageFile: 'cinema-20.png',
       imagePrompt:
-        'Warm cinematic close-up inside a cozy neighborhood coffeehouse at dusk: a steaming ceramic latte cup resting on a dark wood table beside a comically thin tiny wooden stir stick, soft golden café lights twinkling in blurred bokeh through a misty street window.',
+        'Uninhabited tabletop macro still life inside a quiet American neighborhood coffeehouse at dusk (strictly no people, no faces): a steaming ceramic mug of cafe latte resting on a scarred dark wooden café table right next to a comically thin, fragile tiny wooden stir stick, warm golden streetlamp bokeh glowing softly through a rain-misted window behind.',
     },
     {
       sceneId: 'c21',
@@ -328,7 +328,7 @@ export const SURFACES_SOLO_VIDEO_PLAN: BookVideoPlan = {
       transition: 'fade',
       imageFile: 'cinema-22.png',
       imagePrompt:
-        'Serene warm afternoon light inside a quiet literary study: an open volume of exotic calligraphic poetry lying beside a wooden desk magnifying glass and a stack of slender literary manuscripts, sunlight catching the textured surface of handmade cotton paper.',
+        'Uninhabited serene literary still life on an oak library table in warm afternoon window light (strictly no people, no figures): an open cloth-bound anthology of delicate foreign calligraphic verse resting beside a brass magnifying glass and neatly stacked cotton-paper poetry manuscripts, golden dust motes in slanting sunlight.',
     },
     {
       sceneId: 'c23',
@@ -342,7 +342,7 @@ export const SURFACES_SOLO_VIDEO_PLAN: BookVideoPlan = {
       transition: 'fade',
       imageFile: 'cinema-23.png',
       imagePrompt:
-        'Atmospheric Chinese scholarly courtyard study at twilight: traditional wooden lattice windows casting warm lantern glow onto bound thread-stitched classical books, a ceramic teacup, and a modern dark desk laptop reflecting subtle shadows of bamboo outside.',
+        'Uninhabited quiet Chinese scholar study desk at twilight (strictly no people, no humans): traditional dark wooden lattice window framing silhouetted bamboo outside, warm amber desk lamp illuminating blue thread-stitched classical Chinese books and a celadon teacup beside an open matte-black modern laptop.',
     },
 
     // ==================== ACT 6: 物理巅峰 ====================
@@ -386,7 +386,7 @@ export const SURFACES_SOLO_VIDEO_PLAN: BookVideoPlan = {
       transition: 'fade',
       imageFile: 'cinema-26.png',
       imagePrompt:
-        'Quiet sunlit wooden classroom at late afternoon: a thoughtful student seated at an old oak school desk gazing over a lined notebook and wooden ruler while slanting amber sunbeams illuminate floating chalk dust near a dark slate chalkboard.',
+        'Empty uninhabited wooden school classroom at late afternoon golden hour (strictly no people, no students): rows of weathered oak student desks with an open lined math notebook, wooden pencil, and ruler in the foreground, slanting amber sunlight illuminating chalk dust drifting before a dark slate blackboard.',
     },
     {
       sceneId: 'c27',
@@ -444,7 +444,7 @@ export const SURFACES_SOLO_VIDEO_PLAN: BookVideoPlan = {
       transition: 'fade',
       imageFile: 'cinema-30.png',
       imagePrompt:
-        'Intimate midnight bedroom in a quiet Parisian apartment: a woman in a soft knit sweater curled by a tall window holding a vintage corded telephone receiver to her ear in warm bedside lamplight, deep thoughtful conversation stretching into the quiet night.',
+        'Uninhabited intimate midnight Parisian apartment study corner by a tall window overlooking distant dimly lit city rooftops (strictly no people, no figures): a warm vintage bedside table lamp illuminating an antique black corded rotary telephone with its handset resting off the hook beside an open notebook and ceramic mug.',
     },
     {
       sceneId: 'c31',
@@ -458,7 +458,7 @@ export const SURFACES_SOLO_VIDEO_PLAN: BookVideoPlan = {
       transition: 'fade',
       imageFile: 'cinema-31.png',
       imagePrompt:
-        'Luminous peaceful dawn light pouring through tall sheer curtains into a serene wooden bedroom: golden sunrise rays touching a vintage bedside telephone and an open journal on a nightstand, dissolving night shadows into calm unified morning clarity.',
+        'Uninhabited luminous dawn bedroom interior (strictly no people, no humans): warm golden sunrise rays pouring through tall billowing sheer white curtains across an unmade linen bed and wooden nightstand holding a vintage black corded telephone and an open journal, calm unified morning clarity.',
     },
     {
       sceneId: 'c32',

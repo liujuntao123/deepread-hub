@@ -15,10 +15,10 @@
   "width": 1920,
   "height": 1080,
   "totalDurationSec": 1385.42,
-  "generatedAt": "2026-12-18T14:10:40.192Z",
+  "generatedAt": "2026-12-18T15:40:25.677Z",
   "styleBible": {
     "promptPrefix": "Widescreen 16:9 cinematic historical documentary film still shot on 35mm Kodak Vision3 film, directed in the restrained, atmospheric aesthetic of prestige BBC/A24 visual essays. Lighting & atmosphere: rich warm tungsten and chiaroscuro natural window light, subtle volumetric dust motes, deep shadow contrast, filmic amber-and-slate color grading, shallow depth of field with gentle natural bokeh. Composition: immersive wide-to-medium narrative framing with authentic period props, human posture, and quiet emotional gravity; keep the top 10% and bottom 15% of the frame slightly darker and uncluttered for clean documentary navigation bar and subtitles.",
-    "promptSuffix": "Photorealistic cinema cinematography, authentic 35mm film grain, rich tactile materials (wood, paper, wool, brass, glass, warm lamplight). STRICTLY NO text, NO letters, NO Chinese characters, NO subtitles, NO UI overlays, NO watermarks, NO borders, NO collage panels, NO cartoon or comic-book drawing lines.",
+    "promptSuffix": "Photorealistic cinema cinematography, authentic 35mm film grain, rich tactile materials (wood, paper, wool, brass, glass, warm lamplight). Subject & wardrobe discipline: strictly follow the exact historical era, geography, and cast specified in the scene; if the scene specifies no people or an empty environment/still life, render ZERO humans; when people appear, dress them in modest, ordinary, historically accurate everyday clothing (NEVER fashion models, NEVER revealing or low-cut outfits, NEVER anime/schoolgirl uniforms). STRICTLY NO text, NO letters, NO Chinese characters, NO subtitles, NO UI overlays, NO watermarks, NO borders, NO collage panels, NO cartoon or comic-book drawing lines.",
     "palette": {
       "paperBg": "#0E0D0C",
       "inkPrimary": "#F7F4EF",
@@ -214,9 +214,9 @@
       "layout": "cinema-frame",
       "motion": "zoom-out",
       "transition": "fade",
-      "imagePrompt": "Quiet wood-paneled 1980s university library reading hall at night, towering oak bookshelves, long study tables stacked with leather-bound dissertations and open reference volumes glowing softly beneath emerald-shaded brass banker lamps, solemn scholarly stillness.",
+      "imagePrompt": "Empty uninhabited wood-paneled 1980s American university library reading hall at night (strictly no people, no humans): towering oak bookshelves, long heavy oak study tables stacked with thick bound doctoral dissertations, wooden card catalog drawers, and open encyclopedias glowing softly beneath emerald-shaded brass banker lamps.",
       "imageFile": "cinema-12.png",
-      "promptHash": "b19c20e736d6"
+      "promptHash": "c86bc6d97d0a"
     },
     {
       "sceneId": "c13",
@@ -230,9 +230,9 @@
       "layout": "cinema-frame",
       "motion": "pan-left",
       "transition": "fade",
-      "imagePrompt": "Wide poetic atmospheric cinema frame of a misty broad river at dusk: a lone wooden rowboat gliding gently across a deceptively calm amber-lit water surface while dark, dense, moody currents swirl beneath the translucent ripples, pine banks fading into fog.",
+      "imagePrompt": "Empty uninhabited North American misty broad river landscape at dusk (strictly no people, no humans, no Asian attire): a solitary empty weathered wooden rowboat moored calmly on a deceptively smooth amber-lit water surface while dark, dense currents swirl beneath the translucent ripples, dark northern pine banks fading into mist.",
       "imageFile": "cinema-13.png",
-      "promptHash": "dcc602819229"
+      "promptHash": "6398d1f92fa0"
     },
     {
       "sceneId": "c14",
@@ -470,9 +470,9 @@
       "layout": "cinema-frame",
       "motion": "pan-right",
       "transition": "fade",
-      "imagePrompt": "Atmospheric early-morning 1980s urban commuter subway car: tired office workers seated along brushed steel rails holding brightly colored glossy newspapers laid out in bite-sized visual boxes, distant glazed expressions under flickering cool fluorescent tube light.",
+      "imagePrompt": "Atmospheric early-morning 1985 New York City commuter subway car: ordinary diverse American office commuters in modest wool coats, blazers, and eyeglasses seated along stainless-steel rails holding colorful tabloid newspapers laid out in bite-sized visual boxes, distant glazed expressions under flickering cool fluorescent light.",
       "imageFile": "cinema-28.png",
-      "promptHash": "6443e00f38bc"
+      "promptHash": "6a17b954da4f"
     },
     {
       "sceneId": "c29",
@@ -550,9 +550,9 @@
       "layout": "cinema-frame",
       "motion": "pan-right",
       "transition": "fade",
-      "imagePrompt": "Quiet atmospheric high-school classroom at late afternoon golden hour: warm shafts of slanting sunlight illuminating floating chalk dust as a thoughtful teacher stands beside a slate chalkboard and attentive teenagers gaze through tall wooden windows toward a vast glowing city skyline.",
+      "imagePrompt": "Quiet atmospheric 1985 American high-school classroom at late afternoon golden hour: a modest middle-aged American teacher in a tweed blazer and glasses standing beside a green slate chalkboard talking calmly to ordinary teenagers in casual 1980s sweaters and jeans seated at wooden desks, warm slanting sunlight pouring through tall windows overlooking a brick New York skyline.",
       "imageFile": "cinema-33.png",
-      "promptHash": "d9f6d3e7ec92"
+      "promptHash": "78ac96b72486"
     },
     {
       "sceneId": "c34",

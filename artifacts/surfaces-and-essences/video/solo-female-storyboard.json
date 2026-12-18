@@ -15,10 +15,10 @@
   "width": 1920,
   "height": 1080,
   "totalDurationSec": 1396.66,
-  "generatedAt": "2026-12-18T15:15:18.804Z",
+  "generatedAt": "2026-12-18T15:40:25.494Z",
   "styleBible": {
     "promptPrefix": "Widescreen 16:9 cinematic historical documentary film still shot on 35mm Kodak Vision3 film, directed in the restrained, atmospheric aesthetic of prestige BBC/A24 visual essays. Lighting & atmosphere: rich warm tungsten and chiaroscuro natural window light, subtle volumetric dust motes, deep shadow contrast, filmic amber-and-slate color grading, shallow depth of field with gentle natural bokeh. Composition: immersive wide-to-medium narrative framing with authentic period props, human posture, and quiet emotional gravity; keep the top 10% and bottom 15% of the frame slightly darker and uncluttered for clean documentary navigation bar and subtitles.",
-    "promptSuffix": "Photorealistic cinema cinematography, authentic 35mm film grain, rich tactile materials (wood, paper, wool, brass, glass, warm lamplight). STRICTLY NO text, NO letters, NO Chinese characters, NO subtitles, NO UI overlays, NO watermarks, NO borders, NO collage panels, NO cartoon or comic-book drawing lines.",
+    "promptSuffix": "Photorealistic cinema cinematography, authentic 35mm film grain, rich tactile materials (wood, paper, wool, brass, glass, warm lamplight). Subject & wardrobe discipline: strictly follow the exact historical era, geography, and cast specified in the scene; if the scene specifies no people or an empty environment/still life, render ZERO humans; when people appear, dress them in modest, ordinary, historically accurate everyday clothing (NEVER fashion models, NEVER revealing or low-cut outfits, NEVER anime/schoolgirl uniforms). STRICTLY NO text, NO letters, NO Chinese characters, NO subtitles, NO UI overlays, NO watermarks, NO borders, NO collage panels, NO cartoon or comic-book drawing lines.",
     "palette": {
       "paperBg": "#0E0D0C",
       "inkPrimary": "#F7F4EF",
@@ -54,9 +54,9 @@
       "layout": "cinema-frame",
       "motion": "pan-right",
       "transition": "fade",
-      "imagePrompt": "Moody atmospheric contrast inside a dim 1990s research laboratory at night: towering dark mainframe server cabinets blinking with cold electric-blue indicator lights behind glass, while in the warm amber foreground a solitary thinker looks thoughtfully out a rain-beaded window at glowing city streetlamps.",
+      "imagePrompt": "Uninhabited moody 1990s computer science research room at night (strictly no people, no humans): towering dark mainframe server racks glowing with cold steel-blue indicator lights in the background, contrasted with a quiet warm-lit wooden foreground desk holding an open printed book and handwritten math scratchpad beside a rain-beaded window.",
       "imageFile": "cinema-02.png",
-      "promptHash": "3147cb54f437"
+      "promptHash": "5030a76e531c"
     },
     {
       "sceneId": "c03",
@@ -150,9 +150,9 @@
       "layout": "cinema-frame",
       "motion": "zoom-in",
       "transition": "fade",
-      "imagePrompt": "Epic atmospheric mountain dawn: a solitary climber ascending a towering mist-wrapped granite cliff face in warm golden sunrise light, reaching up to grasp a weathered iron piton anchored firmly into ancient rock while vast cloud-filled valleys stretch far below.",
+      "imagePrompt": "Epic distant wide shot of misty alpine granite cliffs at sunrise: a rugged male mountaineer in heavy weathered canvas climbing jacket, wool cap, and rope harness seen in three-quarter rear silhouette ascending a sheer rock face, reaching up to clip into an iron piton hammered firmly into ancient stone above a vast sea of clouds.",
       "imageFile": "cinema-08.png",
-      "promptHash": "0fbb83a8cedc"
+      "promptHash": "e09a237af404"
     },
     {
       "sceneId": "c09",
@@ -230,9 +230,9 @@
       "layout": "cinema-frame",
       "motion": "pan-left",
       "transition": "fade",
-      "imagePrompt": "Warm twilight study room transitioning between eras: an antique solid-oak writing desk spread with papers, fountain pen, and open folders illuminated by a brass lamp, next to a softly glowing minimalist 1990s computer monitor casting warm ambient light across the wooden surface.",
+      "imagePrompt": "Empty uninhabited twilight scholar study (strictly no people, no humans): a heavy antique solid-oak writing desk spread with manila folders, fountain pen, and paper notebooks illuminated by a warm brass lamp, positioned directly beside a glowing minimalist 1990s beige desktop computer monitor displaying a clean abstract desktop workspace.",
       "imageFile": "cinema-13.png",
-      "promptHash": "9c67823c43e4"
+      "promptHash": "e94ec5a29ffb"
     },
     {
       "sceneId": "c14",
@@ -278,9 +278,9 @@
       "layout": "cinema-frame",
       "motion": "pan-right",
       "transition": "fade",
-      "imagePrompt": "Moody psychological close-up in a dim quiet room with cool window light: a person slowly wiping their hands with a crisp white moist towel over a dark stone sink, soft shadows and subtle reflection in a dimly lit mirror evoking quiet inner guilt and ritual cleansing.",
+      "imagePrompt": "Tight cinematic macro close-up of only a pair of ordinary adult hands (no face, no torso, no school uniform) over a quiet pale ceramic sink in cool soft window light, slowly wiping the palms with a crisp white moist towelette, restrained psychological documentary realism.",
       "imageFile": "cinema-16.png",
-      "promptHash": "f84e56c13f96"
+      "promptHash": "1b36b420e376"
     },
     {
       "sceneId": "c17",
@@ -310,9 +310,9 @@
       "layout": "cinema-frame",
       "motion": "zoom-in",
       "transition": "fade",
-      "imagePrompt": "Deeply poignant, quiet sunlit Italian hospital room in soft morning light: sheer white linen curtains gently billowing beside a tall shuttered window, a solitary bright yellow lemon resting silently on a pale wooden bedside table next to an empty glass of water, overwhelming stillness and understated grief.",
+      "imagePrompt": "Empty, uninhabited quiet sunlit Italian hospital room in soft morning light (strictly no people, no patients, no figures): an empty neatly made white hospital bed beside a tall shuttered window with sheer white linen curtains billowing gently, and a solitary bright yellow lemon resting silently on a pale wooden bedside table next to a clear glass of water; overwhelming stillness and poignant memory.",
       "imageFile": "cinema-18.png",
-      "promptHash": "7a478f487123"
+      "promptHash": "63c061f4c04f"
     },
     {
       "sceneId": "c19",
@@ -342,9 +342,9 @@
       "layout": "cinema-frame",
       "motion": "zoom-in",
       "transition": "fade",
-      "imagePrompt": "Warm cinematic close-up inside a cozy neighborhood coffeehouse at dusk: a steaming ceramic latte cup resting on a dark wood table beside a comically thin tiny wooden stir stick, soft golden café lights twinkling in blurred bokeh through a misty street window.",
+      "imagePrompt": "Uninhabited tabletop macro still life inside a quiet American neighborhood coffeehouse at dusk (strictly no people, no faces): a steaming ceramic mug of cafe latte resting on a scarred dark wooden café table right next to a comically thin, fragile tiny wooden stir stick, warm golden streetlamp bokeh glowing softly through a rain-misted window behind.",
       "imageFile": "cinema-20.png",
-      "promptHash": "b1fd30d86c42"
+      "promptHash": "e7a449d343a5"
     },
     {
       "sceneId": "c21",
@@ -374,9 +374,9 @@
       "layout": "cinema-frame",
       "motion": "zoom-out",
       "transition": "fade",
-      "imagePrompt": "Serene warm afternoon light inside a quiet literary study: an open volume of exotic calligraphic poetry lying beside a wooden desk magnifying glass and a stack of slender literary manuscripts, sunlight catching the textured surface of handmade cotton paper.",
+      "imagePrompt": "Uninhabited serene literary still life on an oak library table in warm afternoon window light (strictly no people, no figures): an open cloth-bound anthology of delicate foreign calligraphic verse resting beside a brass magnifying glass and neatly stacked cotton-paper poetry manuscripts, golden dust motes in slanting sunlight.",
       "imageFile": "cinema-22.png",
-      "promptHash": "ce7dfd777d49"
+      "promptHash": "0051331959cc"
     },
     {
       "sceneId": "c23",
@@ -390,9 +390,9 @@
       "layout": "cinema-frame",
       "motion": "pan-left",
       "transition": "fade",
-      "imagePrompt": "Atmospheric Chinese scholarly courtyard study at twilight: traditional wooden lattice windows casting warm lantern glow onto bound thread-stitched classical books, a ceramic teacup, and a modern dark desk laptop reflecting subtle shadows of bamboo outside.",
+      "imagePrompt": "Uninhabited quiet Chinese scholar study desk at twilight (strictly no people, no humans): traditional dark wooden lattice window framing silhouetted bamboo outside, warm amber desk lamp illuminating blue thread-stitched classical Chinese books and a celadon teacup beside an open matte-black modern laptop.",
       "imageFile": "cinema-23.png",
-      "promptHash": "fd5521cea417"
+      "promptHash": "e70e127b742d"
     },
     {
       "sceneId": "c24",
@@ -438,9 +438,9 @@
       "layout": "cinema-frame",
       "motion": "zoom-out",
       "transition": "fade",
-      "imagePrompt": "Quiet sunlit wooden classroom at late afternoon: a thoughtful student seated at an old oak school desk gazing over a lined notebook and wooden ruler while slanting amber sunbeams illuminate floating chalk dust near a dark slate chalkboard.",
+      "imagePrompt": "Empty uninhabited wooden school classroom at late afternoon golden hour (strictly no people, no students): rows of weathered oak student desks with an open lined math notebook, wooden pencil, and ruler in the foreground, slanting amber sunlight illuminating chalk dust drifting before a dark slate blackboard.",
       "imageFile": "cinema-26.png",
-      "promptHash": "6da7da0db267"
+      "promptHash": "fa3f0e54af14"
     },
     {
       "sceneId": "c27",
@@ -502,9 +502,9 @@
       "layout": "cinema-frame",
       "motion": "pan-right",
       "transition": "fade",
-      "imagePrompt": "Intimate midnight bedroom in a quiet Parisian apartment: a woman in a soft knit sweater curled by a tall window holding a vintage corded telephone receiver to her ear in warm bedside lamplight, deep thoughtful conversation stretching into the quiet night.",
+      "imagePrompt": "Uninhabited intimate midnight Parisian apartment study corner by a tall window overlooking distant dimly lit city rooftops (strictly no people, no figures): a warm vintage bedside table lamp illuminating an antique black corded rotary telephone with its handset resting off the hook beside an open notebook and ceramic mug.",
       "imageFile": "cinema-30.png",
-      "promptHash": "53a4775d1d0d"
+      "promptHash": "8bfa5cc1414c"
     },
     {
       "sceneId": "c31",
@@ -518,9 +518,9 @@
       "layout": "cinema-frame",
       "motion": "zoom-in",
       "transition": "fade",
-      "imagePrompt": "Luminous peaceful dawn light pouring through tall sheer curtains into a serene wooden bedroom: golden sunrise rays touching a vintage bedside telephone and an open journal on a nightstand, dissolving night shadows into calm unified morning clarity.",
+      "imagePrompt": "Uninhabited luminous dawn bedroom interior (strictly no people, no humans): warm golden sunrise rays pouring through tall billowing sheer white curtains across an unmade linen bed and wooden nightstand holding a vintage black corded telephone and an open journal, calm unified morning clarity.",
       "imageFile": "cinema-31.png",
-      "promptHash": "0cc6347b199c"
+      "promptHash": "c9e7bfabd211"
     },
     {
       "sceneId": "c32",

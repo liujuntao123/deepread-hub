@@ -32,6 +32,7 @@ export const CINEMATIC_DOCUMENTARY_STYLE_BIBLE: VideoStyleBible = {
   ].join(' '),
   promptSuffix: [
     'Photorealistic cinema cinematography, authentic 35mm film grain, rich tactile materials (wood, paper, wool, brass, glass, warm lamplight).',
+    'Subject & wardrobe discipline: strictly follow the exact historical era, geography, and cast specified in the scene; if the scene specifies no people or an empty environment/still life, render ZERO humans; when people appear, dress them in modest, ordinary, historically accurate everyday clothing (NEVER fashion models, NEVER revealing or low-cut outfits, NEVER anime/schoolgirl uniforms).',
     'STRICTLY NO text, NO letters, NO Chinese characters, NO subtitles, NO UI overlays, NO watermarks, NO borders, NO collage panels, NO cartoon or comic-book drawing lines.',
   ].join(' '),
   palette: {

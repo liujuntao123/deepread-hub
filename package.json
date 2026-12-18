@@ -15,6 +15,7 @@
     "podcast:export": "tsx pipelines/podcast/export-scripts.ts",
     "video:storyboard": "tsx pipelines/video/build-storyboard.ts",
     "video:image": "NODE_USE_ENV_PROXY=1 tsx pipelines/video/generate-image.ts",
+    "video:audit": "tsx pipelines/video/audit-storyboard.ts",
     "video:render": "tsx pipelines/video/render-video.ts",
     "audit": "tsx pipelines/audit.ts",
     "lint": "tsc --noEmit",

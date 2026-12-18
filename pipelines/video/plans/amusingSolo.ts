@@ -182,7 +182,7 @@ export const AMUSING_SOLO_VIDEO_PLAN: BookVideoPlan = {
       transition: 'fade',
       imageFile: 'cinema-12.png',
       imagePrompt:
-        'Quiet wood-paneled 1980s university library reading hall at night, towering oak bookshelves, long study tables stacked with leather-bound dissertations and open reference volumes glowing softly beneath emerald-shaded brass banker lamps, solemn scholarly stillness.',
+        'Empty uninhabited wood-paneled 1980s American university library reading hall at night (strictly no people, no humans): towering oak bookshelves, long heavy oak study tables stacked with thick bound doctoral dissertations, wooden card catalog drawers, and open encyclopedias glowing softly beneath emerald-shaded brass banker lamps.',
     },
     {
       sceneId: 'c13',
@@ -196,7 +196,7 @@ export const AMUSING_SOLO_VIDEO_PLAN: BookVideoPlan = {
       transition: 'fade',
       imageFile: 'cinema-13.png',
       imagePrompt:
-        'Wide poetic atmospheric cinema frame of a misty broad river at dusk: a lone wooden rowboat gliding gently across a deceptively calm amber-lit water surface while dark, dense, moody currents swirl beneath the translucent ripples, pine banks fading into fog.',
+        'Empty uninhabited North American misty broad river landscape at dusk (strictly no people, no humans, no Asian attire): a solitary empty weathered wooden rowboat moored calmly on a deceptively smooth amber-lit water surface while dark, dense currents swirl beneath the translucent ripples, dark northern pine banks fading into mist.',
     },
     {
       sceneId: 'c14',
@@ -412,7 +412,7 @@ export const AMUSING_SOLO_VIDEO_PLAN: BookVideoPlan = {
       transition: 'fade',
       imageFile: 'cinema-28.png',
       imagePrompt:
-        'Atmospheric early-morning 1980s urban commuter subway car: tired office workers seated along brushed steel rails holding brightly colored glossy newspapers laid out in bite-sized visual boxes, distant glazed expressions under flickering cool fluorescent tube light.',
+        'Atmospheric early-morning 1985 New York City commuter subway car: ordinary diverse American office commuters in modest wool coats, blazers, and eyeglasses seated along stainless-steel rails holding colorful tabloid newspapers laid out in bite-sized visual boxes, distant glazed expressions under flickering cool fluorescent light.',
     },
     {
       sceneId: 'c29',
@@ -486,7 +486,7 @@ export const AMUSING_SOLO_VIDEO_PLAN: BookVideoPlan = {
       transition: 'fade',
       imageFile: 'cinema-33.png',
       imagePrompt:
-        'Quiet atmospheric high-school classroom at late afternoon golden hour: warm shafts of slanting sunlight illuminating floating chalk dust as a thoughtful teacher stands beside a slate chalkboard and attentive teenagers gaze through tall wooden windows toward a vast glowing city skyline.',
+        'Quiet atmospheric 1985 American high-school classroom at late afternoon golden hour: a modest middle-aged American teacher in a tweed blazer and glasses standing beside a green slate chalkboard talking calmly to ordinary teenagers in casual 1980s sweaters and jeans seated at wooden desks, warm slanting sunlight pouring through tall windows overlooking a brick New York skyline.',
     },
     {
       sceneId: 'c34',

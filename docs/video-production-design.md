@@ -21,8 +21,9 @@ flowchart LR
 
 1. **全屏无字电影叙事静帧（`CINEMATIC_DOCUMENTARY_STYLE_BIBLE`）**
    - 统一定义于 `pipelines/video/styleBible.ts`：暗暖胶片纪录片光影（35mm Kodak Vision3 质感、钨丝灯与明暗对比自然窗光、浅景深散景、丰富时代材质），每镜直指当前讲述的历史现场、人物神态或隐喻意象。
-   - **严格零画内文字**：画面内严禁出现任何文字、标语、涂鸦线条、拼贴边框或 UI 元素，顶部 `10%` 与底部 `15%` 保持自然暗部余量以衬托导航条与字幕。
+   - **严格零画内文字与人物着装纪律**：画面内严禁出现任何文字、标语、涂鸦线条、拼贴边框或 UI 元素；无人物环境或静物分镜必须显式约束零人物出现，有人物出镜时必须严格符合口播所述的历史时代、地理文化、人物身份/性别与朴素得体着装；顶部 `10%` 与底部 `15%` 保持自然暗部余量以衬托导航条与字幕。
    - 全片 20–26 分钟编排 **30–38 个电影分镜**（平均每镜 **35–48 秒**），与节拍起止索引（`startBeatIndex` / `endBeatIndex`）精准绑定。
+   - **强制 100% 全镜音画一致性逐帧验收（`npm run video:audit`）**：全部静帧生成完毕后，必须运行 `video:audit` 导出全套 4×4 全帧总览图（`sheet-*.png`）与逐镜口播对照表（`manifest.md`），对 **100% 全部镜头**逐一核验画面主体、人物身份/性别、历史地域、场景契合度与零文字纪律（严禁仅抽检几张跳过）；发现任何偏题或乱入镜，须修正提示词并通过 `--scenes cXX,cYY --force` 定向重刷复检，全部通过后方可进入成片合成。
 2. **顶部全局 7 幕透明导航栏（`PodcastVideo.tsx`）**
    - 全片顶部常驻 `64px` 半透明暗黑磨砂导航栏，等宽平分全书 7 幕，每幕采用 **4 字精炼短标题**（如 `两种预言 | 媒介隐喻 | 铅字年代 | 电报冲击 | 新闻宗教 | 政治课堂 | 屏幕时代`）。
    - 当前幕亮白加粗并配底部琥珀金（`#F59E0B`）光条，已过幕与未到幕保持柔和灰白层次；同时在底部叠加 `168px` 极淡渐变暗幕，保障亮部画面下的字幕对比度。
@@ -64,7 +65,10 @@ npm run video:storyboard -- --book <book-slug> --source solo --voice female --pr
 npm run video:image -- --book <book-slug> --source solo --size 1536x1024 --concurrency 4
 npm run video:image -- --book <book-slug> --source solo --voice female --size 1536x1024 --concurrency 4
 
-# 3. 渲染完整 1080p 电影纪录片成片（加 --bgm 自动封装动态声景音轨并匹配结尾余韵时长）
+# 3. 必检门禁：生成 100% 全帧总览表与逐镜口播对照表并逐镜核验音画一致性（偏差镜用 --scenes cXX,cYY --force 重刷）
+npm run video:audit -- --book <book-slug> --source solo [--voice female]
+
+# 4. 渲染完整 1080p 电影纪录片成片（加 --bgm 自动封装动态声景音轨并匹配结尾余韵时长）
 npm run video:render -- --book <book-slug> --source solo --bgm --workers 4
 npm run video:render -- --book <book-slug> --source solo --voice female --bgm --workers 4
 ```
