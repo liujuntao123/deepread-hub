@@ -5,7 +5,28 @@ export type VideoAspectRatio = '16:9' | '9:16';
 
 export type VideoAudioSource = 'dual' | 'solo';
 
-export type VideoTransitionKind = 'fade' | 'smoothleft' | 'dissolve' | 'none';
+export type VideoTransitionKind =
+  | 'fade'
+  | 'quickfade'
+  | 'fadeblack'
+  | 'smoothleft'
+  | 'dissolve'
+  | 'none';
+
+export type ShotScale = 'establishing' | 'medium' | 'closeup' | 'insert';
+
+export type MotionIntensity = 'subtle' | 'normal' | 'dramatic';
+
+export interface DirectorShotCard {
+  /** Shared physical setting, geography, and historical era anchor */
+  sceneAnchor: string;
+  /** Cinematographic framing scale controlling focal length and distance */
+  shotScale: ShotScale;
+  /** Concrete physical action, decisive human moment, or close-up object detail */
+  focalAction: string;
+  /** Lighting, film atmosphere, and color temperature cue */
+  moodLight?: string;
+}
 
 export type VideoSceneLayout =
   | 'cinema-frame'
@@ -219,13 +240,21 @@ export interface VideoStoryboardScene {
   startBeatIndex?: number;
   /** Optional 0-based beat index within endSegmentId (inclusive, solo podcast beat-level cuts) */
   endBeatIndex?: number;
+  /** Optional spoken phrase inside startSegmentId#startBeatIndex for mid-beat on-word cuts */
+  startPhrase?: string;
   /** Resolved directly from podcast timings.json */
   startSec: number;
   endSec: number;
   layout: VideoSceneLayout;
   motion: KenBurnsMotion;
-  /** Optional static slide transition when entering this scene */
+  /** Camera motion amplitude tier for cinema-documentary Ken Burns */
+  motionIntensity?: MotionIntensity;
+  /** Optional static slide or cinema cut transition when entering this scene */
   transition?: VideoTransitionKind;
+  /** Structured cinematography shot card used to synthesize imagePrompt */
+  shotCard?: DirectorShotCard;
+  /** When true, reuses an existing verified imageFile (e.g. visual callback) without regenerating */
+  reuseExistingFrame?: boolean;
   /** Illustration prompt for GPT Image 2.5 (used for vivid scene interlude slides) */
   imagePrompt?: string;
   /** Relative filename under artifacts/<slug>/video/frames/, e.g. "scene-02.png" */
@@ -244,9 +273,13 @@ export interface DeclarativeVideoScene {
   endSegmentId: string;
   startBeatIndex?: number;
   endBeatIndex?: number;
+  startPhrase?: string;
   layout: VideoSceneLayout;
   motion: KenBurnsMotion;
+  motionIntensity?: MotionIntensity;
   transition?: VideoTransitionKind;
+  shotCard?: DirectorShotCard;
+  reuseExistingFrame?: boolean;
   imagePrompt?: string;
   imageFile?: string;
   diagram?: DiagramSpec;
@@ -258,6 +291,8 @@ export type VideoSubtitleStyle = 'pill' | 'cinema';
 
 export interface BookVideoPlan {
   bookSlug: string;
+  /** Optional plan variant suffix such as 'pilot' */
+  variant?: string;
   /** Whether this plan addresses dual-host segments or solo beat-level segments */
   audioSource?: VideoAudioSource;
   styleMode?: VideoStyleMode;
@@ -269,6 +304,7 @@ export interface BookVideoPlan {
 export interface VideoStoryboard {
   schemaVersion: '1.0' | '2.0';
   bookSlug: string;
+  variant?: string;
   bookTitle: string;
   episodeTitle: string;
   audioSource?: VideoAudioSource;

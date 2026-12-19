@@ -88,6 +88,7 @@ async function runStoryboardBatch(args: string[], bookSlug: string) {
     : null;
   const sourceArg = readArg(args, '--source') ?? 'dual';
   const voiceArg = readArg(args, '--voice') ?? 'default';
+  const variantArg = readArg(args, '--variant') ?? '';
   const force = args.includes('--force');
   const size = readArg(args, '--size') ?? '1536x1024';
   const concurrency = Math.max(
@@ -97,7 +98,10 @@ async function runStoryboardBatch(args: string[], bookSlug: string) {
   const videoDir = path.resolve(process.cwd(), 'artifacts', bookSlug, 'video');
   const isSolo = sourceArg === 'solo';
   const voiceSuffix = isSolo && (voiceArg === 'male' || voiceArg === 'female') ? `-${voiceArg}` : '';
-  const storyboardFilename = isSolo ? `solo${voiceSuffix}-storyboard.json` : 'storyboard.json';
+  const variantSuffix = isSolo && variantArg ? `-${variantArg}` : '';
+  const storyboardFilename = isSolo
+    ? `solo${voiceSuffix}${variantSuffix}-storyboard.json`
+    : 'storyboard.json';
   const storyboardPath = path.join(videoDir, storyboardFilename);
   const framesDir = path.join(videoDir, 'frames');
 
@@ -107,6 +111,7 @@ async function runStoryboardBatch(args: string[], bookSlug: string) {
   await fs.mkdir(framesDir, { recursive: true });
 
   const targets = storyboard.scenes.filter((scene) => {
+    if (scene.reuseExistingFrame) return false;
     if (!scene.imagePrompt || !scene.imageFile) return false;
     if (onlyScene && scene.sceneId !== onlyScene) return false;
     if (onlySceneSet && !onlySceneSet.has(scene.sceneId)) return false;

@@ -1,17 +1,38 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { getPodcastEpisodeByBookSlug } from '../../content/podcast/registry.ts';
-import { estimateScriptDurationSeconds } from '../../content/podcast/script.ts';
+import { estimateScriptDurationSeconds, toPlainReadableText } from '../../content/podcast/script.ts';
 import { getSoloPodcastEpisodeByBookSlug } from '../../content/podcast/soloRegistry.ts';
 import type { SoloBeatTiming, SoloTimingsPayload, SoloVoiceGender } from '../../content/podcast/soloTypes.ts';
 import type { PodcastTtsProvider, SegmentTiming } from '../../content/podcast/types.ts';
 import { SOLO_VIDEO_PLANS_BY_BOOK, VIDEO_PLANS_BY_BOOK } from './plans/index.ts';
 import { DEFAULT_VIDEO_STYLE_BIBLE } from './styleBible.ts';
 import type {
+  DeclarativeVideoScene,
+  DirectorShotCard,
+  ShotScale,
   VideoAudioSource,
   VideoStoryboard,
   VideoStoryboardScene,
 } from './types.ts';
+
+const SHOT_SCALE_FRAMING: Record<ShotScale, string> = {
+  establishing: 'Wide establishing 35mm documentary film still (24mm wide cinema lens, deep environmental context)',
+  medium: 'Medium narrative 35mm documentary film still (50mm prime lens, natural shallow depth of field)',
+  closeup: 'Intimate close-up 35mm documentary film still (85mm cinema lens, dramatic shallow depth of field, rich tactile detail)',
+  insert: 'Macro physical-object insert 35mm documentary film still (100mm macro cinema lens, razor-sharp material texture, strictly no people, no humans)',
+};
+
+function composeShotCardPrompt(card: DirectorShotCard): string {
+  const parts = [
+    `${SHOT_SCALE_FRAMING[card.shotScale]}: ${card.sceneAnchor.trim().replace(/\.$/, '')}.`,
+    `${card.focalAction.trim().replace(/\.$/, '')}.`,
+  ];
+  if (card.moodLight) {
+    parts.push(`${card.moodLight.trim().replace(/\.$/, '')}.`);
+  }
+  return parts.join(' ');
+}
 
 function readArg(args: string[], flag: string, fallback: string): string {
   const idx = args.indexOf(flag);
@@ -50,11 +71,14 @@ async function buildSoloStoryboard(params: {
   bookSlug: string;
   provider: PodcastTtsProvider;
   voiceArg: string;
+  variantArg: string;
 }): Promise<void> {
-  const { bookSlug, provider, voiceArg } = params;
-  const plan = SOLO_VIDEO_PLANS_BY_BOOK[bookSlug];
+  const { bookSlug, provider, voiceArg, variantArg } = params;
+  const variant = variantArg.trim();
+  const planKey = variant ? `${bookSlug}:${variant}` : bookSlug;
+  const plan = SOLO_VIDEO_PLANS_BY_BOOK[planKey];
   if (!plan) {
-    throw new Error(`尚未为书目 ${bookSlug} 编写单人混合视频分镜计划（pipelines/video/plans/）。`);
+    throw new Error(`尚未为书目 ${planKey} 编写单人视频分镜计划（pipelines/video/plans/）。`);
   }
 
   const episode = getSoloPodcastEpisodeByBookSlug(bookSlug);
@@ -67,9 +91,9 @@ async function buildSoloStoryboard(params: {
   const stem = voiceOverride ? `solo-${voiceOverride}-${provider}` : `solo-${provider}`;
   const audioFile = `${stem}.mp3`;
   const timingsFile = `${stem}.timings.json`;
-  const storyboardFilename = voiceOverride
-    ? `solo-${voiceOverride}-storyboard.json`
-    : 'solo-storyboard.json';
+  const voiceSuffix = voiceOverride ? `-${voiceOverride}` : '';
+  const variantSuffix = variant ? `-${variant}` : '';
+  const storyboardFilename = `solo${voiceSuffix}${variantSuffix}-storyboard.json`;
 
   const artifactsRoot = path.resolve(process.cwd(), 'artifacts', bookSlug);
   const timingsPath = path.join(artifactsRoot, 'podcast', timingsFile);
@@ -80,11 +104,18 @@ async function buildSoloStoryboard(params: {
     throw new Error(`未找到单人精确时间戳文件：${timingsPath}。请先运行 npm run podcast:solo。`);
   });
   const payload = JSON.parse(raw) as SoloTimingsPayload;
-  const totalDurationSec = payload.durationSec;
+  const fullAudioDurationSec = payload.durationSec;
 
   const segTimingsMap = new Map(payload.timings.map((t) => [t.segmentId, t]));
   const beatTimingsMap = new Map<string, SoloBeatTiming>();
+  const beatPlainTextMap = new Map<string, string>();
   const segLastBeatMap = new Map<string, number>();
+
+  for (const seg of episode.segments) {
+    seg.beats.forEach((beat, bIdx) => {
+      beatPlainTextMap.set(`${seg.id}#${bIdx}`, toPlainReadableText(beat.text));
+    });
+  }
 
   for (const bt of payload.beatTimings ?? []) {
     beatTimingsMap.set(`${bt.segmentId}#${bt.beatIndex}`, bt);
@@ -123,6 +154,38 @@ async function buildSoloStoryboard(params: {
     return { startSec: segT.startSec, endSec: segT.endSec };
   };
 
+  const resolvePhraseAnchorSec = (item: DeclarativeVideoScene): number | null => {
+    if (!item.startPhrase) return null;
+    const beatIdx = item.startBeatIndex ?? 0;
+    const key = `${item.startSegmentId}#${beatIdx}`;
+    const bt = beatTimingsMap.get(key);
+    const plain = beatPlainTextMap.get(key);
+    if (!bt || !plain) {
+      throw new Error(`分镜 ${item.sceneId} 的句中锚点无法定位节拍 ${key}。`);
+    }
+    const strip = (s: string) => s.replace(/[，。！？、；：——“”‘’「」『』《》\s]/g, '');
+    let ratio = -1;
+    const exactIdx = plain.indexOf(item.startPhrase);
+    if (exactIdx >= 0) {
+      ratio = exactIdx / Math.max(1, plain.length);
+    } else {
+      const cleanPlain = strip(plain);
+      const cleanPhrase = strip(item.startPhrase);
+      const cleanIdx = cleanPlain.indexOf(cleanPhrase);
+      if (cleanIdx >= 0) {
+        ratio = cleanIdx / Math.max(1, cleanPlain.length);
+      }
+    }
+    if (ratio < 0) {
+      throw new Error(
+        `分镜 ${item.sceneId} 的 startPhrase="${item.startPhrase}" 未在 ${key} 中找到（原文：${plain}）。`
+      );
+    }
+    const rawSec = bt.startSec + ratio * bt.durationSec - 0.14;
+    const clamped = Math.max(bt.startSec, Math.min(bt.endSec - 0.45, rawSec));
+    return Number(clamped.toFixed(2));
+  };
+
   const prevHashes = await readExistingPromptHashes(storyboardPath);
   const scenes: VideoStoryboardScene[] = [];
 
@@ -133,15 +196,28 @@ async function buildSoloStoryboard(params: {
 
     const startSec = i === 0 ? 0 : scenes[i - 1].endSec;
     const isLast = i === plan.scenes.length - 1;
-    let endSec = isLast ? totalDurationSec : endWin.endSec;
+    let endSec = isLast
+      ? variant
+        ? Number(Math.min(fullAudioDurationSec, endWin.endSec + 1.4).toFixed(2))
+        : fullAudioDurationSec
+      : endWin.endSec;
 
     if (!isLast) {
       const nextItem = plan.scenes[i + 1];
-      const nextStartWin = resolveWindow(nextItem.startSegmentId, nextItem.startBeatIndex, 'start');
-      if (nextStartWin.startSec > endWin.endSec) {
-        endSec = Number(((endWin.endSec + nextStartWin.startSec) / 2).toFixed(2));
+      const nextPhraseSec = resolvePhraseAnchorSec(nextItem);
+      if (nextPhraseSec !== null) {
+        endSec = nextPhraseSec;
+      } else {
+        const nextStartWin = resolveWindow(nextItem.startSegmentId, nextItem.startBeatIndex, 'start');
+        if (nextStartWin.startSec > endWin.endSec) {
+          endSec = Number(((endWin.endSec + nextStartWin.startSec) / 2).toFixed(2));
+        }
       }
     }
+
+    const composedPrompt =
+      item.imagePrompt ??
+      (!item.reuseExistingFrame && item.shotCard ? composeShotCardPrompt(item.shotCard) : undefined);
 
     scenes.push({
       sceneId: item.sceneId,
@@ -150,12 +226,16 @@ async function buildSoloStoryboard(params: {
       endSegmentId: item.endSegmentId,
       ...(typeof item.startBeatIndex === 'number' ? { startBeatIndex: item.startBeatIndex } : {}),
       ...(typeof item.endBeatIndex === 'number' ? { endBeatIndex: item.endBeatIndex } : {}),
+      ...(item.startPhrase ? { startPhrase: item.startPhrase } : {}),
       startSec,
       endSec: Math.max(startSec + 1, endSec),
       layout: item.layout,
       motion: item.motion,
+      ...(item.motionIntensity ? { motionIntensity: item.motionIntensity } : {}),
       ...(item.transition ? { transition: item.transition } : {}),
-      ...(item.imagePrompt ? { imagePrompt: item.imagePrompt } : {}),
+      ...(item.shotCard ? { shotCard: item.shotCard } : {}),
+      ...(item.reuseExistingFrame ? { reuseExistingFrame: true } : {}),
+      ...(composedPrompt ? { imagePrompt: composedPrompt } : {}),
       ...(item.imageFile ? { imageFile: item.imageFile } : {}),
       ...(prevHashes.has(item.sceneId) ? { promptHash: prevHashes.get(item.sceneId) } : {}),
       ...(item.diagram ? { diagram: item.diagram } : {}),
@@ -163,9 +243,14 @@ async function buildSoloStoryboard(params: {
     });
   }
 
+  const totalDurationSec = variant
+    ? scenes[scenes.length - 1]?.endSec ?? fullAudioDurationSec
+    : fullAudioDurationSec;
+
   const storyboard: VideoStoryboard = {
     schemaVersion: '2.0',
     bookSlug: episode.bookSlug,
+    ...(variant ? { variant } : {}),
     bookTitle: episode.bookTitle,
     episodeTitle: episode.episodeTitle,
     audioSource: 'solo',
@@ -188,10 +273,12 @@ async function buildSoloStoryboard(params: {
   await fs.mkdir(videoDir, { recursive: true });
   await fs.writeFile(storyboardPath, `${JSON.stringify(storyboard, null, 2)}\n`, 'utf8');
   const diagramCount = scenes.filter((s) => s.layout.startsWith('diagram-')).length;
-  const imageCount = scenes.filter((s) => !s.layout.startsWith('diagram-') && Boolean(s.imageFile)).length;
+  const newGenCount = scenes.filter((s) => Boolean(s.imagePrompt) && !s.reuseExistingFrame).length;
+  const reuseCount = scenes.filter((s) => Boolean(s.reuseExistingFrame)).length;
+  const phraseCuts = scenes.filter((s) => Boolean(s.startPhrase)).length;
   const avgSec = (totalDurationSec / Math.max(1, scenes.length)).toFixed(1);
   console.log(
-    `[done] artifacts/${bookSlug}/video/${storyboardFilename} (${scenes.length} slides: ${diagramCount} HTML+SVG diagrams + ${imageCount} AI illustrations | avg ${avgSec}s/slide | total ${totalDurationSec}s)`
+    `[done] artifacts/${bookSlug}/video/${storyboardFilename} (${scenes.length} shots: ${newGenCount} new AI + ${reuseCount} reused/callback + ${diagramCount} diagrams | ${phraseCuts} mid-beat phrase cuts | avg ${avgSec}s/shot | total ${totalDurationSec}s)`
   );
 }
 
@@ -331,10 +418,11 @@ async function main() {
   const sourceRaw = readArg(args, '--source', 'dual');
   const source: VideoAudioSource = sourceRaw === 'solo' ? 'solo' : 'dual';
   const voiceArg = readArg(args, '--voice', 'default');
+  const variantArg = readArg(args, '--variant', '');
   const allowEstimated = args.includes('--draft');
 
   if (source === 'solo') {
-    await buildSoloStoryboard({ bookSlug, provider, voiceArg });
+    await buildSoloStoryboard({ bookSlug, provider, voiceArg, variantArg });
   } else {
     await buildDualStoryboard({ bookSlug, provider, allowEstimated });
   }

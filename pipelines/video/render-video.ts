@@ -14,6 +14,7 @@ import type { SoloTimingsPayload } from '../../content/podcast/soloTypes.ts';
 import type { SegmentTiming } from '../../content/podcast/types.ts';
 import type {
   KenBurnsMotion,
+  MotionIntensity,
   VideoStoryboard,
   VideoSubtitleStyle,
   VideoTransitionKind,
@@ -427,6 +428,12 @@ function buildSlideAssContent(
   return `${lines.join('\n')}\n`;
 }
 
+function getMotionDelta(intensity: MotionIntensity = 'normal'): { zoom: number; pan: number } {
+  if (intensity === 'subtle') return { zoom: 0.04, pan: 1.045 };
+  if (intensity === 'dramatic') return { zoom: 0.09, pan: 1.095 };
+  return { zoom: 0.06, pan: 1.065 };
+}
+
 /**
  * Builds a silky-smooth subpixel Ken Burns camera drift filter for a full-bleed 3:2/16:9 cinema still.
  * Pre-crops cleanly to exact 16:9 at 1.2x resolution so zoompan interpolates smoothly with zero distortion.
@@ -436,58 +443,65 @@ function buildCinemaZoompanFilter(
   frameCount: number,
   outWidth: number,
   outHeight: number,
-  fps: number
+  fps: number,
+  intensity: MotionIntensity = 'normal'
 ): string {
   const workW = Math.round(outWidth * 1.2);
   const workH = Math.round(outHeight * 1.2);
   const denom = Math.max(1, frameCount - 1);
+  const { zoom, pan } = getMotionDelta(intensity);
   const prep = `scale=${workW}:${workH}:force_original_aspect_ratio=increase,crop=${workW}:${workH},setsar=1`;
 
   if (motion === 'zoom-out') {
-    return `${prep},zoompan=z='1.06-0.06*on/${denom}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frameCount}:s=${outWidth}x${outHeight}:fps=${fps}`;
+    const startZ = (1 + zoom).toFixed(4);
+    const deltaZ = zoom.toFixed(4);
+    return `${prep},zoompan=z='${startZ}-${deltaZ}*on/${denom}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frameCount}:s=${outWidth}x${outHeight}:fps=${fps}`;
   }
   if (motion === 'pan-right') {
-    return `${prep},zoompan=z='1.065':x='(iw-iw/zoom)*(on/${denom})':y='ih/2-(ih/zoom/2)':d=${frameCount}:s=${outWidth}x${outHeight}:fps=${fps}`;
+    return `${prep},zoompan=z='${pan.toFixed(4)}':x='(iw-iw/zoom)*(on/${denom})':y='ih/2-(ih/zoom/2)':d=${frameCount}:s=${outWidth}x${outHeight}:fps=${fps}`;
   }
   if (motion === 'pan-left') {
-    return `${prep},zoompan=z='1.065':x='(iw-iw/zoom)*(1-on/${denom})':y='ih/2-(ih/zoom/2)':d=${frameCount}:s=${outWidth}x${outHeight}:fps=${fps}`;
+    return `${prep},zoompan=z='${pan.toFixed(4)}':x='(iw-iw/zoom)*(1-on/${denom})':y='ih/2-(ih/zoom/2)':d=${frameCount}:s=${outWidth}x${outHeight}:fps=${fps}`;
   }
   if (motion === 'static') {
     return `scale=${outWidth}:${outHeight}:force_original_aspect_ratio=increase,crop=${outWidth}:${outHeight},setsar=1,fps=${fps}`;
   }
-  // Default: subtle slow push-in (zoom-in)
-  return `${prep},zoompan=z='1+0.06*on/${denom}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frameCount}:s=${outWidth}x${outHeight}:fps=${fps}`;
+  // Default: slow push-in (zoom-in)
+  return `${prep},zoompan=z='1+${zoom.toFixed(4)}*on/${denom}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frameCount}:s=${outWidth}x${outHeight}:fps=${fps}`;
 }
 
 /**
- * Computes the static ending framing of a previous cinema still so a 0.75s cross-dissolve
+ * Computes the static ending framing of a previous cinema still so a dissolve or dip-to-black
  * blends seamlessly from the previous shot's exact final camera pose without jumping.
  */
 function buildCinemaEndPoseFilter(
   motion: KenBurnsMotion,
   outWidth: number,
-  outHeight: number
+  outHeight: number,
+  intensity: MotionIntensity = 'normal'
 ): string {
   const workW = Math.round(outWidth * 1.2);
   const workH = Math.round(outHeight * 1.2);
+  const { zoom, pan } = getMotionDelta(intensity);
   const prep = `scale=${workW}:${workH}:force_original_aspect_ratio=increase,crop=${workW}:${workH},setsar=1`;
   if (motion === 'zoom-in') {
-    const cw = Math.round(workW / 1.06);
-    const ch = Math.round(workH / 1.06);
+    const endZ = 1 + zoom;
+    const cw = Math.round(workW / endZ);
+    const ch = Math.round(workH / endZ);
     const cx = Math.round((workW - cw) / 2);
     const cy = Math.round((workH - ch) / 2);
     return `${prep},crop=${cw}:${ch}:${cx}:${cy},scale=${outWidth}:${outHeight},setsar=1`;
   }
   if (motion === 'pan-right') {
-    const cw = Math.round(workW / 1.065);
-    const ch = Math.round(workH / 1.065);
+    const cw = Math.round(workW / pan);
+    const ch = Math.round(workH / pan);
     const cx = Math.max(0, workW - cw);
     const cy = Math.round((workH - ch) / 2);
     return `${prep},crop=${cw}:${ch}:${cx}:${cy},scale=${outWidth}:${outHeight},setsar=1`;
   }
   if (motion === 'pan-left') {
-    const cw = Math.round(workW / 1.065);
-    const ch = Math.round(workH / 1.065);
+    const cw = Math.round(workW / pan);
+    const ch = Math.round(workH / pan);
     const cy = Math.round((workH - ch) / 2);
     return `${prep},crop=${cw}:${ch}:0:${cy},scale=${outWidth}:${outHeight},setsar=1`;
   }
@@ -497,12 +511,23 @@ function buildCinemaEndPoseFilter(
 async function concatVideoChunksWithAudio(
   chunkPaths: string[],
   audioPath: string,
-  outMp4Path: string
+  outMp4Path: string,
+  trimDurationSec?: number
 ): Promise<void> {
   const listFile = `${outMp4Path}.concat.txt`;
   const tmpOutPath = `${outMp4Path}.tmp.mp4`;
   const listContent = chunkPaths.map((f) => `file '${f.replace(/'/g, "'\\''")}'`).join('\n');
   await fs.writeFile(listFile, listContent, 'utf8');
+
+  const audioFilterArgs: string[] = [];
+  if (typeof trimDurationSec === 'number' && trimDurationSec > 3) {
+    const fadeDur = 2.2;
+    const fadeStart = Math.max(0, trimDurationSec - fadeDur);
+    audioFilterArgs.push(
+      '-af',
+      `atrim=0:${trimDurationSec.toFixed(3)},afade=t=out:st=${fadeStart.toFixed(3)}:d=${fadeDur.toFixed(2)}`
+    );
+  }
 
   try {
     await execFileAsync(
@@ -523,6 +548,7 @@ async function concatVideoChunksWithAudio(
         '1:a:0',
         '-c:v',
         'copy',
+        ...audioFilterArgs,
         '-c:a',
         'aac',
         '-b:a',
@@ -546,6 +572,7 @@ async function main() {
   const bookSlug = readArg(args, '--book', 'amusing-ourselves-to-death');
   const sourceArg = readArg(args, '--source', 'dual'); // 'solo' | 'dual'
   const voiceArg = readArg(args, '--voice', 'default'); // 'default' | 'male' | 'female'
+  const variantArg = readArg(args, '--variant', ''); // '' | 'pilot'
   const preset = readArg(args, '--preset', 'hd'); // 'hd' (1920x1080 24fps) | 'fast' (1280x720 20fps)
   const useCache = !args.includes('--no-cache');
   const slidesOnly = args.includes('--slides-only');
@@ -567,15 +594,18 @@ async function main() {
   const isSoloSource = sourceArg === 'solo';
   const voiceSuffix =
     isSoloSource && (voiceArg === 'male' || voiceArg === 'female') ? `-${voiceArg}` : '';
+  const variantSuffix = isSoloSource && variantArg ? `-${variantArg}` : '';
   const storyboardFilename = isSoloSource
-    ? `solo${voiceSuffix}-storyboard.json`
+    ? `solo${voiceSuffix}${variantSuffix}-storyboard.json`
     : 'storyboard.json';
-  const outputFilename = isSoloSource ? `solo${voiceSuffix}-final.mp4` : 'final.mp4';
+  const outputFilename = isSoloSource
+    ? `solo${voiceSuffix}${variantSuffix}-final.mp4`
+    : 'final.mp4';
 
   const bookArtifactsDir = path.resolve(process.cwd(), 'artifacts', bookSlug);
   const storyboardPath = path.join(bookArtifactsDir, 'video', storyboardFilename);
   const outputPath = path.join(bookArtifactsDir, 'video', outputFilename);
-  const cacheSubdir = isSoloSource ? `solo${voiceSuffix}` : 'dual';
+  const cacheSubdir = isSoloSource ? `solo${voiceSuffix}${variantSuffix}` : 'dual';
   const cacheRoot = path.resolve(process.cwd(), '.cache', 'video', bookSlug, cacheSubdir);
   const slidesCacheDir = path.join(cacheRoot, 'slides');
   const clipsCacheDir = path.join(cacheRoot, 'slide-clips');
@@ -603,7 +633,7 @@ async function main() {
   await fs.access(audioFilePath);
 
   let effectiveTotalDurationSec = storyboard.totalDurationSec;
-  if (useBgm) {
+  if (useBgm && !variantArg) {
     const { stdout: bgmDurOut } = await execFileAsync(FFPROBE_BIN, [
       '-v',
       'error',
@@ -927,15 +957,21 @@ async function main() {
       );
 
       const transitionKind: VideoTransitionKind = plan.scene.transition ?? 'fade';
+      const motionIntensity: MotionIntensity = plan.scene.motionIntensity ?? 'normal';
+      const prevMotionIntensity: MotionIntensity = prevScene?.motionIntensity ?? 'normal';
+      const isFinalVariantFade = Boolean(variantArg) && idx === clipPlans.length - 1;
       const clipHash = crypto
         .createHash('sha256')
         .update(
           JSON.stringify({
-            v: isCinemaDoc ? 7 : 6,
+            v: isCinemaDoc ? 8 : 6,
             isCinemaDoc,
             subtitleStyle,
             motion: plan.scene.motion,
+            motionIntensity,
             prevMotion: prevScene?.motion ?? null,
+            prevMotionIntensity,
+            isFinalVariantFade,
             outWidth,
             outHeight,
             renderFps,
@@ -967,16 +1003,18 @@ async function main() {
 
       const escapedAss = escapeFfmpegFilterPath(assPath);
       const escapedFonts = escapeFfmpegFilterPath(fontsDir);
+      const requestedFadeSec = isCinemaDoc
+        ? transitionKind === 'quickfade'
+          ? 0.18
+          : transitionKind === 'fadeblack'
+            ? 0.76
+            : effectiveFadeSec
+        : transitionKind === 'smoothleft'
+          ? 0.36
+          : fadeSecDefault;
       const fadeSec =
         prevSlidePng && transitionKind !== 'none'
-          ? Math.min(
-              isCinemaDoc
-                ? effectiveFadeSec
-                : transitionKind === 'smoothleft'
-                  ? 0.36
-                  : fadeSecDefault,
-              plan.durationSec * 0.4
-            )
+          ? Math.min(requestedFadeSec, plan.durationSec * 0.4)
           : 0;
 
       const ffArgs: string[] = ['-y', '-threads', '4'];
@@ -986,10 +1024,47 @@ async function main() {
           plan.frameCount,
           outWidth,
           outHeight,
-          renderFps
+          renderFps,
+          motionIntensity
         );
-        if (prevSlidePng && prevScene && fadeSec >= 0.08 && transitionKind !== 'none') {
-          const prevPose = buildCinemaEndPoseFilter(prevScene.motion, outWidth, outHeight);
+        const tailFadeFilter =
+          isFinalVariantFade && plan.durationSec > 2.0
+            ? `,fade=t=out:st=${(plan.durationSec - 1.2).toFixed(3)}:d=1.2`
+            : '';
+        if (prevSlidePng && prevScene && fadeSec >= 0.08 && transitionKind === 'fadeblack') {
+          const halfDip = Number((fadeSec * 0.46).toFixed(4));
+          const riseDur = Number((fadeSec - halfDip).toFixed(4));
+          const prevPose = buildCinemaEndPoseFilter(
+            prevScene.motion,
+            outWidth,
+            outHeight,
+            prevMotionIntensity
+          );
+          ffArgs.push(
+            '-i',
+            currSlidePng,
+            '-loop',
+            '1',
+            '-framerate',
+            String(renderFps),
+            '-t',
+            (halfDip + 0.04).toFixed(4),
+            '-i',
+            prevSlidePng,
+            '-i',
+            navOverlayPng,
+            '-filter_complex',
+            `[0:v]${zpFilter},fade=t=in:st=${halfDip.toFixed(4)}:d=${riseDur.toFixed(4)},format=yuv420p[curr];[1:v]${prevPose},fade=t=out:st=0:d=${halfDip.toFixed(4)},format=rgba[prev];[curr][prev]overlay=0:0:eof_action=pass[blended];[blended][2:v]overlay=0:0,ass='${escapedAss}':fontsdir='${escapedFonts}'${tailFadeFilter},format=yuv420p[vout]`,
+            '-map',
+            '[vout]'
+          );
+        } else if (prevSlidePng && prevScene && fadeSec >= 0.08 && transitionKind !== 'none') {
+          const prevPose = buildCinemaEndPoseFilter(
+            prevScene.motion,
+            outWidth,
+            outHeight,
+            prevMotionIntensity
+          );
           ffArgs.push(
             '-i',
             currSlidePng,
@@ -1004,7 +1079,7 @@ async function main() {
             '-i',
             navOverlayPng,
             '-filter_complex',
-            `[0:v]${zpFilter},format=yuv420p[curr];[1:v]${prevPose},format=rgba,fade=t=out:st=0:d=${fadeSec.toFixed(4)}:alpha=1[prev];[curr][prev]overlay=0:0:eof_action=pass[blended];[blended][2:v]overlay=0:0,ass='${escapedAss}':fontsdir='${escapedFonts}',format=yuv420p[vout]`,
+            `[0:v]${zpFilter},format=yuv420p[curr];[1:v]${prevPose},format=rgba,fade=t=out:st=0:d=${fadeSec.toFixed(4)}:alpha=1[prev];[curr][prev]overlay=0:0:eof_action=pass[blended];[blended][2:v]overlay=0:0,ass='${escapedAss}':fontsdir='${escapedFonts}'${tailFadeFilter},format=yuv420p[vout]`,
             '-map',
             '[vout]'
           );
@@ -1015,7 +1090,7 @@ async function main() {
             '-i',
             navOverlayPng,
             '-filter_complex',
-            `[0:v]${zpFilter},format=yuv420p[curr];[curr][1:v]overlay=0:0,ass='${escapedAss}':fontsdir='${escapedFonts}',format=yuv420p[vout]`,
+            `[0:v]${zpFilter},format=yuv420p[curr];[curr][1:v]overlay=0:0,ass='${escapedAss}':fontsdir='${escapedFonts}'${tailFadeFilter},format=yuv420p[vout]`,
             '-map',
             '[vout]'
           );
@@ -1118,7 +1193,12 @@ async function main() {
   console.log(
     `[stage-3] Concatenating ${clipOutputPaths.length} slide clips + muxing ${audioFileName} -> artifacts/${bookSlug}/video/${outputFilename}`
   );
-  await concatVideoChunksWithAudio(clipOutputPaths, audioFilePath, outputPath);
+  await concatVideoChunksWithAudio(
+    clipOutputPaths,
+    audioFilePath,
+    outputPath,
+    variantArg ? effectiveTotalDurationSec : undefined
+  );
 
   const stat = await fs.stat(outputPath);
   const { stdout: probeOut } = await execFileAsync(FFPROBE_BIN, [

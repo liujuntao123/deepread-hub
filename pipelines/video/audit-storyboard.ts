@@ -28,18 +28,20 @@ async function main() {
   const bookSlug = readArg(args, '--book', 'amusing-ourselves-to-death');
   const sourceArg = readArg(args, '--source', 'solo');
   const voiceArg = readArg(args, '--voice', 'default');
+  const variantArg = readArg(args, '--variant', '');
 
   const isSolo = sourceArg === 'solo';
   const voiceSuffix =
     isSolo && (voiceArg === 'male' || voiceArg === 'female') ? `-${voiceArg}` : '';
+  const variantSuffix = isSolo && variantArg ? `-${variantArg}` : '';
   const storyboardFilename = isSolo
-    ? `solo${voiceSuffix}-storyboard.json`
+    ? `solo${voiceSuffix}${variantSuffix}-storyboard.json`
     : 'storyboard.json';
 
   const bookDir = path.resolve(process.cwd(), 'artifacts', bookSlug);
   const storyboardPath = path.join(bookDir, 'video', storyboardFilename);
   const framesDir = path.join(bookDir, 'video', 'frames');
-  const cacheSubdir = isSolo ? `solo${voiceSuffix}` : 'dual';
+  const cacheSubdir = isSolo ? `solo${voiceSuffix}${variantSuffix}` : 'dual';
   const auditDir = path.resolve(process.cwd(), '.cache', 'video', bookSlug, cacheSubdir, 'audit');
   await fs.mkdir(auditDir, { recursive: true });
 
@@ -84,9 +86,15 @@ async function main() {
     const dur = (sc.endSec - sc.startSec).toFixed(1);
     const sheetNum = Math.floor(i / 16) + 1;
     const slotNum = (i % 16) + 1;
+    const cutTag = sc.transition ?? 'fade';
+    const intensityTag = sc.motionIntensity ?? 'normal';
+    const scaleTag = sc.shotCard?.shotScale ?? 'freeform';
+    const phraseNote = sc.startPhrase ? ` | phrase="${sc.startPhrase}"` : '';
+    const reuseNote = sc.reuseExistingFrame ? ' | REUSE/CALLBACK' : '';
     manifestLines.push(
       `## ${sc.sceneId}（sheet-${sheetNum} #${slotNum}）| ${sc.startSec.toFixed(1)}s → ${sc.endSec.toFixed(1)}s (${dur}s) | ${sc.imageFile ?? sc.layout}`,
-      `- **画面提示词**：${sc.imagePrompt ?? '(无生图提示词)'}`,
+      `- **剪辑语法**：cut=\`${cutTag}\` | motion=\`${sc.motion}(${intensityTag})\` | scale=\`${scaleTag}\`${phraseNote}${reuseNote}`,
+      `- **画面提示词**：${sc.imagePrompt ?? '(复用既有已审核帧)'}`,
       `- **对应口播节拍**：${spokenBeats.join(' / ') || '(非单人节拍分镜)'}`,
       ''
     );
