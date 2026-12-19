@@ -83,6 +83,7 @@ async function runSingleGeneration(args: string[]) {
 async function runStoryboardBatch(args: string[], bookSlug: string) {
   const onlyScene = readArg(args, '--scene');
   const onlyScenesRaw = readArg(args, '--scenes');
+  const onlyAct = readArg(args, '--act');
   const onlySceneSet = onlyScenesRaw
     ? new Set(onlyScenesRaw.split(',').map((s) => s.trim()).filter(Boolean))
     : null;
@@ -113,6 +114,7 @@ async function runStoryboardBatch(args: string[], bookSlug: string) {
   const targets = storyboard.scenes.filter((scene) => {
     if (scene.reuseExistingFrame) return false;
     if (!scene.imagePrompt || !scene.imageFile) return false;
+    if (onlyAct && scene.actId !== onlyAct) return false;
     if (onlyScene && scene.sceneId !== onlyScene) return false;
     if (onlySceneSet && !onlySceneSet.has(scene.sceneId)) return false;
     return true;

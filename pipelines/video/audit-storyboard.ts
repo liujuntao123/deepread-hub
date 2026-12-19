@@ -29,6 +29,7 @@ async function main() {
   const sourceArg = readArg(args, '--source', 'solo');
   const voiceArg = readArg(args, '--voice', 'default');
   const variantArg = readArg(args, '--variant', '');
+  const actArg = readArg(args, '--act', '');
 
   const isSolo = sourceArg === 'solo';
   const voiceSuffix =
@@ -42,26 +43,36 @@ async function main() {
   const storyboardPath = path.join(bookDir, 'video', storyboardFilename);
   const framesDir = path.join(bookDir, 'video', 'frames');
   const cacheSubdir = isSolo ? `solo${voiceSuffix}${variantSuffix}` : 'dual';
-  const auditDir = path.resolve(process.cwd(), '.cache', 'video', bookSlug, cacheSubdir, 'audit');
+  const auditDir = actArg
+    ? path.resolve(process.cwd(), '.cache', 'video', bookSlug, cacheSubdir, 'audit', actArg)
+    : path.resolve(process.cwd(), '.cache', 'video', bookSlug, cacheSubdir, 'audit');
   await fs.mkdir(auditDir, { recursive: true });
 
   const storyboard = JSON.parse(await fs.readFile(storyboardPath, 'utf8')) as VideoStoryboard;
+  const targetScenes = actArg
+    ? storyboard.scenes.filter((s) => s.actId === actArg)
+    : storyboard.scenes;
+  if (targetScenes.length === 0) {
+    throw new Error(`分镜 ${storyboardFilename} 中未找到幕次 ${actArg} 的镜头。`);
+  }
   const soloEpisode = isSolo ? getSoloPodcastEpisodeByBookSlug(bookSlug) : undefined;
   const segMap = new Map((soloEpisode?.segments ?? []).map((s) => [s.id, s]));
 
   const errors: string[] = [];
+  const scopeLabel = actArg ? ` | 幕次：${actArg}` : '';
+  const scopeDur = targetScenes.reduce((acc, s) => acc + (s.endSec - s.startSec), 0);
   const manifestLines: string[] = [
-    `# 全镜音画一致性逐帧审计清单 — ${storyboard.bookTitle} (${storyboardFilename})`,
+    `# 全镜音画一致性逐帧审计清单 — ${storyboard.bookTitle} (${storyboardFilename}${scopeLabel})`,
     '',
-    `- 总镜数：${storyboard.scenes.length} 镜 | 总时长：${storyboard.totalDurationSec.toFixed(2)}s`,
+    `- 核验镜数：${targetScenes.length} 镜 | 覆盖时长：${scopeDur.toFixed(2)}s（全片总时长 ${storyboard.totalDurationSec.toFixed(2)}s）`,
     `- 请配合同目录 \`sheet-*.png\`（4×4 行优先编号顺序）逐镜核对：人物身份/性别/着装是否与口播一致、无人物场景是否误入无关人物、时代与地域是否吻合、无画内杂字。`,
     '',
   ];
 
   // 1. Verify frame presence + beat continuity + assemble shot-by-shot spoken manifest
   const imagePaths: Array<{ sceneId: string; filePath: string }> = [];
-  for (let i = 0; i < storyboard.scenes.length; i += 1) {
-    const sc = storyboard.scenes[i];
+  for (let i = 0; i < targetScenes.length; i += 1) {
+    const sc = targetScenes[i];
     if (sc.imageFile) {
       const fullPath = path.join(framesDir, sc.imageFile);
       if (!(await fileExistsNonEmpty(fullPath))) {
@@ -157,10 +168,10 @@ async function main() {
         mtime: (await fs.stat(path.join(clipsDir, f))).mtimeMs,
       }))
     );
-    let cumSec = 0;
+    let cumSec = targetScenes[0]?.startSec ?? 0;
     let maxDrift = 0;
     let checked = 0;
-    for (const sc of storyboard.scenes) {
+    for (const sc of targetScenes) {
       const latest = clipStats
         .filter((x) => x.f.startsWith(`${sc.sceneId}-`))
         .sort((a, b) => b.mtime - a.mtime)[0];
@@ -188,7 +199,7 @@ async function main() {
       }
     }
     if (checked > 0) {
-      driftReport = `已核验 ${checked}/${storyboard.scenes.length} 镜切片，最大累计偏移 ${maxDrift.toFixed(3)}s（标准 <= 0.25s）`;
+      driftReport = `已核验 ${checked}/${targetScenes.length} 镜切片，最大累计偏移 ${maxDrift.toFixed(3)}s（标准 <= 0.25s）`;
     }
   } catch {
     // clip cache not built yet

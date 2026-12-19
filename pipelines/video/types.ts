@@ -28,6 +28,19 @@ export interface DirectorShotCard {
   moodLight?: string;
 }
 
+export interface BookContinuityBible {
+  /** Primary historical period and geographic setting shared across all acts */
+  eraAndGeography: string;
+  /** Shared color temperature, film stock, and lighting discipline */
+  paletteAndLighting: string;
+  /** Recurring character casting & wardrobe continuity rules */
+  recurringCharacters?: string[];
+  /** Recurring visual motifs that echo across acts (e.g. Act 1 <-> Act 7) */
+  recurringMotifs?: string[];
+  /** Hard visual taboos (no text, modest clothing, no anachronisms) */
+  wardrobeAndTaboos: string;
+}
+
 export type VideoSceneLayout =
   | 'cinema-frame'
   | 'ppt-cover'
@@ -298,6 +311,7 @@ export interface BookVideoPlan {
   styleMode?: VideoStyleMode;
   subtitleStyle?: VideoSubtitleStyle;
   styleBible?: VideoStyleBible;
+  continuity?: BookContinuityBible;
   scenes: DeclarativeVideoScene[];
 }
 
@@ -323,5 +337,6 @@ export interface VideoStoryboard {
   totalDurationSec: number;
   generatedAt: string;
   styleBible: VideoStyleBible;
+  continuity?: BookContinuityBible;
   scenes: VideoStoryboardScene[];
 }

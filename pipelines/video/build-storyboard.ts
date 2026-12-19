@@ -267,6 +267,7 @@ async function buildSoloStoryboard(params: {
     totalDurationSec,
     generatedAt: new Date().toISOString(),
     styleBible: plan.styleBible ?? DEFAULT_VIDEO_STYLE_BIBLE,
+    ...(plan.continuity ? { continuity: plan.continuity } : {}),
     scenes,
   };
 

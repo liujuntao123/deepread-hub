@@ -512,7 +512,7 @@ async function concatVideoChunksWithAudio(
   chunkPaths: string[],
   audioPath: string,
   outMp4Path: string,
-  trimDurationSec?: number
+  audioSlice?: { startSec: number; endSec: number; fadeInSec?: number; fadeOutSec?: number }
 ): Promise<void> {
   const listFile = `${outMp4Path}.concat.txt`;
   const tmpOutPath = `${outMp4Path}.tmp.mp4`;
@@ -520,13 +520,20 @@ async function concatVideoChunksWithAudio(
   await fs.writeFile(listFile, listContent, 'utf8');
 
   const audioFilterArgs: string[] = [];
-  if (typeof trimDurationSec === 'number' && trimDurationSec > 3) {
-    const fadeDur = 2.2;
-    const fadeStart = Math.max(0, trimDurationSec - fadeDur);
-    audioFilterArgs.push(
-      '-af',
-      `atrim=0:${trimDurationSec.toFixed(3)},afade=t=out:st=${fadeStart.toFixed(3)}:d=${fadeDur.toFixed(2)}`
-    );
+  if (audioSlice && audioSlice.endSec - audioSlice.startSec > 2) {
+    const dur = audioSlice.endSec - audioSlice.startSec;
+    const filters: string[] = [
+      `atrim=start=${audioSlice.startSec.toFixed(3)}:end=${audioSlice.endSec.toFixed(3)}`,
+      'asetpts=PTS-STARTPTS',
+    ];
+    if (audioSlice.fadeInSec && audioSlice.fadeInSec > 0) {
+      filters.push(`afade=t=in:st=0:d=${audioSlice.fadeInSec.toFixed(2)}`);
+    }
+    const fadeOut = audioSlice.fadeOutSec ?? 2.0;
+    if (fadeOut > 0 && dur > fadeOut + 0.5) {
+      filters.push(`afade=t=out:st=${(dur - fadeOut).toFixed(3)}:d=${fadeOut.toFixed(2)}`);
+    }
+    audioFilterArgs.push('-af', filters.join(','));
   }
 
   try {
@@ -573,6 +580,7 @@ async function main() {
   const sourceArg = readArg(args, '--source', 'dual'); // 'solo' | 'dual'
   const voiceArg = readArg(args, '--voice', 'default'); // 'default' | 'male' | 'female'
   const variantArg = readArg(args, '--variant', ''); // '' | 'pilot'
+  const actArg = readArg(args, '--act', ''); // '' | 'act-1' .. 'act-7'
   const preset = readArg(args, '--preset', 'hd'); // 'hd' (1920x1080 24fps) | 'fast' (1280x720 20fps)
   const useCache = !args.includes('--no-cache');
   const slidesOnly = args.includes('--slides-only');
@@ -595,11 +603,12 @@ async function main() {
   const voiceSuffix =
     isSoloSource && (voiceArg === 'male' || voiceArg === 'female') ? `-${voiceArg}` : '';
   const variantSuffix = isSoloSource && variantArg ? `-${variantArg}` : '';
+  const actSuffix = isSoloSource && actArg ? `-${actArg}` : '';
   const storyboardFilename = isSoloSource
     ? `solo${voiceSuffix}${variantSuffix}-storyboard.json`
     : 'storyboard.json';
   const outputFilename = isSoloSource
-    ? `solo${voiceSuffix}${variantSuffix}-final.mp4`
+    ? `solo${voiceSuffix}${variantSuffix}${actSuffix}-final.mp4`
     : 'final.mp4';
 
   const bookArtifactsDir = path.resolve(process.cwd(), 'artifacts', bookSlug);
@@ -709,8 +718,15 @@ async function main() {
   }
 
   // Validate all referenced illustration frames exist before starting
+  const activeSceneIndices = storyboard.scenes
+    .map((scene, index) => ({ scene, index }))
+    .filter(({ scene }) => !actArg || scene.actId === actArg);
+  if (activeSceneIndices.length === 0) {
+    throw new Error(`分镜 ${storyboardFilename} 中未找到幕次 ${actArg} 的任何镜头。`);
+  }
+
   const frameMtimes = new Map<string, number>();
-  for (const scene of storyboard.scenes) {
+  for (const { scene } of activeSceneIndices) {
     if (scene.layout.startsWith('diagram-') || !scene.imageFile) continue;
     const framePath = path.join(bookArtifactsDir, 'video', 'frames', scene.imageFile);
     const stat = await fs.stat(framePath).catch(() => {
@@ -719,6 +735,15 @@ async function main() {
       );
     });
     frameMtimes.set(scene.imageFile, Math.round(stat.mtimeMs));
+  }
+  // Also stat the preceding shot if rendering a standalone act whose first shot references it
+  if (actArg && activeSceneIndices[0].index > 0) {
+    const prevSc = storyboard.scenes[activeSceneIndices[0].index - 1];
+    if (prevSc.imageFile) {
+      const prevPath = path.join(bookArtifactsDir, 'video', 'frames', prevSc.imageFile);
+      const stat = await fs.stat(prevPath).catch(() => null);
+      if (stat) frameMtimes.set(prevSc.imageFile, Math.round(stat.mtimeMs));
+    }
   }
 
   const overallStart = Date.now();
@@ -750,7 +775,7 @@ async function main() {
   const cinemaNavToRender: Array<{ actId: string; outPath: string }> = [];
 
   if (isCinemaDoc) {
-    const uniqueActIds = Array.from(new Set(storyboard.scenes.map((s) => s.actId)));
+    const uniqueActIds = Array.from(new Set(activeSceneIndices.map(({ scene }) => scene.actId)));
     for (const actId of uniqueActIds) {
       const navHash = crypto
         .createHash('sha256')
@@ -908,7 +933,7 @@ async function main() {
 
   // ==================== STAGE 2: Parallel Native FFmpeg Slide Clips + Crossfade + ASS Subtitles ====================
   const totalFrames = Math.ceil(effectiveTotalDurationSec * renderFps);
-  const clipPlans = storyboard.scenes.map((scene, idx) => {
+  const allClipPlans = storyboard.scenes.map((scene, idx) => {
     const startFrame = idx === 0 ? 0 : Math.round(scene.startSec * renderFps);
     const endFrame =
       idx === storyboard.scenes.length - 1
@@ -927,25 +952,32 @@ async function main() {
     };
   });
 
+  const clipPlans = actArg
+    ? allClipPlans.filter((p) => p.scene.actId === actArg)
+    : allClipPlans;
+
   const clipOutputPaths: string[] = new Array(clipPlans.length);
   const stage2Start = Date.now();
   let cursor = 0;
   let completedClips = 0;
 
   console.log(
-    `[stage-2] Synthesizing ${clipPlans.length} slide clips with crossfade + styled captions (${clipConcurrency} parallel FFmpeg workers)...`
+    `[stage-2] Synthesizing ${clipPlans.length} slide clips${actArg ? ` (act=${actArg})` : ''} with crossfade + styled captions (${clipConcurrency} parallel FFmpeg workers)...`
   );
 
   const workers = Array.from({ length: Math.min(clipConcurrency, clipPlans.length) }, async () => {
     while (true) {
-      const idx = cursor;
+      const localIdx = cursor;
       cursor += 1;
-      if (idx >= clipPlans.length) break;
+      if (localIdx >= clipPlans.length) break;
 
-      const plan = clipPlans[idx];
-      const currSlidePng = slidePngPaths[idx];
-      const prevSlidePng = idx > 0 ? slidePngPaths[idx - 1] : null;
-      const prevScene = idx > 0 ? clipPlans[idx - 1].scene : null;
+      const plan = clipPlans[localIdx];
+      const globalIdx = plan.idx;
+      const currSlidePng = slidePngPaths[globalIdx];
+      const isStandaloneActHead = Boolean(actArg) && localIdx === 0;
+      const isStandaloneActTail = Boolean(actArg) && localIdx === clipPlans.length - 1;
+      const prevSlidePng = !isStandaloneActHead && globalIdx > 0 ? slidePngPaths[globalIdx - 1] : null;
+      const prevScene = !isStandaloneActHead && globalIdx > 0 ? allClipPlans[globalIdx - 1].scene : null;
       const navOverlayPng = isCinemaDoc ? cinemaNavPngByAct.get(plan.scene.actId) ?? null : null;
       const assContent = buildSlideAssContent(
         subtitles,
@@ -956,10 +988,13 @@ async function main() {
         subtitleStyle
       );
 
-      const transitionKind: VideoTransitionKind = plan.scene.transition ?? 'fade';
+      const transitionKind: VideoTransitionKind = isStandaloneActHead
+        ? 'none'
+        : plan.scene.transition ?? 'fade';
       const motionIntensity: MotionIntensity = plan.scene.motionIntensity ?? 'normal';
       const prevMotionIntensity: MotionIntensity = prevScene?.motionIntensity ?? 'normal';
-      const isFinalVariantFade = Boolean(variantArg) && idx === clipPlans.length - 1;
+      const isFinalVariantFade =
+        (Boolean(variantArg) && localIdx === clipPlans.length - 1) || isStandaloneActTail;
       const clipHash = crypto
         .createHash('sha256')
         .update(
@@ -971,6 +1006,7 @@ async function main() {
             motionIntensity,
             prevMotion: prevScene?.motion ?? null,
             prevMotionIntensity,
+            isStandaloneActHead,
             isFinalVariantFade,
             outWidth,
             outHeight,
@@ -990,7 +1026,7 @@ async function main() {
         .slice(0, 14);
 
       const clipPath = path.join(clipsCacheDir, `${plan.scene.sceneId}-${clipHash}.mp4`);
-      clipOutputPaths[idx] = clipPath;
+      clipOutputPaths[localIdx] = clipPath;
 
       if (useCache && (await fileExistsNonEmpty(clipPath))) {
         completedClips += 1;
@@ -1193,11 +1229,26 @@ async function main() {
   console.log(
     `[stage-3] Concatenating ${clipOutputPaths.length} slide clips + muxing ${audioFileName} -> artifacts/${bookSlug}/video/${outputFilename}`
   );
+  const audioSlice = actArg
+    ? {
+        startSec: clipPlans[0].startSec,
+        endSec: clipPlans[clipPlans.length - 1].endSec,
+        fadeInSec: clipPlans[0].startSec > 0.5 ? 0.6 : 0,
+        fadeOutSec: 1.8,
+      }
+    : variantArg
+      ? {
+          startSec: 0,
+          endSec: effectiveTotalDurationSec,
+          fadeOutSec: 2.2,
+        }
+      : undefined;
+
   await concatVideoChunksWithAudio(
     clipOutputPaths,
     audioFilePath,
     outputPath,
-    variantArg ? effectiveTotalDurationSec : undefined
+    audioSlice
   );
 
   const stat = await fs.stat(outputPath);
