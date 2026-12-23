@@ -1,6 +1,6 @@
 # 产物 4：自动化播客视频设计方案（分幕精造 + 电影切片叙事 + 全片无损总装）
 
-> 本方案采用「**宏观视觉设定卡锁定 + 按幕精造（每幕 ~3–4 分钟 / 12–16 镜 / 单张 4×4 审片）+ 全片无损总装**」的电影工业序列生产架构，以 35mm 电影纪录片高密度切片静帧（GPT Image 2.5）、句中关键词锚点、四档动态剪辑语法、顶部全局 7 幕透明导航栏、电影短字幕与动态声景混音，将产物 1~3 自动化合成为 1080p 院线级视觉听书成片。同时保留混合架构图模式（`hybrid-ppt`）作为数据/结构专题的备选方案。
+> 本方案采用「**宏观视觉设定卡锁定 + 按幕精造（每幕 ~3–4 分钟 / 12–16 镜 / 单张 4×4 审片）+ 全片无损总装**」的序列生产架构，以 35mm 电影纪录片高密度切片静帧（GPT Image 2.5）、句中关键词锚点、四档动态剪辑语法、顶部全局 7 幕透明导航栏、电影短字幕与动态声景混音，将产物 1~3 自动化合成为 1080p 纪录片听书成片。同时保留混合架构图模式（`hybrid-ppt`）作为数据/结构专题的备选方案。
 
 ---
 
@@ -80,9 +80,13 @@ npm run video:image -- --book <book-slug> --source solo [--voice male|female] --
 # 4. 可选：渲染单幕独立 3–4 分钟成品（solo[-voice]-act-2-final.mp4，用于单幕验收或短视频分发）
 npm run video:render -- --book <book-slug> --source solo [--voice male|female] --act act-2 --bgm --workers 4
 
-# 5. 全七幕全部验收锁定后：复用共享切片缓存一键无损总装完整 1080p 大作品，并复查全片时间轴漂移
+# 5. 全七幕全部验收锁定后：复用共享切片缓存一键无损总装完整 1080p 长片，并复查全片时间轴漂移
 npm run video:render -- --book <book-slug> --source solo [--voice male|female] --bgm --workers 4
 npm run video:audit -- --book <book-slug> --source solo [--voice male|female]
 ```
+
+### 演播稿修订后的增量重制与旧产物清理
+- 演播稿文本微调后，先核对 `plans/<slug>/act-*.ts` 中的全部 `startPhrase` 锚点仍与新稿一致，保留 `artifacts/<slug>/video/frames/` 中已审定且仍在分镜清单内的静帧，清理被淘汰的旧版成片、旧分镜、孤立旧帧及 `.cache/video/<slug>/` 过期渲染缓存。
+- 完成新音频合成与 BGM 混音后，依次重建 `solo[-voice]-storyboard.json`、执行 `video:render --bgm` 重新总装，并通过 `video:audit`、`ffprobe` 与成片抽帧确认字幕内容、顶部导航高亮与音画时长同步无误。
 
 - **Git 同步边界**：`artifacts/<slug>/video/solo[-voice][-variant]-storyboard.json` 入 Git；`frames/*.png` 与 `*.mp4`（含单幕成品与总装全片）由 `.gitignore` 仅本地保留。

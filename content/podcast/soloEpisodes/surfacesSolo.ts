@@ -79,7 +79,7 @@ export const SURFACES_SOLO_PODCAST: SoloPodcastEpisode = {
           temperature: 0.78,
         },
         {
-          text: '一本厚达九百页、却能把人脑思考密码讲得通透迷人的奇书——[pause:short][cue:emphasis] 侯世达与桑德尔合著的《表象与本质》。',
+          text: '一本厚达九百页、专门拆解人脑思考方式的书——[pause:short][cue:emphasis] 侯世达与桑德尔合著的《表象与本质》。',
           role: 'emphasis',
           ratePercent: -4,
           pauseAfterMs: 680,
@@ -260,7 +260,7 @@ export const SURFACES_SOLO_PODCAST: SoloPodcastEpisode = {
           temperature: 0.83,
         },
         {
-          text: '所以作者说了一个极反直觉的洞察：在李尼脑子里，塑料玩具卡车才是“卡车”的核心本义，[pause:short]马路上轰隆驶过的真卡车，反倒是比喻意义上的卡车。',
+          text: '所以作者提出了一个反直觉的看法：在李尼脑子里，塑料玩具卡车才是“卡车”的核心本义，[pause:short]马路上轰隆驶过的真卡车，反倒是比喻意义上的卡车。',
           role: 'emphasis',
           ratePercent: -4,
           pauseAfterMs: 560,
@@ -353,7 +353,7 @@ export const SURFACES_SOLO_PODCAST: SoloPodcastEpisode = {
           temperature: 0.83,
         },
         {
-          text: '[cue:serious] 什么是智能？作者给出了全书最利落的定义：[pause:short][cue:emphasis] 迅速而可靠地抓住新情境的要害，一针见血。',
+          text: '[cue:serious] 什么是智能？作者给出了一个简洁的定义：[pause:short][cue:emphasis] 迅速而可靠地抓住新情境的要害，一针见血。',
           role: 'quote',
           ratePercent: -8,
           pauseAfterMs: 740,
@@ -427,7 +427,7 @@ export const SURFACES_SOLO_PODCAST: SoloPodcastEpisode = {
           temperature: 0.84,
         },
         {
-          text: '更动人的，是跨越数十年的深层记忆唤醒。[pause:short]侯世达十五个月大的儿子丹尼站在科罗拉多大峡谷边，背对壮丽奇观，低头专心盯地上的蚂蚁。',
+          text: '还有一种，是跨越数十年的记忆唤醒。[pause:short]侯世达十五个月大的儿子丹尼站在科罗拉多大峡谷边，背对壮丽奇观，低头专心盯地上的蚂蚁。',
           role: 'narrative',
           ratePercent: 2,
           pauseAfterMs: 360,
@@ -645,7 +645,7 @@ export const SURFACES_SOLO_PODCAST: SoloPodcastEpisode = {
       sourceRefs: ['洞见概览·第5章', '论证地图·第3步', 'Key20·#13', '方法与边界'],
       beats: [
         {
-          text: '[cue:soft] 而全章最沉重、最让人屏息的一段，来自侯世达自己的切肤之痛。',
+          text: '[cue:soft] 而这一章最沉重的一段，来自侯世达自己的亲身经历。',
           role: 'pivot',
           ratePercent: -6,
           pauseAfterMs: 600,
@@ -666,14 +666,14 @@ export const SURFACES_SOLO_PODCAST: SoloPodcastEpisode = {
           temperature: 0.77,
         },
         {
-          text: '[cue:sigh] 惊人的平行像一道魔咒，把夫妻俩牢牢锁在必然痊愈的乐观幻觉里，直到卡罗弥留之际才猛醒——那其实是致命的恶性肿瘤。',
+          text: '[cue:sigh] 两件事如此相似，让夫妻俩一直以为这次也能痊愈，直到卡罗弥留之际才猛醒——那其实是致命的恶性肿瘤。',
           role: 'reflection',
           ratePercent: -6,
           pauseAfterMs: 740,
           temperature: 0.76,
         },
         {
-          text: '[cue:serious] 侯世达用锥心的代价写下一句警句：[pause:short][cue:emphasis] 质疑逻辑观点易，怀疑类比观点难。',
+          text: '[cue:serious] 侯世达由此写下一句警句：[pause:short][cue:emphasis] 质疑逻辑观点易，怀疑类比观点难。',
           role: 'quote',
           ratePercent: -10,
           pauseAfterMs: 880,
@@ -712,7 +712,7 @@ export const SURFACES_SOLO_PODCAST: SoloPodcastEpisode = {
           temperature: 0.84,
         },
         {
-          text: '有次侯世达抱怨美国咖啡馆买拿铁不给金属勺，只给一根极细的小木棍，[pause:short]不到一秒，他嘴里蹦出一句绝妙的漫画类比：“这就像你去租划艇，老板却发给你一根标枪当船桨！”',
+          text: '有次侯世达抱怨美国咖啡馆买拿铁不给金属勺，只给一根极细的小木棍，[pause:short]不到一秒，他嘴里蹦出一个类比：“这就像你去租划艇，老板却发给你一根标枪当船桨！”',
           role: 'aside',
           ratePercent: 5,
           pauseAfterMs: 480,
@@ -782,7 +782,7 @@ export const SURFACES_SOLO_PODCAST: SoloPodcastEpisode = {
           temperature: 0.86,
         },
         {
-          text: '侯世达起初也不懂这个典故，靠谷歌搜完资料贴切译了出来，辛辣地补了一刀：“可惜，谷歌翻译根本读不懂谷歌自己搜出来的网页。”',
+          text: '侯世达起初也不懂这个典故，靠谷歌搜完资料贴切译了出来，补了一句：“可惜，谷歌翻译根本读不懂谷歌自己搜出来的网页。”',
           role: 'aside',
           ratePercent: 3,
           pauseAfterMs: 440,
@@ -914,7 +914,7 @@ export const SURFACES_SOLO_PODCAST: SoloPodcastEpisode = {
           temperature: 0.85,
         },
         {
-          text: '而在物理学界，侯世达坦言早年以为爱因斯坦全靠冷冰冰的纯逻辑，细读史料才惊呼：爱因斯坦简直是宇宙级类比奇才！',
+          text: '而在物理学界，侯世达坦言早年以为爱因斯坦全靠冷冰冰的纯逻辑，细读史料才发现，爱因斯坦其实极其擅长类比。',
           role: 'emphasis',
           ratePercent: 1,
           pauseAfterMs: 460,
@@ -949,7 +949,7 @@ export const SURFACES_SOLO_PODCAST: SoloPodcastEpisode = {
           temperature: 0.82,
         },
         {
-          text: '直到一九〇七年，作者推测他借着“势能与动能互转”的类比打破屏障，在零实验证据下读出，一块普通石头里也锁着惊天光能。',
+          text: '直到一九〇七年，作者推测他借着“势能与动能互转”的类比打破屏障，在零实验证据下读出，一块普通石头里也蕴藏着巨大的能量。',
           role: 'emphasis',
           ratePercent: -2,
           pauseAfterMs: 480,
@@ -995,7 +995,7 @@ export const SURFACES_SOLO_PODCAST: SoloPodcastEpisode = {
       sourceRefs: ['洞见概览·结语', '论证地图·终点', 'Key20·#20', '方法与边界'],
       beats: [
         {
-          text: '全书结语构思得极其巧妙——没有枯燥总结，而是一场九轮交锋的电话辩论。',
+          text: '全书的结语没有做常规总结，而是写了一场九轮交锋的电话辩论。',
           role: 'narrative',
           ratePercent: 3,
           pauseAfterMs: 420,

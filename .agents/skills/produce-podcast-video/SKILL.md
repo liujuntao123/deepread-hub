@@ -65,7 +65,8 @@ description: >-
      npm run video:render -- --book <book-slug> --source solo [--voice male|female] --bgm --workers 4
      ```
 
-4. **阶段 4D：全片时间轴漂移复检、抽帧核对与全仓边界审计**
+4. **阶段 4D：全片时间轴漂移复检、抽帧核对、旧产物清理与全仓边界审计**
+   - 演播稿修订后重制视频时，先确认全部 `startPhrase` 锚点有效并保留仍在分镜内的已审定静帧，清理已淘汰的旧版音频/视频、旧分镜、孤立旧帧与过期渲染缓存后再重建分镜并总装。
    - 运行全片 `npm run video:audit -- --book <book-slug> --source solo [--voice male|female]` 核查全部切片累计时间轴偏移（标准 `<= 0.25s`），通过 `ffprobe` 校验音画时长同步，并抽取跨幕成片帧确认顶部 7 幕导航条高亮推进与字幕可读性。
    - 执行全仓校验：
      ```bash

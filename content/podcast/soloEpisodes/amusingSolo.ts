@@ -104,7 +104,7 @@ export const AMUSING_SOLO_PODCAST: SoloPodcastEpisode = {
           role: 'emphasis',
           ratePercent: -6,
           pauseAfterMs: 740,
-          text: '[cue:emphasis] 可纽约大学教授尼尔·波兹曼站出来，泼了一盆透心凉的冷水：你们，防错方向了。',
+          text: '[cue:emphasis] 可纽约大学教授尼尔·波兹曼站出来，泼了一盆冷水：你们，防错方向了。',
         },
         {
           role: 'reflection',
@@ -216,7 +216,7 @@ export const AMUSING_SOLO_PODCAST: SoloPodcastEpisode = {
           role: 'quote',
           ratePercent: -8,
           pauseAfterMs: 880,
-          text: '[cue:serious] 波兹曼写下了那句传遍世界的名言：“简而言之，奥威尔担心我们憎恨的东西会毁掉我们，而赫胥黎担心的是，我们将毁于我们热爱的东西。”',
+          text: '[cue:serious] 波兹曼在前言里写道：“简而言之，奥威尔担心我们憎恨的东西会毁掉我们，而赫胥黎担心的是，我们将毁于我们热爱的东西。”',
         },
         {
           role: 'quote',
@@ -286,7 +286,7 @@ export const AMUSING_SOLO_PODCAST: SoloPodcastEpisode = {
           role: 'quote',
           ratePercent: -8,
           pauseAfterMs: 820,
-          text: '他一针见血地说：“你根本不可能用烟雾来表现哲学，它的形式已经排除了它的内容。”',
+          text: '他说：“你根本不可能用烟雾来表现哲学，它的形式已经排除了它的内容。”',
         },
         {
           role: 'narrative',
@@ -304,7 +304,7 @@ export const AMUSING_SOLO_PODCAST: SoloPodcastEpisode = {
           role: 'quote',
           ratePercent: -8,
           pauseAfterMs: 840,
-          text: '[cue:serious] 所以波兹曼把麦克卢汉的“媒介即信息”，升级成了一句更锋利的话：“我们的语言即媒介，我们的媒介即隐喻，我们的隐喻创造了我们的文化的内容。”',
+          text: '[cue:serious] 所以波兹曼把麦克卢汉的“媒介即信息”，改写成了另一句话：“我们的语言即媒介，我们的媒介即隐喻，我们的隐喻创造了我们的文化的内容。”',
         },
       ],
     },
@@ -342,7 +342,7 @@ export const AMUSING_SOLO_PODCAST: SoloPodcastEpisode = {
           role: 'quote',
           ratePercent: -7,
           pauseAfterMs: 800,
-          text: '[cue:serious] 波兹曼讲了个辛辣的典故：“真理不能，也从来没有毫无修饰地存在。它必须穿着某种合适的外衣出现，否则就可能得不到承认，这也正说明了‘真理’是一种文化偏见。”',
+          text: '[cue:serious] 波兹曼在书里写道：“真理不能，也从来没有毫无修饰地存在。它必须穿着某种合适的外衣出现，否则就可能得不到承认，这也正说明了‘真理’是一种文化偏见。”',
         },
         {
           role: 'aside',
@@ -368,7 +368,7 @@ export const AMUSING_SOLO_PODCAST: SoloPodcastEpisode = {
           role: 'pivot',
           ratePercent: -4,
           pauseAfterMs: 520,
-          text: '波兹曼早就料到这一招，他打了个极妙的生态比方：河流被污染，是有临界点的。',
+          text: '波兹曼早就料到这一招，他打了个生态比方：河流被污染，是有临界点的。',
         },
         {
           role: 'narrative',
@@ -386,7 +386,7 @@ export const AMUSING_SOLO_PODCAST: SoloPodcastEpisode = {
           role: 'reflection',
           ratePercent: -3,
           pauseAfterMs: 520,
-          text: '[cue:calm] 值得敬佩的是，波兹曼在第二章末尾主动踩了三脚刹车，立下极克制的学术边界：',
+          text: '[cue:calm] 不过，波兹曼在第二章末尾主动划清了三条学术边界：',
         },
         {
           role: 'narrative',
@@ -450,19 +450,19 @@ export const AMUSING_SOLO_PODCAST: SoloPodcastEpisode = {
           role: 'aside',
           ratePercent: 3,
           pauseAfterMs: 460,
-          text: '[cue:curious] 最惊人的是，四年前在皮奥里亚他们已经连辩七小时，中途听众自觉散去吃顿晚饭，吃完竟乖乖回来听完下半场。',
+          text: '[cue:curious] 四年前在皮奥里亚，他们就已经连辩过七小时，中途听众自觉散去吃顿晚饭，吃完竟乖乖回来听完下半场。',
         },
         {
           role: 'question',
           ratePercent: 1,
           pauseAfterMs: 580,
-          text: '[cue:curious] 一群终日干农活的普通人，怎么会有如此恐怖的听觉耐力？',
+          text: '[cue:curious] 一群终日干农活的普通人，怎么会有这么强的听觉耐力？',
         },
         {
           role: 'pivot',
           ratePercent: -4,
           pauseAfterMs: 520,
-          text: '翻开第三章的硬数据，答案一目了然：那是一个信息被铅字彻底垄断的社会。',
+          text: '翻开第三章的数据，答案一目了然：那是一个信息被铅字彻底垄断的社会。',
         },
         {
           role: 'narrative',
@@ -474,7 +474,7 @@ export const AMUSING_SOLO_PODCAST: SoloPodcastEpisode = {
           role: 'narrative',
           ratePercent: 5,
           pauseAfterMs: 380,
-          text: '一七七六年，托马斯·潘恩写了一本硬核政论小册子《常识》，两个月卖掉十万册、总印量飙到五十万册——按现代美国人口折算，相当于两个月狂卖两千四百万册的超级全民风暴。',
+          text: '一七七六年，托马斯·潘恩写了一本政论小册子《常识》，两个月卖掉十万册、总印量达到五十万册——按现代美国人口折算，相当于两个月卖出两千四百万册。',
         },
         {
           role: 'narrative',
@@ -524,7 +524,7 @@ export const AMUSING_SOLO_PODCAST: SoloPodcastEpisode = {
           role: 'quote',
           ratePercent: -8,
           pauseAfterMs: 820,
-          text: '[cue:serious] 波兹曼点出了文字最珍贵的力量：“文字不能保证内容的真实性，而是形成一个语境，让人们可以问‘这是真的还是假的’。”',
+          text: '[cue:serious] 波兹曼说：“文字不能保证内容的真实性，而是形成一个语境，让人们可以问‘这是真的还是假的’。”',
         },
         {
           role: 'reflection',
@@ -612,7 +612,7 @@ export const AMUSING_SOLO_PODCAST: SoloPodcastEpisode = {
           role: 'quote',
           ratePercent: -8,
           pauseAfterMs: 820,
-          text: '[cue:serious] 波兹曼精准写下这一刻的质变：“电报使脱离语境的信息合法化，也就是说，信息的价值不再取决于其在社会和政治对策和行动中所起的作用，而是取决于它是否新奇有趣。”',
+          text: '[cue:serious] 波兹曼这样总结这一刻的变化：“电报使脱离语境的信息合法化，也就是说，信息的价值不再取决于其在社会和政治对策和行动中所起的作用，而是取决于它是否新奇有趣。”',
         },
         {
           role: 'quote',
@@ -638,7 +638,7 @@ export const AMUSING_SOLO_PODCAST: SoloPodcastEpisode = {
           role: 'quote',
           ratePercent: -7,
           pauseAfterMs: 780,
-          text: '波兹曼冷冷总结：“过去人们是为了解决生活中的问题而搜寻信息，现在是为了让无用的信息派上用场而制造问题。伪语境是丧失活力之后的文化的最后避难所。”',
+          text: '波兹曼总结道：“过去人们是为了解决生活中的问题而搜寻信息，现在是为了让无用的信息派上用场而制造问题。伪语境是丧失活力之后的文化的最后避难所。”',
         },
         {
           role: 'narrative',
@@ -708,7 +708,7 @@ export const AMUSING_SOLO_PODCAST: SoloPodcastEpisode = {
           role: 'quote',
           ratePercent: -8,
           pauseAfterMs: 800,
-          text: '[cue:serious] 于是波兹曼立下全书最锋利的判词：“娱乐是电视上所有话语的超意识形态。”——在这里，“除了娱乐业没有其他行业。”',
+          text: '[cue:serious] 于是波兹曼在书里下了个判断：“娱乐是电视上所有话语的超意识形态。”——在这里，“除了娱乐业没有其他行业。”',
         },
         {
           role: 'quote',
@@ -758,13 +758,13 @@ export const AMUSING_SOLO_PODCAST: SoloPodcastEpisode = {
           role: 'quote',
           ratePercent: -8,
           pauseAfterMs: 820,
-          text: '[cue:serious] 波兹曼一语道破：“电视为真实性提供了一种新的定义：讲述者的可信度决定了事件的真实性。”而这里的“可信度”，与事实核查无关，只看镜头前的真诚表演与个人魅力。',
+          text: '[cue:serious] 波兹曼指出：“电视为真实性提供了一种新的定义：讲述者的可信度决定了事件的真实性。”而这里的“可信度”，与事实核查无关，只看镜头前的真诚表演与个人魅力。',
         },
         {
           role: 'narrative',
           ratePercent: 4,
           pauseAfterMs: 400,
-          text: '更隐蔽的病灶叫“假信息”。伊朗人质危机天天在屏幕上轮番播报，观众以为自己洞悉一切，却根本不懂伊朗的语言、历史与教派纠葛。',
+          text: '更隐蔽的问题叫“假信息”。伊朗人质危机天天在屏幕上轮番播报，观众以为自己洞悉一切，却根本不懂伊朗的语言、历史与教派纠葛。',
         },
         {
           role: 'narrative',
@@ -802,7 +802,7 @@ export const AMUSING_SOLO_PODCAST: SoloPodcastEpisode = {
           role: 'narrative',
           ratePercent: 5,
           pauseAfterMs: 380,
-          text: '他没有去指责传教士虚伪，而是冷静拆出了电视基因里的三条硬伤：第一，客厅无法被净化——你边吃薯片聊天边看布道，手指按一下遥控器就能秒切冰球赛，传统教堂的神圣仪式荡然无存。',
+          text: '他没有去指责传教士虚伪，而是拆出了电视媒介的三条限制：第一，客厅无法被净化——你边吃薯片聊天边看布道，手指按一下遥控器就能秒切冰球赛，传统教堂的神圣仪式荡然无存。',
         },
         {
           role: 'narrative',
@@ -814,13 +814,13 @@ export const AMUSING_SOLO_PODCAST: SoloPodcastEpisode = {
           role: 'narrative',
           ratePercent: 4,
           pauseAfterMs: 420,
-          text: '第三，彩色特写把有血有肉的明星传教士，捧得比看不见的上帝更有魅力。就连波兹曼本人也坦诚注明：他对希恩主教等现象的担忧属于合理怀疑，但媒介基因的改写无可回避。',
+          text: '第三，彩色特写把有血有肉的明星传教士，捧得比看不见的上帝更有魅力。就连波兹曼本人也坦诚注明：他对希恩主教等现象的担忧属于合理怀疑，但媒介规则的改写无可回避。',
         },
         {
           role: 'quote',
           ratePercent: -7,
           pauseAfterMs: 620,
-          text: '[cue:serious] 于是有了第八章那句穿透力极强的警示：“从来没有哪个伟大的宗教领袖会给人们他们想要的东西，他们给的是人们应该具备的东西。”',
+          text: '[cue:serious] 于是有了第八章里的这句警示：“从来没有哪个伟大的宗教领袖会给人们他们想要的东西，他们给的是人们应该具备的东西。”',
         },
         {
           role: 'quote',
@@ -854,7 +854,7 @@ export const AMUSING_SOLO_PODCAST: SoloPodcastEpisode = {
           role: 'quote',
           ratePercent: -7,
           pauseAfterMs: 780,
-          text: '波兹曼称之为一场社会级的“伪疗法”：“电视广告把企业从生产有价值的产品引向了设法使消费者感觉产品有价值……那些想当上帝的人把自己塑造成观众期望的形象。”',
+          text: '波兹曼称之为一场“伪疗法”：“电视广告把企业从生产有价值的产品引向了设法使消费者感觉产品有价值……那些想当上帝的人把自己塑造成观众期望的形象。”',
         },
         {
           role: 'pivot',
@@ -884,7 +884,7 @@ export const AMUSING_SOLO_PODCAST: SoloPodcastEpisode = {
           role: 'quote',
           ratePercent: -8,
           pauseAfterMs: 840,
-          text: '[cue:serious] 波兹曼悲凉地写下：“我们不是拒绝记忆，我们也没有认为历史不值得记忆，问题的症结在于我们已经被改造得不会记忆了。电视不是禁止书籍，而是要取代书籍。”',
+          text: '[cue:serious] 波兹曼写下：“我们不是拒绝记忆，我们也没有认为历史不值得记忆，问题的症结在于我们已经被改造得不会记忆了。电视不是禁止书籍，而是要取代书籍。”',
         },
       ],
     },
@@ -910,7 +910,7 @@ export const AMUSING_SOLO_PODCAST: SoloPodcastEpisode = {
           role: 'quote',
           ratePercent: -8,
           pauseAfterMs: 820,
-          text: '[cue:serious] 他直白地说：“作为一个电视节目，作为一个好的电视节目，《芝麻街》没有鼓励孩子热爱学校或任何和学校有关的内容，它鼓励孩子热爱的是电视。”',
+          text: '[cue:serious] 他说：“作为一个电视节目，作为一个好的电视节目，《芝麻街》没有鼓励孩子热爱学校或任何和学校有关的内容，它鼓励孩子热爱的是电视。”',
         },
         {
           role: 'narrative',
@@ -950,13 +950,13 @@ export const AMUSING_SOLO_PODCAST: SoloPodcastEpisode = {
           role: 'narrative',
           ratePercent: 3,
           pauseAfterMs: 440,
-          text: '走到终章第十一章《赫胥黎的警告》，全书最沉重也最迷人的问题浮出水面：既然看穿了这一切，我们还有解药吗？',
+          text: '走到终章第十一章《赫胥黎的警告》，全书最后的问题浮出水面：既然看穿了这一切，我们还有解药吗？',
         },
         {
           role: 'quote',
           ratePercent: -8,
           pauseAfterMs: 820,
-          text: '[cue:serious] 波兹曼先坦诚摆出了最让人无力的困境：“谁会拿起武器去反对娱乐？当严肃的话语变成了玩笑，我们该向谁抱怨，该用什么样的语气抱怨？”',
+          text: '[cue:serious] 波兹曼先摆出了眼前的困境：“谁会拿起武器去反对娱乐？当严肃的话语变成了玩笑，我们该向谁抱怨，该用什么样的语气抱怨？”',
         },
         {
           role: 'pivot',

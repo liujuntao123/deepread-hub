@@ -79,14 +79,14 @@ export const XIANGTU_SOLO_PODCAST: SoloPodcastEpisode = {
           temperature: 0.78,
         },
         {
-          text: '今天咱们一起慢慢读一本极薄、却几乎帮几代中国人看懂自己底色的经典——[pause:short][cue:emphasis] 费孝通的《乡土中国》。',
+          text: '今天咱们一起慢慢读一本篇幅不长、却帮几代中国人看懂传统社会的经典——[pause:short][cue:emphasis] 费孝通的《乡土中国》。',
           role: 'emphasis',
           ratePercent: -5,
           pauseAfterMs: 700,
           temperature: 0.78,
         },
         {
-          text: '翻开书之前，咱们先看两个让人会心一笑的小画面。',
+          text: '翻开书之前，咱们先看两个小画面。',
           role: 'narrative',
           ratePercent: 3,
           pauseAfterMs: 380,
@@ -121,7 +121,7 @@ export const XIANGTU_SOLO_PODCAST: SoloPodcastEpisode = {
           temperature: 0.79,
         },
         {
-          text: '[cue:calm] 动身前先交代一句他在一九八四年重刊序言里划的界线：这本书不是各地农村的实地普查素描，而是借韦伯的“理想型”概念，把纯粹的“乡土性”抽出来剖析。',
+          text: '[cue:calm] 正式往下读之前，先交代一句他在一九八四年重刊序言里划的界线：这本书不是各地农村的实地普查素描，而是借韦伯的“理想型”概念，把纯粹的“乡土性”抽出来剖析。',
           role: 'aside',
           ratePercent: 2,
           pauseAfterMs: 360,
@@ -172,7 +172,7 @@ export const XIANGTU_SOLO_PODCAST: SoloPodcastEpisode = {
           temperature: 0.83,
         },
         {
-          text: '[cue:soft] 书里有一段写得格外动人：[pause:short] 只有生了根在一个小地方的人，才能在悠长的时间中，从容地去摸熟每个人的生活，像母亲对于她的儿女一般。',
+          text: '[cue:soft] 书里有一段话：[pause:short] 只有生了根在一个小地方的人，才能在悠长的时间中，从容地去摸熟每个人的生活，像母亲对于她的儿女一般。',
           role: 'quote',
           ratePercent: -8,
           pauseAfterMs: 820,
@@ -265,7 +265,7 @@ export const XIANGTU_SOLO_PODCAST: SoloPodcastEpisode = {
           temperature: 0.84,
         },
         {
-          text: '[cue:chuckle] 熟人皱着眉、插着头发说一句“真是那个”，神情动作瞬间就把意思补全了；冷冰冰的书面字句反而像格眼死板的筛子，写封情书还常词不达意。',
+          text: '[cue:chuckle] 熟人皱着眉、插着头发说一句“真是那个”，神情动作瞬间就把意思补全了；书面字句反而显得死板，写封情书还常词不达意。',
           role: 'aside',
           ratePercent: 3,
           pauseAfterMs: 520,
@@ -293,7 +293,7 @@ export const XIANGTU_SOLO_PODCAST: SoloPodcastEpisode = {
           temperature: 0.86,
         },
         {
-          text: '乡土社会，过得就是这本“同上”日记。[pause:short]同一座戏台，代代演同一出戏，靠口耳相传的语言和个人记忆，一个村里十几个“王大哥”也绝不会认错。',
+          text: '乡土社会过的，就是这种“同上”的日子。[pause:short]同一座戏台，代代演同一出戏，靠口耳相传的语言和个人记忆，一个村里十几个“王大哥”也绝不会认错。',
           role: 'emphasis',
           ratePercent: -4,
           pauseAfterMs: 520,
@@ -318,7 +318,7 @@ export const XIANGTU_SOLO_PODCAST: SoloPodcastEpisode = {
       sourceRefs: ['洞见概览·第4章', '论证地图·第1步', 'Key20·#06', 'Key20·#07'],
       beats: [
         {
-          text: '接下来，咱们走进全书最核心、也最容易刺痛当代人的一组追问。',
+          text: '接下来，咱们看全书最核心的一组问题。',
           role: 'pivot',
           ratePercent: -2,
           pauseAfterMs: 440,
@@ -332,7 +332,7 @@ export const XIANGTU_SOLO_PODCAST: SoloPodcastEpisode = {
           temperature: 0.84,
         },
         {
-          text: '费孝通举了两个特别扎眼的场景。[pause:short]文人笔下美如威尼斯的苏州城，后门小河沟其实脏得没法看——大家明明知道别人在河里洗衣洗菜，垃圾脏水照旧随手往里倒。',
+          text: '费孝通举了两个场景。[pause:short]文人笔下美如威尼斯的苏州城，后门小河沟其实脏得没法看——大家明明知道别人在河里洗衣洗菜，垃圾脏水照旧随手往里倒。',
           role: 'narrative',
           ratePercent: 5,
           pauseAfterMs: 380,
@@ -346,14 +346,14 @@ export const XIANGTU_SOLO_PODCAST: SoloPodcastEpisode = {
           temperature: 0.84,
         },
         {
-          text: '这就应了英国铸币局长格雷欣那条公律：坏钱驱逐好钱。[pause:short]在公共院子里，自私心把公德心挤出了流通。',
+          text: '这就应了英国铸币局长格雷欣那条公律：坏钱驱逐好钱。[pause:short]在公共院子里，自私心渐渐压倒了公德心。',
           role: 'emphasis',
           ratePercent: -4,
           pauseAfterMs: 520,
           temperature: 0.79,
         },
         {
-          text: '可奇怪的是，同一个人，在自家门里和南洋商场上却极讲义气、极善经营。[pause:short]可见病根根本不在人心坏，而在中西方画“群己界线”的图样完全不同。',
+          text: '可奇怪的是，同一个人，在自家门里和南洋商场上却极讲义气、极善经营。[pause:short]可见病根根本不在人心坏，而在中西方划定“群己界线”的方式完全不同。',
           role: 'pivot',
           ratePercent: -2,
           pauseAfterMs: 520,
@@ -402,7 +402,7 @@ export const XIANGTU_SOLO_PODCAST: SoloPodcastEpisode = {
           temperature: 0.79,
         },
         {
-          text: '当公和私成了可以随意推拉的相对尺度，为了自己可以牺牲家，为了家可以牺牲族，界线，也就永远画不硬了。',
+          text: '当公和私成了可以随意推拉的相对尺度，为了自己可以牺牲家，为了家可以牺牲族，公私界线，也就永远划不清了。',
           role: 'reflection',
           ratePercent: -5,
           pauseAfterMs: 700,
@@ -418,7 +418,7 @@ export const XIANGTU_SOLO_PODCAST: SoloPodcastEpisode = {
       sourceRefs: ['洞见概览·第5章', '论证地图·第1步', 'Key20·#08'],
       beats: [
         {
-          text: '图样一旦画成水波，道德的长相也就跟着彻底变了。',
+          text: '社会格局一旦成了水波，道德的模样也就跟着变了。',
           role: 'pivot',
           ratePercent: -3,
           pauseAfterMs: 460,
@@ -432,14 +432,14 @@ export const XIANGTU_SOLO_PODCAST: SoloPodcastEpisode = {
           temperature: 0.83,
         },
         {
-          text: '由此才长出人人平等的人格、公民权利，还有用来约束政府的宪法和公德。',
+          text: '由此才发展出人人平等的人格观念、公民权利，还有用来约束政府的宪法和公德。',
           role: 'narrative',
           ratePercent: 2,
           pauseAfterMs: 460,
           temperature: 0.82,
         },
         {
-          text: '反观差序格局，社会是由一根根从“自己”推出去的私人绳子织成的网。每根绳子上系着对应的伦常——父子讲孝、兄弟讲悌、朋友讲信。',
+          text: '反观差序格局，社会是由一条条从“自己”往外延伸的私人联系织成的网。每条联系上系着对应的伦常——父子讲孝、兄弟讲悌、朋友讲信。',
           role: 'narrative',
           ratePercent: 3,
           pauseAfterMs: 360,
@@ -453,7 +453,7 @@ export const XIANGTU_SOLO_PODCAST: SoloPodcastEpisode = {
           temperature: 0.8,
         },
         {
-          text: '最尖锐的一个思想实验，藏在《孟子》里。[pause:short]学生桃应问孟子：假如圣王舜做了天子，皋陶做大法官，偏偏舜的父亲瞽叟杀了人，舜该怎么办？',
+          text: '书里引了《孟子》里的一个思想实验。[pause:short]学生桃应问孟子：假如圣王舜做了天子，皋陶做大法官，偏偏舜的父亲瞽叟杀了人，舜该怎么办？',
           role: 'question',
           ratePercent: 3,
           pauseAfterMs: 600,
@@ -467,7 +467,7 @@ export const XIANGTU_SOLO_PODCAST: SoloPodcastEpisode = {
           temperature: 0.8,
         },
         {
-          text: '[cue:serious] 这就一针点破了中国传统道德的底色：[pause:short][cue:emphasis] 所有的社会道德，都只在具体的私人联系里发生意义。',
+          text: '[cue:serious] 费孝通由此指出：[pause:short][cue:emphasis] 所有的社会道德，都只在具体的私人联系里发生意义。',
           role: 'quote',
           ratePercent: -9,
           pauseAfterMs: 780,
@@ -506,7 +506,7 @@ export const XIANGTU_SOLO_PODCAST: SoloPodcastEpisode = {
           temperature: 0.84,
         },
         {
-          text: '[cue:thoughtful] 可费孝通住进农家屋檐下之后，看见的恰恰相反。',
+          text: '[cue:thoughtful] 可费孝通住进农家之后，看见的恰恰相反。',
           role: 'pivot',
           ratePercent: -5,
           pauseAfterMs: 500,
@@ -585,7 +585,7 @@ export const XIANGTU_SOLO_PODCAST: SoloPodcastEpisode = {
           temperature: 0.83,
         },
         {
-          text: '[cue:serious] 费孝通于是写下一句极冷静的判断：[pause:short][cue:emphasis] 稳定社会关系的力量，不是感情，而是了解。',
+          text: '[cue:serious] 费孝通于是写下一句判断：[pause:short][cue:emphasis] 稳定社会关系的力量，不是感情，而是了解。',
           role: 'quote',
           ratePercent: -9,
           pauseAfterMs: 800,
@@ -599,14 +599,14 @@ export const XIANGTU_SOLO_PODCAST: SoloPodcastEpisode = {
           temperature: 0.79,
         },
         {
-          text: '他借史学家斯宾格勒的两种文化范型做了个极妙的对照。[pause:short]西方现代文化是“浮士德式”的，把冲突和不断克服阻碍当成生命的意义。',
+          text: '他借史学家斯宾格勒的两种文化范型做了一个对照。[pause:short]西方现代文化是“浮士德式”的，把冲突和不断克服阻碍当成生命的意义。',
           role: 'narrative',
           ratePercent: 4,
           pauseAfterMs: 360,
           temperature: 0.83,
         },
         {
-          text: '恋爱，恰恰就是在两性天然生理隔膜上永不停止的冒险——把这种激情请进婚姻正中，甚至会让稳定的生育事业摇摇欲坠。',
+          text: '恋爱，恰恰就是在两性天然生理隔膜上永不停止的冒险——把这种激情当成婚姻的核心，甚至会让稳定的生育事业摇摇欲坠。',
           role: 'narrative',
           ratePercent: 2,
           pauseAfterMs: 460,
@@ -627,7 +627,7 @@ export const XIANGTU_SOLO_PODCAST: SoloPodcastEpisode = {
           temperature: 0.82,
         },
         {
-          text: '[cue:soft] 不过，站在今天读这一章，咱们也得诚实留意一处留白：费孝通自己也承认“对中国人感情生活分析太少”。',
+          text: '[cue:soft] 不过，站在今天读这一章，咱们也得留意书里的一处留白：费孝通自己也承认“对中国人感情生活分析太少”。',
           role: 'reflection',
           ratePercent: -3,
           pauseAfterMs: 380,
@@ -666,14 +666,14 @@ export const XIANGTU_SOLO_PODCAST: SoloPodcastEpisode = {
           temperature: 0.8,
         },
         {
-          text: '[cue:emphasis] 乡土社会真正的底座，叫“礼治”。',
+          text: '[cue:emphasis] 乡土社会真正的根基，叫“礼治”。',
           role: 'emphasis',
           ratePercent: -6,
           pauseAfterMs: 540,
           temperature: 0.78,
         },
         {
-          text: '可别把“礼”想成文质彬彬的君子国。[pause:short]印度寡妇殉葬、缅甸成年猎头、旧小说里杀人祭旗，在当地全是礼——礼只问一件事：合不合于社会公认的传统规矩。',
+          text: '可别一听“礼”，就想到文质彬彬的君子做派。[pause:short]印度寡妇殉葬、缅甸成年猎头、旧小说里杀人祭旗，在当地全是礼——礼只问一件事：合不合于社会公认的传统规矩。',
           role: 'emphasis',
           ratePercent: -3,
           pauseAfterMs: 480,
@@ -701,7 +701,7 @@ export const XIANGTU_SOLO_PODCAST: SoloPodcastEpisode = {
           temperature: 0.84,
         },
         {
-          text: '你看，在环境千年不变的地方，先辈拿命试错留下的老办法，照做就灵验。久而久之，人心里生出“照办有福、违背遭殃”的敬畏。',
+          text: '你看，在环境千年不变的地方，先辈一代代摸索出来的老办法，照做就灵验。久而久之，人心里生出“照办有福、违背遭殃”的敬畏。',
           role: 'reflection',
           ratePercent: -1,
           pauseAfterMs: 380,
@@ -731,7 +731,7 @@ export const XIANGTU_SOLO_PODCAST: SoloPodcastEpisode = {
       sourceRefs: ['洞见概览·第9章', '论证地图·第3步', 'Key20·#12', 'Key20·#13'],
       beats: [
         {
-          text: '正因为礼治靠的是每个人身内的良心，第九章《无讼》才显得格外发人深省。',
+          text: '正因为礼治靠的是每个人身内的良心，才有了第九章《无讼》。',
           role: 'pivot',
           ratePercent: -2,
           pauseAfterMs: 440,
@@ -766,7 +766,7 @@ export const XIANGTU_SOLO_PODCAST: SoloPodcastEpisode = {
           temperature: 0.84,
         },
         {
-          text: '乡绅一开口先骂这是全村丑事，接着逐个拿伦理开刀：次子是败类该赶出村，长子骂父该罚，老父亲不管教儿子还抽大烟也挨了顿训。',
+          text: '乡绅一开口先骂这是全村丑事，接着按伦理一一评判：次子是败类该赶出村，长子骂父该罚，老父亲不管教儿子还抽大烟也挨了顿训。',
           role: 'narrative',
           ratePercent: 5,
           pauseAfterMs: 340,
@@ -801,7 +801,7 @@ export const XIANGTU_SOLO_PODCAST: SoloPodcastEpisode = {
           temperature: 0.81,
         },
         {
-          text: '[cue:serious] 费孝通留下一句极其警醒的忠告：[pause:short][cue:emphasis] 社会结构不改革，单把法律和法庭推行下乡，结果法治秩序的好处还没得到，破坏礼治秩序的弊病，倒先发生了。',
+          text: '[cue:serious] 费孝通留下一句忠告：[pause:short][cue:emphasis] 社会结构不改革，单把法律和法庭推行下乡，结果法治秩序的好处还没得到，破坏礼治秩序的弊病，倒先发生了。',
           role: 'quote',
           ratePercent: -9,
           pauseAfterMs: 1400,
@@ -819,14 +819,14 @@ export const XIANGTU_SOLO_PODCAST: SoloPodcastEpisode = {
       sourceRefs: ['洞见概览·第10章', '洞见概览·第11章', '论证地图·第4步', 'Key20·#14', 'Key20·#15'],
       beats: [
         {
-          text: '乡绅在村里就能兜住大部分纠纷，那坐在京城里手握千军万马的皇帝，为什么反而在乡村停了步呢？',
+          text: '乡绅在村里就能兜住大部分纠纷，那坐在京城里手握千军万马的皇帝，为什么反而在乡村止了步呢？',
           role: 'question',
           ratePercent: 3,
           pauseAfterMs: 540,
           temperature: 0.84,
         },
         {
-          text: '很多人把古代的“无为而治”夸成皇帝仁慈放权。[pause:short]费孝通在第十章《无为政治》里，用广西大瑶山的见闻，算了一笔冷峻的经济账。',
+          text: '很多人把古代的“无为而治”夸成皇帝仁慈放权。[pause:short]费孝通在第十章《无为政治》里，拿广西大瑶山的见闻，算了一笔经济账。',
           role: 'pivot',
           ratePercent: -2,
           pauseAfterMs: 460,
@@ -840,21 +840,21 @@ export const XIANGTU_SOLO_PODCAST: SoloPodcastEpisode = {
           temperature: 0.84,
         },
         {
-          text: '[cue:serious] 书里有一句冷得发硬的断语：[pause:short] 一个只够生产自己生存必需品的人，是并没有资格做奴隶的。',
+          text: '[cue:serious] 书里有一句断语：[pause:short] 一个只够生产自己生存必需品的人，是并没有资格做奴隶的。',
           role: 'quote',
           ratePercent: -8,
           pauseAfterMs: 740,
           temperature: 0.76,
         },
         {
-          text: '大一统皇权也是一样。皇帝一旦动用“横暴权力”修长城、筑驰道、加重赋税，薄产小农经济立刻崩盘，逼出陈胜、吴广揭竿而起。',
+          text: '大一统皇权也是一样。皇帝一旦动用“横暴权力”修长城、筑驰道、加重赋税，单薄的小农经济立刻崩盘，逼出陈胜、吴广揭竿而起。',
           role: 'narrative',
           ratePercent: 5,
           pauseAfterMs: 360,
           temperature: 0.83,
         },
         {
-          text: '于是皇权为了活命学会在基层收手“无为”；而农家除了盐铁几乎能关门自给，靠分工合作长出的“同意权力”也极小，这就成了天高皇帝远。',
+          text: '于是皇权为了活命学会在基层收手“无为”；而农家除了盐铁几乎能关门自给，靠分工合作产生的“同意权力”也极小，这就成了天高皇帝远。',
           role: 'narrative',
           ratePercent: 3,
           pauseAfterMs: 520,
@@ -882,7 +882,7 @@ export const XIANGTU_SOLO_PODCAST: SoloPodcastEpisode = {
           temperature: 0.83,
         },
         {
-          text: '只要文化稳定不变，老人永远比年轻人先踩过生活里的每一步，于是长老权威顺理成章扩到了所有成人之间——中国人爱问年龄、严分长幼，根子都在这儿。',
+          text: '只要文化稳定不变，老人永远比年轻人先走过生活里的每一步，于是长老权威顺理成章扩到了所有成人之间——中国人爱问年龄、严分长幼，根子都在这儿。',
           role: 'narrative',
           ratePercent: 3,
           pauseAfterMs: 380,
@@ -905,7 +905,7 @@ export const XIANGTU_SOLO_PODCAST: SoloPodcastEpisode = {
       sourceRefs: ['洞见概览·第12章', '论证地图·第4步', 'Key20·#16'],
       beats: [
         {
-          text: '不过，这套靠拖欠未了的人情来维系团结的血缘网，一碰上“算钱做买卖”，立刻就卡壳了。',
+          text: '不过，这套靠相互拖欠的人情来维系的血缘网，一碰上“算钱做买卖”，立刻就卡壳了。',
           role: 'pivot',
           ratePercent: -2,
           pauseAfterMs: 460,
@@ -926,7 +926,7 @@ export const XIANGTU_SOLO_PODCAST: SoloPodcastEpisode = {
           temperature: 0.84,
         },
         {
-          text: '在这样的亲密圈子里，最怕的就是“当场算清”——人情一旦结清，交情也就断了。[pause:short]那乡下人怎么突破这道墙来做生意呢？费孝通在云南田野里拍下了三组绝妙的现场。',
+          text: '在这样的亲密圈子里，最怕的就是“当场算清”——人情一旦结清，交情也就断了。[pause:short]那乡下人怎么突破这道墙来做生意呢？费孝通在云南调查时，记下了三个例子。',
           role: 'narrative',
           ratePercent: 4,
           pauseAfterMs: 440,
@@ -961,7 +961,7 @@ export const XIANGTU_SOLO_PODCAST: SoloPodcastEpisode = {
           temperature: 0.83,
         },
         {
-          text: '[cue:serious] 费孝通由此一锤定调：[pause:short][cue:emphasis] 血缘是身份社会的基础，而地缘，是从商业里发展出来的契约社会的基础。',
+          text: '[cue:serious] 费孝通由此总结道：[pause:short][cue:emphasis] 血缘是身份社会的基础，而地缘，是从商业里发展出来的契约社会的基础。',
           role: 'quote',
           ratePercent: -9,
           pauseAfterMs: 1400,
@@ -979,14 +979,14 @@ export const XIANGTU_SOLO_PODCAST: SoloPodcastEpisode = {
       sourceRefs: ['洞见概览·第13章', '论证地图·终点', 'Key20·#17'],
       beats: [
         {
-          text: '可当工业化、新学与大时代的巨浪真的拍到村口，“世代不变”的地基开始松动，接下来会发生什么？',
+          text: '可当工业化、新学和时代变迁真的来到村口，“世代不变”的地基开始松动，接下来会发生什么？',
           role: 'question',
           ratePercent: 2,
           pauseAfterMs: 560,
           temperature: 0.83,
         },
         {
-          text: '第十三章《名实的分离》，直接剖开了中国近代转型期最普遍的一种精神病灶。',
+          text: '第十三章《名实的分离》，讨论的是中国近代转型期一种很普遍的现象。',
           role: 'pivot',
           ratePercent: -3,
           pauseAfterMs: 480,
@@ -1035,7 +1035,7 @@ export const XIANGTU_SOLO_PODCAST: SoloPodcastEpisode = {
           temperature: 0.83,
         },
         {
-          text: '[cue:sigh] 随着变迁越来越快，这种“挟天子以令诸侯”式的应付越演越烈——名和实、言和行彻底分了家，口是心非的虚伪，就成了转型期不得不付的沉重代价。',
+          text: '[cue:sigh] 随着变迁越来越快，这种“挟天子以令诸侯”式的应付越演越烈——名和实、言和行彻底分了家，口是心非的虚伪，就成了转型期不得不付的代价。',
           role: 'reflection',
           ratePercent: -5,
           pauseAfterMs: 740,
@@ -1051,7 +1051,7 @@ export const XIANGTU_SOLO_PODCAST: SoloPodcastEpisode = {
       sourceRefs: ['洞见概览·第14章', '论证地图·终点', 'Key20·#18', 'Key20·#19'],
       beats: [
         {
-          text: '正文最后一章，《从欲望到需要》，把这场古今之变推到了文明的根部。',
+          text: '正文最后一章，《从欲望到需要》，把这场古今之变追问到了更深处。',
           role: 'pivot',
           ratePercent: -2,
           pauseAfterMs: 440,
@@ -1072,14 +1072,14 @@ export const XIANGTU_SOLO_PODCAST: SoloPodcastEpisode = {
           temperature: 0.84,
         },
         {
-          text: '[cue:serious] 费孝通翻转了我们的常识：[pause:short][cue:emphasis] 欲望并非生物事实，而是文化事实——它是人造下来，教人这样想的。',
+          text: '[cue:serious] 费孝通指出：[pause:short][cue:emphasis] 欲望并非生物事实，而是文化事实——它是人造下来，教人这样想的。',
           role: 'quote',
           ratePercent: -9,
           pauseAfterMs: 800,
           temperature: 0.75,
         },
         {
-          text: '在漫长而几乎不变的岁月里，凡是不利生存的坏习俗、坏口味，早就被自然无情淘汰了；活下来的老习惯，都在不知不觉里替我们调校好了生存答案。',
+          text: '在漫长而几乎不变的岁月里，凡是不利生存的坏习俗、坏口味，早就被自然淘汰了；活下来的老习惯，都在不知不觉中帮人找到了活下去的办法。',
           role: 'narrative',
           ratePercent: 3,
           pauseAfterMs: 460,
@@ -1111,14 +1111,14 @@ export const XIANGTU_SOLO_PODCAST: SoloPodcastEpisode = {
       sourceRefs: ['洞见概览·后记', '洞见概览·附录', '论证地图·终点', 'Key20·#20', '方法与边界'],
       beats: [
         {
-          text: '如果只读完十四章正文，你看到的还只是半幅费孝通。',
+          text: '如果只读完十四章正文，还不能算看全了费孝通。',
           role: 'pivot',
           ratePercent: -3,
           pauseAfterMs: 400,
           temperature: 0.79,
         },
         {
-          text: '书尾跨越四十六年的两篇文字——一九四七年的《后记》和一九九三年的《附录》——才真正让这本小书有了学术史级的诚实与温度。',
+          text: '书尾跨越四十六年的两篇文字——一九四七年的《后记》和一九九三年的《附录》——体现了费孝通一以贯之的坦诚。',
           role: 'narrative',
           ratePercent: 1,
           pauseAfterMs: 560,
@@ -1132,14 +1132,14 @@ export const XIANGTU_SOLO_PODCAST: SoloPodcastEpisode = {
           temperature: 0.83,
         },
         {
-          text: '他指出社会学绝不能把活生生的生活切成孤立的教科书抽屉，必须回到有时空坐落的“具体社区”里，看各种制度如何在柴米油盐里彼此咬合。',
+          text: '他指出，社会学绝不能把活生生的生活硬拆成教科书里互不相干的条目，必须回到有时空坐落的“具体社区”里，看各种制度如何在柴米油盐里彼此配合。',
           role: 'emphasis',
           ratePercent: -2,
           pauseAfterMs: 520,
           temperature: 0.8,
         },
         {
-          text: '[cue:soft] 而到了四十六年后，一九九三年，八十三岁的费孝通在《个人·群体·社会》里，罕见地对自己一生的研究动了手术刀。',
+          text: '[cue:soft] 而到了四十六年后，一九九三年，八十三岁的费孝通在《个人·群体·社会》里，坦率地反思了自己一生的研究。',
           role: 'pivot',
           ratePercent: -5,
           pauseAfterMs: 560,
@@ -1153,7 +1153,7 @@ export const XIANGTU_SOLO_PODCAST: SoloPodcastEpisode = {
           temperature: 0.76,
         },
         {
-          text: '让他猛醒的，有三件切身触动。[pause:short]第一件在“文革”里：他这位老教授被勒令扫街、挨批斗，',
+          text: '让他醒悟过来的，有三件事。[pause:short]第一件在“文革”里：他这位老教授被勒令扫街、挨批斗，',
           role: 'reflection',
           ratePercent: -1,
           pauseAfterMs: 300,
@@ -1174,7 +1174,7 @@ export const XIANGTU_SOLO_PODCAST: SoloPodcastEpisode = {
           temperature: 0.84,
         },
         {
-          text: '原来真正驱动人的不是冰冷车间条件，而是工人感到自己被当作活生生、有价值的人，而不是领工资的机器。',
+          text: '原来真正驱动人的不是车间里的物理条件，而是工人感到自己被当作活生生、有价值的人，而不是领工资的机器。',
           role: 'emphasis',
           ratePercent: -2,
           pauseAfterMs: 500,
@@ -1188,7 +1188,7 @@ export const XIANGTU_SOLO_PODCAST: SoloPodcastEpisode = {
           temperature: 0.81,
         },
         {
-          text: '[cue:soft] 社会学画清结构之后，必须再往前走一步，去看见活生生的人的忧虑、尊严与心态。',
+          text: '[cue:soft] 社会学看清结构之后，必须再往前走一步，去看见活生生的人的忧虑、尊严与心态。',
           role: 'reflection',
           ratePercent: -5,
           pauseAfterMs: 740,
@@ -1204,7 +1204,7 @@ export const XIANGTU_SOLO_PODCAST: SoloPodcastEpisode = {
       sourceRefs: ['方法与边界', '论证地图·终点'],
       beats: [
         {
-          text: '[cue:calm] 站在七十多年后的今天回头看，拿《乡土中国》照看现实，咱们也要守住两份清醒。',
+          text: '[cue:calm] 站在七十多年后的今天回头看，拿《乡土中国》对照今天的现实，咱们也有两点要留意。',
           role: 'pivot',
           ratePercent: -2,
           pauseAfterMs: 460,
@@ -1218,49 +1218,49 @@ export const XIANGTU_SOLO_PODCAST: SoloPodcastEpisode = {
           temperature: 0.82,
         },
         {
-          text: '遇到商业剩余丰厚的地方，“无为皇权”和“无讼礼治”就会立刻破功。',
+          text: '遇到商业剩余丰厚的地方，“无为皇权”和“无讼礼治”就很难成立了。',
           role: 'emphasis',
           ratePercent: -2,
           pauseAfterMs: 460,
           temperature: 0.8,
         },
         {
-          text: '第二，这四十年大规模进城务工、土地流转和农村空心化，早已把“世代守着同一片泥土不移动”的绝对前提连根拔起。',
+          text: '第二，这四十年大规模进城务工、土地流转和农村空心化，早已动摇了“世代守着同一片泥土不移动”这个前提。',
           role: 'narrative',
           ratePercent: 2,
           pauseAfterMs: 440,
           temperature: 0.81,
         },
         {
-          text: '[cue:thoughtful] 可耐人寻味的是，村庄里不见了全员在场的长老，城里的业主群、职场部门群和朋友圈里，却常常悄悄复活变形版的“差序格局”。',
+          text: '[cue:thoughtful] 可耐人寻味的是，村庄里虽然不见了过去的长老，可城里的业主群、职场部门群和朋友圈里，却常常能看到变形后的“差序格局”。',
           role: 'reflection',
           ratePercent: -3,
           pauseAfterMs: 440,
           temperature: 0.79,
         },
         {
-          text: '熟人圈里的面子、人情账和表面顺从，依然在换着皮肤运转。',
+          text: '熟人圈里的面子、人情账和表面顺从，依然换了副模样在运转。',
           role: 'emphasis',
           ratePercent: -5,
           pauseAfterMs: 680,
           temperature: 0.78,
         },
         {
-          text: '[cue:soft] 所以，读《乡土中国》最好的方式，不是把一九四七年的结论背成死条文，而是学费孝通那样，蹲下来从后门小河、街集和饭桌里，多问一句“规矩为什么会长成这样”。',
+          text: '[cue:soft] 所以，读《乡土中国》最好的方式，不是把一九四七年的结论背成死条文，而是像费孝通那样，回到后门小河、街集和饭桌这些日常细节里，多问一句“规矩为什么会变成这样”。',
           role: 'reflection',
           ratePercent: -4,
           pauseAfterMs: 520,
           temperature: 0.77,
         },
         {
-          text: '[cue:soft] 同时，别忘了他八十三岁时留给我们的那句叮嘱——[pause:short] 看清结构之后，始终要看见结构里每一个有痛感、有温度的人。',
+          text: '[cue:soft] 同时，别忘了他八十三岁时留给我们的那句叮嘱——[pause:short] 看清结构之后，始终要看见结构里每一个活生生的人。',
           role: 'quote',
           ratePercent: -8,
           pauseAfterMs: 960,
           temperature: 0.75,
         },
         {
-          text: '[cue:soft] 感谢你陪我慢慢读完这本《乡土中国》。咱们下期书房深读，再见。',
+          text: '[cue:soft] 感谢你陪我慢慢读完这本《乡土中国》。咱们下期再见。',
           role: 'reflection',
           ratePercent: -6,
           pauseAfterMs: 0,

@@ -10,7 +10,7 @@ description: >-
 用于从原书底本生产结构化深度领读数据并入库到公开静态领读站（`apps/web` + `content/reading`）。
 
 ## 前置规范
-开始创作前，必须先完整阅读 [book-reading-guide.md](../../../docs/book-reading-guide.md)，严格遵循全文本问答推演、先定判断再给理由、案例完整叙事骨架（零背景可读）、认识论分层（作者原意 / 引申 / 推断 / 保留标注）与原句出处可核查准则。
+开始创作前，必须先完整阅读 [book-reading-guide.md](../../../docs/book-reading-guide.md)，严格遵循全文本问答推演、先定判断再给理由、案例完整叙事骨架（零背景可读）、认识论分层（作者原意 / 引申 / 推断 / 保留标注）、原句出处可核查及素净自然的中文表达（克制评价词、不造词不造表达）准则。
 
 ## 标准步骤
 
@@ -33,7 +33,7 @@ description: >-
    - 严禁在 `content/reading/` 或 `apps/web/` 中引入任何播客或本地媒体引用。
 
 4. **全自动验收**
-   - 以未读原书的读者视角通读全稿，确认每处案例均交代了完整最小叙事骨架；同步确认 [filters.test.ts](../../../content/reading/filters.test.ts) 与全量书目集合保持一致。
+   - 以未读原书的读者视角通读全稿，确认每处案例均交代了完整最小叙事骨架，并清理冗余评价词、情绪预告及生造词句；同步确认 [filters.test.ts](../../../content/reading/filters.test.ts) 与全量书目集合保持一致。
    - 执行全量校验与产物审计（`npm run audit` 会自动扫描 `artifacts/sources/*.md` 覆盖率并逐条核验 Key20 原文忠实度）：
      ```bash
      npm run lint && npm test && npm run build && npm run audit
