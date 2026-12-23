@@ -35,7 +35,7 @@ flowchart LR
      - `'quickfade'`（`0.18s` 微短溶）：同一时空内的多机位景别切换与器物插入镜。
      - `'fade'`（`0.72s` 胶片慢溶）：抒情过渡、金句沉思与首尾视觉回扣。
      - `'fadeblack'`（`0.76s` 跌黑呼吸）：跨幕切换、跨年代闪回或核心章节切入前的节奏停顿。
-   - **三档亚像素 Ken Burns 运镜（`motion` + `motionIntensity`）**：先以 `1.2x` 目标分辨率裁至标准 16:9 再做亚像素插值，支持 `zoom-in` / `zoom-out` / `pan-left` / `pan-right` / `static` 与 `subtle`（`4%`）/ `normal`（`6%`）/ `dramatic`（`9%`）三档力度，转场精确衔接上一镜结束瞬间的取景位置。
+   - **三档亚像素 Ken Burns 运镜（`motion` + `motionIntensity`）**：先以 Lanczos 重采样裁至目标 16:9 并在全精度 `gbrp` 色彩平面下采用 `perspective` 逐帧三次插值（`eval=frame:interpolation=cubic:sense=source`）实现真正浮点亚像素运镜，支持 `zoom-in` / `zoom-out` / `pan-left` / `pan-right` / `static` 与 `subtle`（`4%`）/ `normal`（`6%`）/ `dramatic`（`9%`）三档力度，转场以同公式 `progress=1` 精确衔接上一镜结束瞬间的取景位置。
 4. **顶部全局 7 幕透明导航栏、电影短字幕与单幕/整片无缝切换**
    - **顶部导航栏（`PodcastVideo.tsx`）**：全片顶部常驻 `64px` 半透明暗黑磨砂条，等宽平分全书 7 幕。每幕 `acts[].title` 统一采用 **4 字精炼短标题**，当前幕亮白加粗并配琥珀金（`#F59E0B`）底条；底部叠压 `168px` 极淡渐变暗幕，渲染为 7 张静态透明 PNG 叠压在运镜画面之上。
    - **电影台词风短字幕（`subtitleStyle: 'cinema'`）**：基于 `beatTimings` 按语意虚词/连词边界切分为 **12–19 字**单行无标点短字幕（句中逗号/顿号转为空格），采用 `Noto Sans CJK SC Medium`（`44px` @ 1080p）配深炭黑描边与柔和投影，静默期自动隐藏。

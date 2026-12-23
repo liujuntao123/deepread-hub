@@ -436,9 +436,11 @@ function getMotionDelta(intensity: MotionIntensity = 'normal'): { zoom: number; 
 
 /**
  * Builds a silky-smooth subpixel Ken Burns camera drift filter for a full-bleed 3:2/16:9 cinema still.
- * Pre-crops cleanly to exact 16:9 at 1.2x resolution so zoompan interpolates smoothly with zero distortion.
+ * Uses FFmpeg's `perspective` filter in planar RGB (`gbrp`) with per-frame cubic interpolation
+ * (`eval=frame:interpolation=cubic:sense=source`) to achieve true floating-point sub-pixel motion,
+ * avoiding `zoompan`'s integer/yuv420p pixel-coordinate truncation jitter.
  */
-function buildCinemaZoompanFilter(
+function buildCinemaMotionFilter(
   motion: KenBurnsMotion,
   frameCount: number,
   outWidth: number,
@@ -446,33 +448,56 @@ function buildCinemaZoompanFilter(
   fps: number,
   intensity: MotionIntensity = 'normal'
 ): string {
-  const workW = Math.round(outWidth * 1.2);
-  const workH = Math.round(outHeight * 1.2);
+  const prep = `scale=${outWidth}:${outHeight}:force_original_aspect_ratio=increase:flags=lanczos,crop=${outWidth}:${outHeight},setsar=1,format=gbrp`;
+  const framesLoop = `loop=loop=${Math.max(0, frameCount - 1)}:size=1:start=0,settb=1/${fps},setpts=N`;
+
+  if (motion === 'static') {
+    return `${prep},${framesLoop},fps=${fps}`;
+  }
+
   const denom = Math.max(1, frameCount - 1);
+  const progress = `((on-1)/${denom})`;
   const { zoom, pan } = getMotionDelta(intensity);
-  const prep = `scale=${workW}:${workH}:force_original_aspect_ratio=increase,crop=${workW}:${workH},setsar=1`;
+
+  let x0: string;
+  let x1: string;
+  let y0: string;
+  let y2: string;
 
   if (motion === 'zoom-out') {
-    const startZ = (1 + zoom).toFixed(4);
-    const deltaZ = zoom.toFixed(4);
-    return `${prep},zoompan=z='${startZ}-${deltaZ}*on/${denom}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frameCount}:s=${outWidth}x${outHeight}:fps=${fps}`;
+    const z = `(${(1 + zoom).toFixed(4)}-${zoom.toFixed(4)}*${progress})`;
+    x0 = `W/2-W/(2*${z})`;
+    x1 = `W/2+W/(2*${z})`;
+    y0 = `H/2-H/(2*${z})`;
+    y2 = `H/2+H/(2*${z})`;
+  } else if (motion === 'pan-right') {
+    const pStr = pan.toFixed(4);
+    x0 = `(W-W/${pStr})*${progress}`;
+    x1 = `(W-W/${pStr})*${progress}+W/${pStr}`;
+    y0 = `(H-H/${pStr})/2`;
+    y2 = `(H+H/${pStr})/2`;
+  } else if (motion === 'pan-left') {
+    const pStr = pan.toFixed(4);
+    x0 = `(W-W/${pStr})*(1-${progress})`;
+    x1 = `(W-W/${pStr})*(1-${progress})+W/${pStr}`;
+    y0 = `(H-H/${pStr})/2`;
+    y2 = `(H+H/${pStr})/2`;
+  } else {
+    // Default: slow push-in (zoom-in)
+    const z = `(1+${zoom.toFixed(4)}*${progress})`;
+    x0 = `W/2-W/(2*${z})`;
+    x1 = `W/2+W/(2*${z})`;
+    y0 = `H/2-H/(2*${z})`;
+    y2 = `H/2+H/(2*${z})`;
   }
-  if (motion === 'pan-right') {
-    return `${prep},zoompan=z='${pan.toFixed(4)}':x='(iw-iw/zoom)*(on/${denom})':y='ih/2-(ih/zoom/2)':d=${frameCount}:s=${outWidth}x${outHeight}:fps=${fps}`;
-  }
-  if (motion === 'pan-left') {
-    return `${prep},zoompan=z='${pan.toFixed(4)}':x='(iw-iw/zoom)*(1-on/${denom})':y='ih/2-(ih/zoom/2)':d=${frameCount}:s=${outWidth}x${outHeight}:fps=${fps}`;
-  }
-  if (motion === 'static') {
-    return `scale=${outWidth}:${outHeight}:force_original_aspect_ratio=increase,crop=${outWidth}:${outHeight},setsar=1,fps=${fps}`;
-  }
-  // Default: slow push-in (zoom-in)
-  return `${prep},zoompan=z='1+${zoom.toFixed(4)}*on/${denom}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frameCount}:s=${outWidth}x${outHeight}:fps=${fps}`;
+
+  return `${prep},${framesLoop},perspective=x0='${x0}':y0='${y0}':x1='${x1}':y1='${y0}':x2='${x0}':y2='${y2}':x3='${x1}':y3='${y2}':interpolation=cubic:sense=source:eval=frame,fps=${fps}`;
 }
 
 /**
- * Computes the static ending framing of a previous cinema still so a dissolve or dip-to-black
- * blends seamlessly from the previous shot's exact final camera pose without jumping.
+ * Computes the static ending framing of a previous cinema still using the exact same subpixel
+ * `perspective` coordinates (at progress = 1) so dissolves and dips-to-black blend seamlessly
+ * from the previous shot's final camera pose without jumping.
  */
 function buildCinemaEndPoseFilter(
   motion: KenBurnsMotion,
@@ -480,32 +505,32 @@ function buildCinemaEndPoseFilter(
   outHeight: number,
   intensity: MotionIntensity = 'normal'
 ): string {
-  const workW = Math.round(outWidth * 1.2);
-  const workH = Math.round(outHeight * 1.2);
+  const prep = `scale=${outWidth}:${outHeight}:force_original_aspect_ratio=increase:flags=lanczos,crop=${outWidth}:${outHeight},setsar=1,format=gbrp`;
   const { zoom, pan } = getMotionDelta(intensity);
-  const prep = `scale=${workW}:${workH}:force_original_aspect_ratio=increase,crop=${workW}:${workH},setsar=1`;
+
   if (motion === 'zoom-in') {
-    const endZ = 1 + zoom;
-    const cw = Math.round(workW / endZ);
-    const ch = Math.round(workH / endZ);
-    const cx = Math.round((workW - cw) / 2);
-    const cy = Math.round((workH - ch) / 2);
-    return `${prep},crop=${cw}:${ch}:${cx}:${cy},scale=${outWidth}:${outHeight},setsar=1`;
+    const endZ = (1 + zoom).toFixed(4);
+    const x0 = `W/2-W/(2*${endZ})`;
+    const x1 = `W/2+W/(2*${endZ})`;
+    const y0 = `H/2-H/(2*${endZ})`;
+    const y2 = `H/2+H/(2*${endZ})`;
+    return `${prep},perspective=x0='${x0}':y0='${y0}':x1='${x1}':y1='${y0}':x2='${x0}':y2='${y2}':x3='${x1}':y3='${y2}':interpolation=cubic:sense=source:eval=init`;
   }
   if (motion === 'pan-right') {
-    const cw = Math.round(workW / pan);
-    const ch = Math.round(workH / pan);
-    const cx = Math.max(0, workW - cw);
-    const cy = Math.round((workH - ch) / 2);
-    return `${prep},crop=${cw}:${ch}:${cx}:${cy},scale=${outWidth}:${outHeight},setsar=1`;
+    const pStr = pan.toFixed(4);
+    const x0 = `W-W/${pStr}`;
+    const y0 = `(H-H/${pStr})/2`;
+    const y2 = `(H+H/${pStr})/2`;
+    return `${prep},perspective=x0='${x0}':y0='${y0}':x1='W':y1='${y0}':x2='${x0}':y2='${y2}':x3='W':y3='${y2}':interpolation=cubic:sense=source:eval=init`;
   }
   if (motion === 'pan-left') {
-    const cw = Math.round(workW / pan);
-    const ch = Math.round(workH / pan);
-    const cy = Math.round((workH - ch) / 2);
-    return `${prep},crop=${cw}:${ch}:0:${cy},scale=${outWidth}:${outHeight},setsar=1`;
+    const pStr = pan.toFixed(4);
+    const x1 = `W/${pStr}`;
+    const y0 = `(H-H/${pStr})/2`;
+    const y2 = `(H+H/${pStr})/2`;
+    return `${prep},perspective=x0='0':y0='${y0}':x1='${x1}':y1='${y0}':x2='0':y2='${y2}':x3='${x1}':y3='${y2}':interpolation=cubic:sense=source:eval=init`;
   }
-  return `scale=${outWidth}:${outHeight}:force_original_aspect_ratio=increase,crop=${outWidth}:${outHeight},setsar=1`;
+  return prep;
 }
 
 async function concatVideoChunksWithAudio(
@@ -999,7 +1024,7 @@ async function main() {
         .createHash('sha256')
         .update(
           JSON.stringify({
-            v: isCinemaDoc ? 8 : 6,
+            v: isCinemaDoc ? 9 : 6,
             isCinemaDoc,
             subtitleStyle,
             motion: plan.scene.motion,
@@ -1055,7 +1080,7 @@ async function main() {
 
       const ffArgs: string[] = ['-y', '-threads', '4'];
       if (isCinemaDoc && navOverlayPng) {
-        const zpFilter = buildCinemaZoompanFilter(
+        const motionFilter = buildCinemaMotionFilter(
           plan.scene.motion,
           plan.frameCount,
           outWidth,
@@ -1077,6 +1102,8 @@ async function main() {
             prevMotionIntensity
           );
           ffArgs.push(
+            '-framerate',
+            String(renderFps),
             '-i',
             currSlidePng,
             '-loop',
@@ -1090,7 +1117,7 @@ async function main() {
             '-i',
             navOverlayPng,
             '-filter_complex',
-            `[0:v]${zpFilter},fade=t=in:st=${halfDip.toFixed(4)}:d=${riseDur.toFixed(4)},format=yuv420p[curr];[1:v]${prevPose},fade=t=out:st=0:d=${halfDip.toFixed(4)},format=rgba[prev];[curr][prev]overlay=0:0:eof_action=pass[blended];[blended][2:v]overlay=0:0,ass='${escapedAss}':fontsdir='${escapedFonts}'${tailFadeFilter},format=yuv420p[vout]`,
+            `[0:v]${motionFilter},format=yuv420p,fade=t=in:st=${halfDip.toFixed(4)}:d=${riseDur.toFixed(4)}[curr];[1:v]${prevPose},format=yuv420p,fade=t=out:st=0:d=${halfDip.toFixed(4)},format=rgba[prev];[curr][prev]overlay=0:0:eof_action=pass[blended];[blended][2:v]overlay=0:0,ass='${escapedAss}':fontsdir='${escapedFonts}'${tailFadeFilter},format=yuv420p[vout]`,
             '-map',
             '[vout]'
           );
@@ -1102,6 +1129,8 @@ async function main() {
             prevMotionIntensity
           );
           ffArgs.push(
+            '-framerate',
+            String(renderFps),
             '-i',
             currSlidePng,
             '-loop',
@@ -1115,18 +1144,20 @@ async function main() {
             '-i',
             navOverlayPng,
             '-filter_complex',
-            `[0:v]${zpFilter},format=yuv420p[curr];[1:v]${prevPose},format=rgba,fade=t=out:st=0:d=${fadeSec.toFixed(4)}:alpha=1[prev];[curr][prev]overlay=0:0:eof_action=pass[blended];[blended][2:v]overlay=0:0,ass='${escapedAss}':fontsdir='${escapedFonts}'${tailFadeFilter},format=yuv420p[vout]`,
+            `[0:v]${motionFilter},format=yuv420p[curr];[1:v]${prevPose},format=rgba,fade=t=out:st=0:d=${fadeSec.toFixed(4)}:alpha=1[prev];[curr][prev]overlay=0:0:eof_action=pass[blended];[blended][2:v]overlay=0:0,ass='${escapedAss}':fontsdir='${escapedFonts}'${tailFadeFilter},format=yuv420p[vout]`,
             '-map',
             '[vout]'
           );
         } else {
           ffArgs.push(
+            '-framerate',
+            String(renderFps),
             '-i',
             currSlidePng,
             '-i',
             navOverlayPng,
             '-filter_complex',
-            `[0:v]${zpFilter},format=yuv420p[curr];[curr][1:v]overlay=0:0,ass='${escapedAss}':fontsdir='${escapedFonts}'${tailFadeFilter},format=yuv420p[vout]`,
+            `[0:v]${motionFilter},format=yuv420p[curr];[curr][1:v]overlay=0:0,ass='${escapedAss}':fontsdir='${escapedFonts}'${tailFadeFilter},format=yuv420p[vout]`,
             '-map',
             '[vout]'
           );
