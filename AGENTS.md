@@ -3,16 +3,16 @@
 本仓库包含严格隔离的三层职责，所有开发、内容生产与文档修订必须遵守以下边界：
 
 1. **公开 Web 静态站（`apps/web/` + `content/reading/`）**
-   - 仅承载 **产物 1（深度领读）**，构建输出到 `dist/`。
+   - 仅承载 **产物 1（深度领读专栏：30 秒客观阅读决策卡 + 线性连载长文）**，构建输出到 `dist/`。
    - **禁止**引入 `content/podcast/`、`pipelines/` 或 `artifacts/` 中的任何代码、文案或媒体文件。
    - **禁止**将电子书原稿或播客音频放入 `apps/web/public/`。
 2. **本地制作工作台（`apps/workbench/`）**
-   - 仅用于本地 `127.0.0.1:3001` 检视产物状态与播客音频试听（`npm run workbench`），静态挂载本地固定目录 `artifacts/`。
+   - 仅用于本地 `127.0.0.1:3001` 检视产物状态与单人播客/视频试看（`npm run workbench`），静态挂载本地固定目录 `artifacts/`。
    - 不与公开 Web 站耦合，不对外部署。
 3. **本地生产管线、规范文档与产物（`pipelines/`、`docs/`、`artifacts/`、`.agents/skills/`）**
    - 每本书以统一的 `bookSlug` 关联四阶段产物：
      - 输入源：`artifacts/sources/<slug>.md`（仅本地，`.gitignore`）
-     - 产物 1：`content/reading/books/<slug>.ts`（入 Git，公开 Web 展示）
+     - 产物 1：`content/reading/books/<slug>.ts`（入 Git，公开 Web 展示，配合 `artifacts/<slug>/podcast/essay/` 连载源稿）
      - 产物 2：`content/podcast/soloEpisodes/<camelCaseSlug>Solo.ts` + `artifacts/<slug>/podcast/solo-script.md`（入 Git）
      - 产物 3：`artifacts/<slug>/podcast/solo-{male,female}-{fish,edge}.timings.json`（及默认 `solo-fish.timings.json`，入 Git）+ 对应 `*.mp3` / `*-bgm.mp3`（仅本地，`.gitignore`），默认主模型为 Fish Audio `s3-pro-free`，保留男声（林舟）与女声（苏晴）双版本供选择，支持 `podcast:mix` 叠加本地 `artifacts/bgm/` 免版税动态声景
      - 产物 4：`artifacts/<slug>/video/solo[-voice][-variant]-storyboard.json`（入 Git）+ `frames/*.png` / `solo[-voice][-act-N|-variant]-final.mp4`（仅本地，`.gitignore`），默认采用「宏观视觉设定卡（`continuity.ts`）+ 分幕精造（`act-1..7.ts`，每幕 ~3–4 分钟 / 单页 4×4 `video:audit --act` 100% 逐帧核验）+ 共享切片缓存无损总装」电影纪录片架构

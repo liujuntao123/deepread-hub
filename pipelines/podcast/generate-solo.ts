@@ -14,7 +14,7 @@ function readArg(args: string[], flag: string, fallback: string): string {
 
 async function main() {
   const args = process.argv.slice(2);
-  const bookSlug = readArg(args, '--book', 'amusing-ourselves-to-death');
+  const bookSlug = readArg(args, '--book', 'surfaces-and-essences');
   const providerArg = readArg(args, '--provider', 'fish');
   const voiceArg = readArg(args, '--voice', 'default');
   const useCache = !args.includes('--no-cache');

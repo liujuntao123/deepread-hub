@@ -1,7 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BOOKS_CATALOG } from '../reading/registry';
-import { CUE_TO_FISH_TAG, parsePodcastTextTokens, toPlainReadableText } from './script';
+import {
+  CUE_TO_FISH_TAG,
+  formatEdgeRate,
+  formatTimeMMSS,
+  parsePodcastTextTokens,
+  toEdgeTtsChunks,
+  toFishSpeed,
+  toPlainReadableText,
+} from './script';
 import { SOLO_PODCAST_EPISODES, getSoloPodcastEpisodeByBookSlug } from './soloRegistry';
 import {
   computeSoloRhythmStats,
@@ -29,6 +37,44 @@ const SPOKEN_STYLE_CLICHE_PATTERNS: RegExp[] = [
 
 const UNTRANSLATED_ENGLISH_PROSODY_PATTERN = /\b[A-Za-z]{8,}\b|\b[A-Za-z]{2,}\s+[A-Za-z]{2,}\b/;
 
+test('shared pause/cue tokenizers and rate formatters behave deterministically', () => {
+  const tokens = parsePodcastTextTokens(
+    '先说一个现场。[pause:short][cue:chuckle]看似巧合，[pause:medium]其实早有伏笔。'
+  );
+  assert.equal(tokens.length, 6);
+  assert.deepEqual(tokens[1], {
+    type: 'pause',
+    kind: 'short',
+    durationMs: 350,
+    label: '短停顿 0.35s',
+  });
+  assert.deepEqual(tokens[2], { type: 'cue', value: 'chuckle' });
+  assert.deepEqual(tokens[4], {
+    type: 'pause',
+    kind: 'medium',
+    durationMs: 650,
+    label: '停顿 0.65s',
+  });
+
+  const edgeChunks = toEdgeTtsChunks(
+    '第一句。[pause:short][cue:chuckle]第二句。[pause:long]第三句。'
+  );
+  assert.deepEqual(edgeChunks, [
+    { kind: 'speech', text: '第一句。' },
+    { kind: 'silence', silenceMs: 350 },
+    { kind: 'speech', text: '第二句。' },
+    { kind: 'silence', silenceMs: 1000 },
+    { kind: 'speech', text: '第三句。' },
+  ]);
+
+  assert.equal(formatEdgeRate(-5), '-5%');
+  assert.equal(formatEdgeRate(0), '+0%');
+  assert.equal(formatEdgeRate(4), '+4%');
+  assert.equal(toFishSpeed(-5), 0.95);
+  assert.equal(toFishSpeed(4), 1.04);
+  assert.equal(formatTimeMMSS(305), '05:05');
+});
+
 test('toSoloFishChunks keeps natural voice baseline without forced defaultToneTag and preserves inline short pause', () => {
   const chunks = toSoloFishChunks(
     '先回到现场。[pause:short][cue:emphasis] 思考不是表演艺术。'
@@ -38,7 +84,7 @@ test('toSoloFishChunks keeps natural voice baseline without forced defaultToneTa
   ]);
 });
 
-test('all solo podcast episodes meet fine-grained rhythm, pause, cue, and full-book coverage standards', () => {
+test('all solo podcast episodes meet fine-grained rhythm, pause, cue, and structural standards', () => {
   assert.ok(SOLO_PODCAST_EPISODES.length >= 1);
 
   for (const episode of SOLO_PODCAST_EPISODES) {
@@ -66,8 +112,18 @@ test('all solo podcast episodes meet fine-grained rhythm, pause, cue, and full-b
       `Expected natural average inter-beat pause (380-780ms), got ${stats.avgPauseMs}ms`
     );
 
+    // Every act must be populated with at least one segment
+    for (const act of episode.acts) {
+      const actSegments = episode.segments.filter((s) => s.actId === act.id);
+      assert.ok(
+        actSegments.length >= 1,
+        `${episode.bookSlug}: Act ${act.id} has no segments`
+      );
+    }
+
     // Check every beat for valid cues, no leakage, no cliches, and breathable length
     for (const seg of episode.segments) {
+      assert.ok(seg.sourceRefs.length >= 1, `${seg.id}: missing sourceRefs`);
       for (const beat of seg.beats) {
         const tokens = parsePodcastTextTokens(beat.text);
         for (const token of tokens) {
@@ -94,24 +150,6 @@ test('all solo podcast episodes meet fine-grained rhythm, pause, cue, and full-b
           false,
           `${seg.id} contains untranslated English hurting TTS prosody: ${plain}`
         );
-      }
-    }
-
-    // Verify full-book chapter coverage derived from reading dataset
-    const allRefs = episode.segments.flatMap((s) => s.sourceRefs).join(' ');
-    for (const ch of book.dataset.chapters) {
-      if (ch.chapterTitle.includes('后记') && ch.chapterTitle.includes('附录')) {
-        assert.ok(allRefs.includes('后记'), `${episode.bookSlug}: Missing 后记 coverage`);
-        assert.ok(allRefs.includes('附录'), `${episode.bookSlug}: Missing 附录 coverage`);
-      } else if (ch.indexLabel === '前言') {
-        assert.ok(allRefs.includes('前言'), `${episode.bookSlug}: Missing 前言 coverage`);
-      } else if (ch.indexLabel === '序言') {
-        assert.ok(allRefs.includes('序言'), `${episode.bookSlug}: Missing 序言 coverage`);
-      } else if (ch.indexLabel === '结语') {
-        assert.ok(allRefs.includes('结语'), `${episode.bookSlug}: Missing 结语 coverage`);
-      } else if (/^\d+$/.test(ch.indexLabel)) {
-        const ref = `第${Number.parseInt(ch.indexLabel, 10)}章`;
-        assert.ok(allRefs.includes(ref), `${episode.bookSlug}: Missing ${ref} coverage`);
       }
     }
 

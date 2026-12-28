@@ -2,13 +2,11 @@ import { execFile } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
+import { countDatasetChars } from '../content/reading/filters.ts';
 import { BOOKS_CATALOG } from '../content/reading/registry.ts';
-import { getPodcastEpisodeByBookSlug } from '../content/podcast/registry.ts';
-import { countSpokenCharacters } from '../content/podcast/script.ts';
 import { getSoloPodcastEpisodeByBookSlug } from '../content/podcast/soloRegistry.ts';
 import { countSoloSpokenCharacters } from '../content/podcast/soloScript.ts';
 import type { BookEntry } from '../content/reading/types.ts';
-import type { PodcastEpisode, PodcastTtsProvider } from '../content/podcast/types.ts';
 
 const execFileAsync = promisify(execFile);
 
@@ -36,123 +34,25 @@ async function listFilesRecursive(dir: string): Promise<string[]> {
   return results;
 }
 
-function stripSourceMarkdownNoise(raw: string): string {
-  return raw
-    .replace(/<a[^>]*><\/a>/g, '')
-    .replace(/\\\[\d+\\\]\(#[^)]+\)/g, '')
-    .replace(/〔\d+〕/g, '')
-    .replace(/\r\n/g, '\n');
-}
-
-async function auditReadingSourceFidelity(
-  root: string,
-  book: BookEntry
-): Promise<{ matchedCount: number; warnings: string[] }> {
+function auditReadingColumn(book: BookEntry): { summary: string; warnings: string[] } {
   const warnings: string[] = [];
-  const srcPath = path.join(root, 'artifacts', 'sources', `${book.slug}.md`);
+  const { decisionCard, articles } = book.dataset;
 
-  const missingShortLabels = [
-    ...book.dataset.argumentMapSteps.filter((s) => !s.shortLabel?.trim()),
-    ...book.dataset.chapters.filter((c) => !c.shortLabel?.trim()),
-    ...book.dataset.keyGroups.filter((g) => !g.shortLabel?.trim()),
-  ].length;
+  if (decisionCard.overallScore < 0 || decisionCard.overallScore > 5) {
+    warnings.push(`${book.slug}: decisionCard.overallScore 超出 0..5 区间`);
+  }
+  if (decisionCard.dimensions.length < 4) {
+    warnings.push(`${book.slug}: 客观评分维度少于 4 项`);
+  }
+  const missingShortLabels = articles.filter((a) => !a.shortLabel?.trim()).length;
   if (missingShortLabels > 0) {
-    warnings.push(`${book.slug}: 存在 ${missingShortLabels} 处缺失 shortLabel（影响侧边目录可读性）`);
+    warnings.push(`${book.slug}: 存在 ${missingShortLabels} 篇专栏缺失 shortLabel`);
   }
 
-  if (!(await pathExists(srcPath))) {
-    return { matchedCount: 0, warnings };
-  }
-
-  const rawSource = await fs.readFile(srcPath, 'utf8');
-  const plainSource = stripSourceMarkdownNoise(rawSource);
-  const compactSource = plainSource.replace(/\s+/g, '');
-
-  let matchedCount = 0;
-  const mismatchedIndices: string[] = [];
-
-  for (const item of book.dataset.keyInsights) {
-    const clauses = item.propositionZh
-      .split('……')
-      .map((c) => c.trim())
-      .filter((c) => c.length >= 6);
-
-    const allClausesFound =
-      clauses.length > 0 &&
-      clauses.every((clause) => {
-        const cleanClause = clause.replace(/\s+/g, '');
-        return plainSource.includes(clause) || compactSource.includes(cleanClause);
-      });
-
-    if (allClausesFound) {
-      matchedCount += 1;
-    } else {
-      mismatchedIndices.push(item.indexLabel);
-    }
-  }
-
-  if (mismatchedIndices.length > 0) {
-    warnings.push(
-      `${book.slug}: Key20 原文核验有 ${mismatchedIndices.length} 条未在底本逐段匹配（编号: ${mismatchedIndices.join(', ')}）`
-    );
-  }
-
-  return { matchedCount, warnings };
-}
-
-async function auditTrack(
-  bookSlug: string,
-  provider: PodcastTtsProvider,
-  episode: PodcastEpisode | undefined
-): Promise<{ summary: string; warnings: string[] }> {
-  const pDir = path.join(process.cwd(), 'artifacts', bookSlug, 'podcast');
-  const mp3Path = path.join(pDir, `${provider}.mp3`);
-  const timingsPath = path.join(pDir, `${provider}.timings.json`);
-  const hasMp3 = await pathExists(mp3Path);
-  const hasTimings = await pathExists(timingsPath);
-
-  if (!hasMp3 && !hasTimings) {
-    return { summary: '未生成', warnings: [] };
-  }
-  if (!hasMp3 && hasTimings) {
-    return { summary: '仅时间戳(缺MP3)', warnings: [`${bookSlug}/${provider}: 存在 timings.json 但缺少 mp3`] };
-  }
-  if (hasMp3 && !hasTimings) {
-    return { summary: '仅MP3(缺时间戳)', warnings: [`${bookSlug}/${provider}: 存在 mp3 但缺少 timings.json`] };
-  }
-
-  const stat = await fs.stat(mp3Path);
-  const mb = (stat.size / (1024 * 1024)).toFixed(1);
-  const raw = await fs.readFile(timingsPath, 'utf8');
-  const payload = JSON.parse(raw) as {
-    durationSec?: number;
-    timings?: unknown[];
-  };
-  const durationSec = typeof payload.durationSec === 'number' ? payload.durationSec : 0;
-  const timingsCount = Array.isArray(payload.timings) ? payload.timings.length : 0;
-  const warnings: string[] = [];
-
-  let cpmLabel = '';
-  if (episode) {
-    if (timingsCount !== episode.segments.length) {
-      warnings.push(
-        `${bookSlug}/${provider}: timings 段落数 (${timingsCount}) 与演播稿 (${episode.segments.length}) 不一致`
-      );
-    }
-    if (durationSec > 0) {
-      const chars = countSpokenCharacters(episode.segments);
-      const cpm = Math.round(chars / (durationSec / 60));
-      cpmLabel = `/${cpm}字分`;
-      if (cpm < 200 || cpm > 320) {
-        warnings.push(`${bookSlug}/${provider}: 语速异常 (${cpm} 字/分钟，预期 200–320)`);
-      }
-    }
-  }
-
-  return {
-    summary: `${(durationSec / 60).toFixed(1)}m/${mb}MB${cpmLabel}`,
-    warnings,
-  };
+  const totalChars = countDatasetChars(book.dataset);
+  const wanLabel = `${(totalChars / 10000).toFixed(1)}w字`;
+  const summary = `${articles.length}篇/${wanLabel}/${decisionCard.overallScore.toFixed(1)}分`;
+  return { summary, warnings };
 }
 
 async function auditSoloTracks(bookSlug: string): Promise<string> {
@@ -173,7 +73,10 @@ async function auditSoloTracks(bookSlug: string): Promise<string> {
     if (mp3Ok && timOk) {
       const raw = await fs.readFile(path.join(pDir, `${item.stem}.timings.json`), 'utf8');
       const parsed = JSON.parse(raw) as { durationSec?: number };
-      const mins = typeof parsed.durationSec === 'number' ? `${(parsed.durationSec / 60).toFixed(1)}m` : '✓';
+      const mins =
+        typeof parsed.durationSec === 'number'
+          ? `${(parsed.durationSec / 60).toFixed(1)}m`
+          : '✓';
       ready.push(`${item.label}(${mins})`);
     }
   }
@@ -201,48 +104,24 @@ async function main() {
 
   console.log('\n=== deepread-hub 全仓产物与工程边界审计 ===\n');
   console.log(
-    `${'书目 Slug'.padEnd(32)} | ${'原稿'.padEnd(4)} | ${'产物1(章/原句)'.padEnd(13)} | ${'单人播客(主线)'.padEnd(20)} | ${'双人(Edge)'.padEnd(18)} | ${'双人(Fish)'.padEnd(18)} | 产物4`
+    `${'书目 Slug'.padEnd(28)} | ${'原稿'.padEnd(4)} | ${'产物1(专栏/评分)'.padEnd(18)} | ${'产物2&3(单人播客)'.padEnd(22)} | 产物4(视频)`
   );
-  console.log('-'.repeat(132));
-
-  const registeredSlugs = new Set(BOOKS_CATALOG.map((b) => b.slug));
+  console.log('-'.repeat(98));
 
   for (const book of BOOKS_CATALOG) {
     const srcOk = await pathExists(path.join(root, 'artifacts', 'sources', `${book.slug}.md`));
-    const readingAudit = await auditReadingSourceFidelity(root, book);
-    const ep = getPodcastEpisodeByBookSlug(book.slug);
+    const readingAudit = auditReadingColumn(book);
     const soloSummary = await auditSoloTracks(book.slug);
-
-    const edge = await auditTrack(book.slug, 'edge', ep);
-    const fish = await auditTrack(book.slug, 'fish', ep);
     const videoSummary = await auditVideo(book.slug);
 
-    warnings.push(...readingAudit.warnings, ...edge.warnings, ...fish.warnings);
-
-    const quoteBadge = srcOk
-      ? `${readingAudit.matchedCount}/${book.dataset.keyInsights.length}`
-      : `${book.dataset.keyInsights.length}句`;
-    const a1 = `${book.dataset.chapters.length}章/${quoteBadge}`;
+    warnings.push(...readingAudit.warnings);
 
     console.log(
-      `${book.slug.padEnd(32)} | ${(srcOk ? '✓' : '✗').padEnd(4)} | ${a1.padEnd(13)} | ${soloSummary.padEnd(20)} | ${edge.summary.padEnd(18)} | ${fish.summary.padEnd(18)} | ${videoSummary}`
+      `${book.slug.padEnd(28)} | ${(srcOk ? '✓' : '✗').padEnd(4)} | ${readingAudit.summary.padEnd(18)} | ${soloSummary.padEnd(22)} | ${videoSummary}`
     );
   }
 
-  // Check for unproduced source books sitting in artifacts/sources/*.md
-  const sourcesDir = path.join(root, 'artifacts', 'sources');
-  if (await pathExists(sourcesDir)) {
-    const sourceEntries = await fs.readdir(sourcesDir);
-    for (const entry of sourceEntries) {
-      if (!entry.endsWith('.md')) continue;
-      const slug = entry.slice(0, -3);
-      if (!registeredSlugs.has(slug)) {
-        warnings.push(`artifacts/sources/${entry} 尚未入库产物 1（缺少 content/reading/books/${slug}.ts）`);
-      }
-    }
-  }
-
-  // 1. Verify public web isolation (apps/web + content/reading must not import podcast/pipelines)
+  // 1. Verify public web isolation (apps/web + content/reading must not import podcast/pipelines/artifacts)
   console.log('\n--- 1. 公开站隔离检查 ---');
   const webFiles = [
     ...(await listFilesRecursive(path.join(root, 'apps', 'web'))),
@@ -251,8 +130,10 @@ async function main() {
 
   for (const file of webFiles) {
     const text = await fs.readFile(file, 'utf8');
-    if (/@content\/podcast|content\/podcast|@pipelines\/|pipelines\//.test(text)) {
-      errors.push(`公开站隔离违规: ${path.relative(root, file)} 引用了 podcast 或 pipelines 模块`);
+    if (/@content\/podcast|content\/podcast|@pipelines\/|pipelines\/|artifacts\//.test(text)) {
+      errors.push(
+        `公开站隔离违规: ${path.relative(root, file)} 引用了 podcast、pipelines 或 artifacts 模块`
+      );
     }
   }
 
@@ -265,7 +146,9 @@ async function main() {
         errors.push(`公开站构建污染: dist/ 包含禁止文件 ${path.relative(root, f)}`);
       }
     }
-    console.log(`dist/ 检查通过：${distFiles.length} 个文件，合计 ${(totalDistBytes / 1024).toFixed(1)} KB`);
+    console.log(
+      `dist/ 检查通过：${distFiles.length} 个文件，合计 ${(totalDistBytes / 1024).toFixed(1)} KB`
+    );
   } else {
     console.log('dist/ 尚未构建（可运行 npm run build 后复查）');
   }
@@ -279,7 +162,6 @@ async function main() {
       .map((l) => l.trimEnd())
       .filter(Boolean);
     const forbiddenTracked = lines.filter((line) => {
-      // Ignore deleted legacy files (status starts with D)
       if (/^\s*D\s+/.test(line)) return false;
       const target = line.slice(3);
       return (

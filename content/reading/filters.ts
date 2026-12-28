@@ -1,346 +1,168 @@
 import type {
   AppRouteMode,
+  ArticleBlock,
   BookCatalogMeta,
-  BookEntry,
-  BookMetaBase,
-  BookOriginCounts,
   BookReadingDataset,
-  ChapterPart,
-  ChapterProposition,
-  EpistemicFilter,
-  KeyGroupId,
-  KeyInsightItem,
-  QuoteOrigin,
-  ViewMode,
+  ColumnArticle,
 } from './types';
-
-export type FilterableBook = BookEntry | BookCatalogMeta;
-
-export interface ChapterFilterOptions {
-  part: 'all' | ChapterPart;
-  epistemic: EpistemicFilter;
-}
-
-export function getChapterPartFilters(
-  chapters: ChapterProposition[]
-): { id: 'all' | ChapterPart; label: string }[] {
-  const seen = new Map<ChapterPart, string>();
-  for (const chapter of chapters) {
-    if (!seen.has(chapter.part)) {
-      seen.set(chapter.part, chapter.partLabel);
-    }
-  }
-  const partEntries = Array.from(seen.entries()).map(([id, label]) => ({ id, label }));
-  return [{ id: 'all', label: '全部章节' }, ...partEntries];
-}
-
-export function filterChapters(
-  chapters: ChapterProposition[],
-  options: ChapterFilterOptions
-): ChapterProposition[] {
-  return chapters.filter((chapter) => {
-    if (options.part !== 'all' && chapter.part !== options.part) {
-      return false;
-    }
-    if (options.epistemic === 'inference' && !chapter.extensionOrInference) {
-      return false;
-    }
-    return true;
-  });
-}
-
-export interface KeyFilterOptions {
-  query: string;
-  origin: 'all' | QuoteOrigin;
-  group: 'all' | KeyGroupId;
-}
-
-export function filterKeyInsights(
-  items: KeyInsightItem[],
-  options: KeyFilterOptions
-): KeyInsightItem[] {
-  const normalizedQuery = options.query.trim().toLowerCase();
-
-  return items.filter((item) => {
-    if (options.origin !== 'all' && item.quoteOrigin !== options.origin) {
-      return false;
-    }
-    if (options.group !== 'all' && item.groupId !== options.group) {
-      return false;
-    }
-    if (normalizedQuery.length === 0) {
-      return true;
-    }
-
-    const haystack = [
-      item.indexLabel,
-      item.chapterRef,
-      item.propositionZh,
-      item.propositionEn ?? '',
-      item.conceptNote ?? '',
-      item.analysis,
-    ]
-      .join(' ')
-      .toLowerCase();
-
-    return haystack.includes(normalizedQuery);
-  });
-}
-
-export function countKeyOrigins(items: KeyInsightItem[]): BookOriginCounts {
-  let original = 0;
-  let backTranslation = 0;
-  let chineseOriginal = 0;
-  for (const item of items) {
-    if (item.quoteOrigin === 'original') {
-      original += 1;
-    } else if (item.quoteOrigin === 'chinese-original') {
-      chineseOriginal += 1;
-    } else {
-      backTranslation += 1;
-    }
-  }
-  return {
-    total: items.length,
-    original,
-    backTranslation,
-    chineseOriginal,
-  };
-}
-
-export function calculateScrollProgress(
-  scrollTop: number,
-  scrollHeight: number,
-  clientHeight: number
-): number {
-  const scrollable = scrollHeight - clientHeight;
-  if (scrollable <= 0) {
-    return 0;
-  }
-  const ratio = scrollTop / scrollable;
-  return Math.max(0, Math.min(100, Math.round(ratio * 100)));
-}
 
 export interface OutlineAnchor {
   id: string;
   index: string;
   label: string;
+  kind: 'decision' | 'article';
 }
 
-function buildOverviewChapterAnchors(chapters: ChapterProposition[]): OutlineAnchor[] {
-  if (chapters.length === 0) {
-    return [];
-  }
-
-  const byPart = new Map<ChapterPart, ChapterProposition[]>();
-  for (const ch of chapters) {
-    const list = byPart.get(ch.part);
-    if (list) {
-      list.push(ch);
-    } else {
-      byPart.set(ch.part, [ch]);
-    }
-  }
-
-  const picked: ChapterProposition[] = [];
-  const seenIds = new Set<string>();
-  const addChapter = (ch: ChapterProposition | undefined) => {
-    if (ch && !seenIds.has(ch.id)) {
-      seenIds.add(ch.id);
-      picked.push(ch);
-    }
-  };
-
-  const partsList = Array.from(byPart.values());
-  for (const group of partsList) {
-    addChapter(group[0]);
-    if (partsList.length <= 4 && group.length >= 5) {
-      addChapter(group[Math.floor(group.length / 2)]);
-    }
-  }
-
-  addChapter(chapters[chapters.length - 1]);
-
-  return picked.map((ch) => ({
-    id: ch.id,
-    index: ch.indexLabel,
-    label: ch.shortLabel ?? ch.chapterTitle,
-  }));
+export interface BookSearchFilter {
+  query?: string;
+  category?: string;
 }
 
-export function getOutlineAnchorsForView(
-  view: ViewMode,
-  dataset: BookReadingDataset
-): OutlineAnchor[] {
-  if (view === 'map') {
-    const usesStartEndLabels =
-      dataset.argumentMapSteps[0]?.stepNumber === '起点' &&
-      dataset.argumentMapSteps[dataset.argumentMapSteps.length - 1]?.stepNumber === '终点';
+export interface ParsedLocationState {
+  route: AppRouteMode;
+  bookSlug: string | null;
+  sectionId: string | null;
+}
 
-    const stepAnchors: OutlineAnchor[] = dataset.argumentMapSteps.map((step, idx) => {
-      let index: string;
-      if (usesStartEndLabels) {
-        const isFirst = idx === 0;
-        const isLast = idx === dataset.argumentMapSteps.length - 1;
-        index = isFirst ? '起' : isLast ? '终' : String(idx).padStart(2, '0');
-      } else {
-        index = String(idx + 1).padStart(2, '0');
+function stripInlineMarkup(text: string): string {
+  return text.replace(/\*\*(.+?)\*\*/g, '$1').replace(/`(.+?)`/g, '$1');
+}
+
+export function countBlockChars(blocks: ArticleBlock[]): number {
+  let total = 0;
+  for (const block of blocks) {
+    if (block.type === 'list') {
+      for (const item of block.items) {
+        total += stripInlineMarkup(item).replace(/\s+/g, '').length;
       }
-      return {
-        id: step.id,
-        index,
-        label: step.shortLabel ?? step.title,
-      };
-    });
-    return [
-      ...stepAnchors,
-      {
-        id: dataset.boundaryComparison.id,
-        index: '界',
-        label: '方法与边界',
-      },
-    ];
+    } else {
+      total += stripInlineMarkup(block.text).replace(/\s+/g, '').length;
+    }
   }
-
-  if (view === 'overview') {
-    return [
-      { id: 'overview-thesis', index: '00', label: '终极核心命题' },
-      { id: 'overview-chapters', index: '章', label: '章节核心命题' },
-      ...buildOverviewChapterAnchors(dataset.chapters),
-    ];
-  }
-
-  if (view === 'key20') {
-    return dataset.keyGroups.map((group) => {
-      const rawLabel = group.shortLabel ?? group.title;
-      const prefix = `${group.rangeLabel} `;
-      const label = rawLabel.startsWith(prefix) ? rawLabel.slice(prefix.length) : rawLabel;
-      return {
-        id: `key-group-${group.id}`,
-        index: group.rangeLabel,
-        label,
-      };
-    });
-  }
-
-  const steps = dataset.argumentMapSteps;
-  const midStep = steps[Math.floor(steps.length / 3)] ?? steps[0];
-  const lateStep = steps[Math.max(0, steps.length - 2)] ?? steps[steps.length - 1];
-
-  const allAnchors: OutlineAnchor[] = [{ id: 'section-map', index: '一', label: '论证地图' }];
-  if (midStep) {
-    allAnchors.push({
-      id: midStep.id,
-      index: '·',
-      label: midStep.shortLabel ?? midStep.title,
-    });
-  }
-  if (lateStep && lateStep.id !== midStep?.id) {
-    allAnchors.push({
-      id: lateStep.id,
-      index: '·',
-      label: lateStep.shortLabel ?? lateStep.title,
-    });
-  }
-  allAnchors.push(
-    { id: dataset.boundaryComparison.id, index: '·', label: '方法与边界' },
-    { id: 'section-overview', index: '二', label: '洞见概览' },
-    {
-      id: 'overview-chapters',
-      index: '·',
-      label: `${dataset.chapters.length} 个章节单元`,
-    },
-    { id: 'section-key20', index: '三', label: 'Key20' }
-  );
-
-  return allAnchors;
+  return total;
 }
 
-export function getBookCategories<T extends BookMetaBase>(books: T[]): string[] {
+export function countArticleChars(article: ColumnArticle): number {
+  return countBlockChars(article.blocks);
+}
+
+export function countDatasetChars(dataset: BookReadingDataset): number {
+  return dataset.articles.reduce((sum, article) => sum + countArticleChars(article), 0);
+}
+
+export function getBookCategories(books: BookCatalogMeta[]): string[] {
   const seen = new Set<string>();
+  const categories: string[] = [];
   for (const book of books) {
-    seen.add(book.category);
+    if (!seen.has(book.category)) {
+      seen.add(book.category);
+      categories.push(book.category);
+    }
   }
-  return Array.from(seen);
+  return categories;
 }
 
-export function filterBooks<T extends FilterableBook>(
+export function filterBooks<T extends BookCatalogMeta>(
   books: T[],
-  options: { query: string; category: string }
+  filter: BookSearchFilter
 ): T[] {
-  const q = options.query.trim().toLowerCase();
+  const normalizedQuery = (filter.query ?? '').trim().toLowerCase();
+  const category = filter.category ?? 'all';
+
   return books.filter((book) => {
-    if (options.category !== 'all' && book.category !== options.category) {
+    if (category !== 'all' && book.category !== category) {
       return false;
     }
-    if (!q) {
+    if (!normalizedQuery) {
       return true;
     }
-    const thesis =
-      'dataset' in book ? book.dataset.ultimateThesis.thesis : book.ultimateThesisText;
     const haystack = [
       book.title,
       book.originalTitle,
       book.author,
+      book.translator ?? '',
       book.category,
       book.premiseHook,
-      thesis,
+      book.oneLineVerdict,
+      book.coreThesis,
     ]
       .join(' ')
       .toLowerCase();
-    return haystack.includes(q);
+    return haystack.includes(normalizedQuery);
   });
 }
 
-export function getBookBySlug<T extends BookMetaBase>(
+export function getBookBySlug<T extends BookCatalogMeta>(
   books: T[],
   slug: string | null | undefined
 ): T | undefined {
-  if (!slug) {
-    return undefined;
-  }
+  if (!slug) return undefined;
   return books.find((b) => b.slug === slug);
 }
 
-const VALID_VIEWS: ReadonlySet<string> = new Set(['map', 'overview', 'key20', 'all']);
-
-export function parseLocationState<T extends BookMetaBase>(
+export function parseLocationState(
   search: string,
-  books: T[]
-): { route: AppRouteMode; bookSlug: string | null; view: ViewMode } {
-  const params = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search);
+  books: BookCatalogMeta[]
+): ParsedLocationState {
+  const params = new URLSearchParams(search);
   const rawBook = params.get('book');
-  const rawView = params.get('view');
-  const view: ViewMode = rawView && VALID_VIEWS.has(rawView) ? (rawView as ViewMode) : 'map';
+  const rawSection = params.get('section');
+  const matchedBook = getBookBySlug(books, rawBook);
 
-  const matched = getBookBySlug(books, rawBook);
-  if (matched) {
+  if (matchedBook) {
     return {
       route: 'reader',
-      bookSlug: matched.slug,
-      view,
+      bookSlug: matchedBook.slug,
+      sectionId: rawSection && rawSection.trim().length > 0 ? rawSection.trim() : null,
     };
   }
 
   return {
     route: 'library',
     bookSlug: null,
-    view: 'map',
+    sectionId: null,
   };
 }
 
 export function buildLocationSearch(
   route: AppRouteMode,
   bookSlug: string | null,
-  view: ViewMode
+  sectionId?: string | null
 ): string {
   if (route === 'library' || !bookSlug) {
     return '';
   }
   const params = new URLSearchParams();
   params.set('book', bookSlug);
-  if (view !== 'map') {
-    params.set('view', view);
+  if (sectionId && sectionId !== 'decision-card') {
+    params.set('section', sectionId);
   }
   return `?${params.toString()}`;
+}
+
+export function getOutlineAnchors(dataset: BookReadingDataset): OutlineAnchor[] {
+  return [
+    {
+      id: 'decision-card',
+      index: 'CARD',
+      label: '30 秒阅读决策卡',
+      kind: 'decision',
+    },
+    ...dataset.articles.map((article) => ({
+      id: article.id,
+      index: article.indexLabel,
+      label: article.shortLabel,
+      kind: 'article' as const,
+    })),
+  ];
+}
+
+export function calculateScrollProgress(
+  scrollY: number,
+  scrollHeight: number,
+  innerHeight: number
+): number {
+  const scrollable = scrollHeight - innerHeight;
+  if (scrollable <= 0) return 0;
+  return Math.min(100, Math.max(0, Math.round((scrollY / scrollable) * 100)));
 }

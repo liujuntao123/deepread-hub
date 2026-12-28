@@ -1,8 +1,9 @@
-import type { PodcastTtsProvider } from '@content/podcast/types';
 import type { VideoStoryboard } from '@pipelines/video/types';
 
-export interface ProbedAudioTrack {
-  provider: PodcastTtsProvider;
+export interface ProbedSoloTrack {
+  id: string;
+  label: string;
+  audioUrl: string;
   available: boolean;
   timingsAvailable: boolean;
   durationSec: number | null;
@@ -21,8 +22,7 @@ export interface ProbedVideoStatus {
 export interface BookArtifactProbe {
   bookSlug: string;
   scriptMdAvailable: boolean;
-  edge: ProbedAudioTrack;
-  fish: ProbedAudioTrack;
+  tracks: ProbedSoloTrack[];
   video: ProbedVideoStatus;
 }
 
@@ -41,12 +41,14 @@ async function headStaticFile(url: string): Promise<{ ok: boolean; bytes: number
   }
 }
 
-async function probeAudioTrack(
+async function probeSoloTrack(
   bookSlug: string,
-  provider: PodcastTtsProvider
-): Promise<ProbedAudioTrack> {
-  const mp3Url = `/${bookSlug}/podcast/${provider}.mp3`;
-  const timingsUrl = `/${bookSlug}/podcast/${provider}.timings.json`;
+  stem: string,
+  label: string,
+  timingsStem?: string
+): Promise<ProbedSoloTrack> {
+  const audioUrl = `/${bookSlug}/podcast/${stem}.mp3`;
+  const timingsUrl = `/${bookSlug}/podcast/${timingsStem ?? stem}.timings.json`;
 
   let timingsAvailable = false;
   let durationSec: number | null = null;
@@ -59,7 +61,6 @@ async function probeAudioTrack(
       if (!raw.trimStart().startsWith('<')) {
         const parsed = JSON.parse(raw) as {
           bookSlug?: string;
-          provider?: string;
           durationSec?: number;
           generatedAt?: string;
           timings?: unknown[];
@@ -75,10 +76,12 @@ async function probeAudioTrack(
     // ignore missing timings
   }
 
-  const head = await headStaticFile(mp3Url);
+  const head = await headStaticFile(audioUrl);
 
   return {
-    provider,
+    id: stem,
+    label,
+    audioUrl,
     available: head.ok,
     timingsAvailable,
     durationSec,
@@ -88,8 +91,8 @@ async function probeAudioTrack(
 }
 
 async function probeVideoArtifacts(bookSlug: string): Promise<ProbedVideoStatus> {
-  const storyboardUrl = `/${bookSlug}/video/storyboard.json`;
-  const videoUrl = `/${bookSlug}/video/final.mp4`;
+  const storyboardUrl = `/${bookSlug}/video/solo-storyboard.json`;
+  const videoUrl = `/${bookSlug}/video/solo-final.mp4`;
 
   let storyboard: VideoStoryboard | null = null;
   try {
@@ -119,18 +122,19 @@ async function probeVideoArtifacts(bookSlug: string): Promise<ProbedVideoStatus>
 }
 
 export async function probeBookArtifacts(bookSlug: string): Promise<BookArtifactProbe> {
-  const [scriptHead, edge, fish, video] = await Promise.all([
-    headStaticFile(`/${bookSlug}/podcast/script.md`),
-    probeAudioTrack(bookSlug, 'edge'),
-    probeAudioTrack(bookSlug, 'fish'),
+  const [scriptHead, fishBgm, fishDry, maleFish, femaleFish, video] = await Promise.all([
+    headStaticFile(`/${bookSlug}/podcast/solo-script.md`),
+    probeSoloTrack(bookSlug, 'solo-fish-bgm', 'Fish 主声道 + BGM', 'solo-fish'),
+    probeSoloTrack(bookSlug, 'solo-fish', 'Fish 主声道干声'),
+    probeSoloTrack(bookSlug, 'solo-male-fish', '男声版 (林舟)'),
+    probeSoloTrack(bookSlug, 'solo-female-fish', '女声版 (苏晴)'),
     probeVideoArtifacts(bookSlug),
   ]);
 
   return {
     bookSlug,
     scriptMdAvailable: scriptHead.ok,
-    edge,
-    fish,
+    tracks: [fishBgm, fishDry, maleFish, femaleFish],
     video,
   };
 }

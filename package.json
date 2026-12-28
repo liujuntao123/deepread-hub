@@ -9,7 +9,6 @@
     "preview": "vite preview",
     "workbench": "vite --config vite.workbench.config.ts",
     "workbench:build": "vite build --config vite.workbench.config.ts",
-    "podcast:generate": "NODE_USE_ENV_PROXY=1 tsx pipelines/podcast/generate.ts",
     "podcast:solo": "NODE_USE_ENV_PROXY=1 tsx pipelines/podcast/generate-solo.ts",
     "podcast:mix": "tsx pipelines/podcast/mix-bgm.ts",
     "podcast:export": "tsx pipelines/podcast/export-scripts.ts",
@@ -19,7 +18,7 @@
     "video:render": "tsx pipelines/video/render-video.ts",
     "audit": "tsx pipelines/audit.ts",
     "lint": "tsc --noEmit",
-    "test": "tsx --test content/reading/filters.test.ts content/podcast/script.test.ts content/podcast/soloScript.test.ts",
+    "test": "tsx --test content/reading/filters.test.ts content/podcast/soloScript.test.ts",
     "clean": "rm -rf dist dist-workbench"
   },
   "dependencies": {

@@ -7,11 +7,9 @@ import { createRequire } from 'node:module';
 import { promisify } from 'node:util';
 import ffmpegStatic from 'ffmpeg-static';
 import ffprobeStatic from 'ffprobe-static';
-import { getPodcastEpisodeByBookSlug } from '../../content/podcast/registry.ts';
 import { toPlainReadableText } from '../../content/podcast/script.ts';
 import { getSoloPodcastEpisodeByBookSlug } from '../../content/podcast/soloRegistry.ts';
 import type { SoloTimingsPayload } from '../../content/podcast/soloTypes.ts';
-import type { SegmentTiming } from '../../content/podcast/types.ts';
 import type {
   KenBurnsMotion,
   MotionIntensity,
@@ -601,8 +599,8 @@ async function concatVideoChunksWithAudio(
 
 async function main() {
   const args = process.argv.slice(2);
-  const bookSlug = readArg(args, '--book', 'amusing-ourselves-to-death');
-  const sourceArg = readArg(args, '--source', 'dual'); // 'solo' | 'dual'
+  const bookSlug = readArg(args, '--book', 'surfaces-and-essences');
+  const sourceArg = readArg(args, '--source', 'solo'); // 'solo'
   const voiceArg = readArg(args, '--voice', 'default'); // 'default' | 'male' | 'female'
   const variantArg = readArg(args, '--variant', ''); // '' | 'pilot'
   const actArg = readArg(args, '--act', ''); // '' | 'act-1' .. 'act-7'
@@ -683,63 +681,39 @@ async function main() {
     }
   }
 
-  let acts: Array<{ id: string; indexLabel: string; title: string }> = [];
+  const soloEpisode = getSoloPodcastEpisodeByBookSlug(bookSlug);
+  if (!soloEpisode) {
+    throw new Error(`未找到书目 ${bookSlug} 的单人播客演播稿。`);
+  }
+  const acts: Array<{ id: string; indexLabel: string; title: string }> = soloEpisode.acts.map(
+    (a) => ({
+      id: a.id,
+      indexLabel: a.indexLabel,
+      title: a.title,
+    })
+  );
   const subtitles: SubtitleCue[] = [];
-
-  if (effectiveIsSolo) {
-    const soloEpisode = getSoloPodcastEpisodeByBookSlug(bookSlug);
-    if (!soloEpisode) {
-      throw new Error(`未找到书目 ${bookSlug} 的单人播客演播稿。`);
-    }
-    acts = soloEpisode.acts.map((a) => ({
-      id: a.id,
-      indexLabel: a.indexLabel,
-      title: a.title,
-    }));
-    const soloPayload = JSON.parse(await fs.readFile(timingsPath, 'utf8')) as SoloTimingsPayload;
-    const beatMap = new Map(
-      (soloPayload.beatTimings ?? []).map((bt) => [`${bt.segmentId}#${bt.beatIndex}`, bt])
-    );
-    for (const seg of soloEpisode.segments) {
-      seg.beats.forEach((beat, bIdx) => {
-        const bt = beatMap.get(`${seg.id}#${bIdx}`);
-        if (!bt) return;
-        const plain = toPlainReadableText(beat.text);
-        subtitles.push(
-          ...buildSubtitleCues(
-            `${seg.id}-b${bIdx}`,
-            seg.actId,
-            'A',
-            plain,
-            bt.startSec,
-            bt.endSec,
-            subtitleStyle
-          )
-        );
-      });
-    }
-  } else {
-    const dualEpisode = getPodcastEpisodeByBookSlug(bookSlug);
-    if (!dualEpisode) {
-      throw new Error(`未找到书目 ${bookSlug} 的播客演播稿。`);
-    }
-    acts = dualEpisode.acts.map((a) => ({
-      id: a.id,
-      indexLabel: a.indexLabel,
-      title: a.title,
-    }));
-    const timingsPayload = JSON.parse(await fs.readFile(timingsPath, 'utf8')) as {
-      timings: SegmentTiming[];
-    };
-    const timingsMap = new Map(timingsPayload.timings.map((t) => [t.segmentId, t]));
-    for (const seg of dualEpisode.segments) {
-      const t = timingsMap.get(seg.id);
-      if (!t) continue;
-      const plain = toPlainReadableText(seg.scriptText);
+  const soloPayload = JSON.parse(await fs.readFile(timingsPath, 'utf8')) as SoloTimingsPayload;
+  const beatMap = new Map(
+    (soloPayload.beatTimings ?? []).map((bt) => [`${bt.segmentId}#${bt.beatIndex}`, bt])
+  );
+  for (const seg of soloEpisode.segments) {
+    seg.beats.forEach((beat, bIdx) => {
+      const bt = beatMap.get(`${seg.id}#${bIdx}`);
+      if (!bt) return;
+      const plain = toPlainReadableText(beat.text);
       subtitles.push(
-        ...buildSubtitleCues(seg.id, seg.actId, seg.hostId, plain, t.startSec, t.endSec, subtitleStyle)
+        ...buildSubtitleCues(
+          `${seg.id}-b${bIdx}`,
+          seg.actId,
+          'A',
+          plain,
+          bt.startSec,
+          bt.endSec,
+          subtitleStyle
+        )
       );
-    }
+    });
   }
 
   // Validate all referenced illustration frames exist before starting

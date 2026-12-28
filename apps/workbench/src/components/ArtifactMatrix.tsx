@@ -9,8 +9,9 @@ import {
   Headphones,
 } from 'lucide-react';
 import type { BookEntry } from '@content/reading/types';
-import { getPodcastEpisodeByBookSlug } from '@content/podcast/registry';
-import { countSpokenCharacters, formatTimeMMSS } from '@content/podcast/script';
+import { formatTimeMMSS } from '@content/podcast/script';
+import { getSoloPodcastEpisodeByBookSlug } from '@content/podcast/soloRegistry';
+import { countSoloSpokenCharacters } from '@content/podcast/soloScript';
 import type { BookArtifactProbe } from '../lib/artifactProbe';
 
 interface ArtifactMatrixProps {
@@ -29,11 +30,10 @@ export const ArtifactMatrix: React.FC<ArtifactMatrixProps> = ({
   probes,
   onSelectBook,
 }) => {
-  const scriptCount = books.filter((b) => Boolean(getPodcastEpisodeByBookSlug(b.slug))).length;
-  const audioBothCount = books.filter((b) => {
-    const p = probes[b.slug];
-    return Boolean(p?.edge.available && p?.fish.available);
-  }).length;
+  const scriptCount = books.filter((b) => Boolean(getSoloPodcastEpisodeByBookSlug(b.slug))).length;
+  const audioReadyCount = books.filter((b) =>
+    Boolean(probes[b.slug]?.tracks.some((t) => t.available))
+  ).length;
   const videoCount = books.filter((b) => Boolean(probes[b.slug]?.video.finalVideoAvailable)).length;
 
   return (
@@ -54,34 +54,34 @@ export const ArtifactMatrix: React.FC<ArtifactMatrixProps> = ({
         <div className="p-4 rounded-md border border-stone-200 dark:border-stone-800 bg-[#F6F2EA] dark:bg-stone-900/70">
           <div className="flex items-center gap-1.5 text-xs text-stone-500 dark:text-stone-400">
             <BookOpen className="w-3.5 h-3.5 text-[#1E3A8A] dark:text-sky-400" aria-hidden="true" />
-            <span>产物 1 · 深度领读</span>
+            <span>产物 1 · 深度专栏</span>
           </div>
           <div className="mt-1.5 font-index text-2xl font-bold text-stone-900 dark:text-stone-100">
             {books.length} / {books.length}
           </div>
-          <p className="mt-1 text-[11px] text-stone-500 dark:text-stone-400">已发布至公开静态站</p>
+          <p className="mt-1 text-[11px] text-stone-500 dark:text-stone-400">决策卡 + 连载长文</p>
         </div>
 
         <div className="p-4 rounded-md border border-stone-200 dark:border-stone-800 bg-[#F6F2EA] dark:bg-stone-900/70">
           <div className="flex items-center gap-1.5 text-xs text-stone-500 dark:text-stone-400">
             <FileText className="w-3.5 h-3.5 text-[#1E3A8A] dark:text-sky-400" aria-hidden="true" />
-            <span>产物 2 · 播客文稿</span>
+            <span>产物 2 · 单人演播稿</span>
           </div>
           <div className="mt-1.5 font-index text-2xl font-bold text-stone-900 dark:text-stone-100">
             {scriptCount} / {books.length}
           </div>
-          <p className="mt-1 text-[11px] text-stone-500 dark:text-stone-400">TS 演播稿 + script.md</p>
+          <p className="mt-1 text-[11px] text-stone-500 dark:text-stone-400">TS 节拍稿 + solo-script.md</p>
         </div>
 
         <div className="p-4 rounded-md border border-stone-200 dark:border-stone-800 bg-[#F6F2EA] dark:bg-stone-900/70">
           <div className="flex items-center gap-1.5 text-xs text-stone-500 dark:text-stone-400">
             <Headphones className="w-3.5 h-3.5 text-[#1E3A8A] dark:text-sky-400" aria-hidden="true" />
-            <span>产物 3 · 双引擎音频</span>
+            <span>产物 3 · 单人音频</span>
           </div>
           <div className="mt-1.5 font-index text-2xl font-bold text-stone-900 dark:text-stone-100">
-            {audioBothCount} / {books.length}
+            {audioReadyCount} / {books.length}
           </div>
-          <p className="mt-1 text-[11px] text-stone-500 dark:text-stone-400">Edge + Fish 均就绪（本地）</p>
+          <p className="mt-1 text-[11px] text-stone-500 dark:text-stone-400">Fish Audio + 动态 BGM</p>
         </div>
 
         <div className="p-4 rounded-md border border-stone-200 dark:border-stone-800 bg-[#F6F2EA] dark:bg-stone-900/70">
@@ -92,7 +92,7 @@ export const ArtifactMatrix: React.FC<ArtifactMatrixProps> = ({
           <div className="mt-1.5 font-index text-2xl font-bold text-stone-900 dark:text-stone-100">
             {videoCount} / {books.length}
           </div>
-          <p className="mt-1 text-[11px] text-stone-500 dark:text-stone-400">GPT Image 2.5 + Remotion</p>
+          <p className="mt-1 text-[11px] text-stone-500 dark:text-stone-400">分幕精造 + 无损总装</p>
         </div>
       </div>
 
@@ -101,19 +101,19 @@ export const ArtifactMatrix: React.FC<ArtifactMatrixProps> = ({
           <thead>
             <tr className="border-b border-stone-200 dark:border-stone-800 bg-[#F6F2EA]/80 dark:bg-stone-950/60 text-xs text-stone-500 dark:text-stone-400">
               <th className="py-3 px-4 font-semibold">作品 / Slug</th>
-              <th className="py-3 px-4 font-semibold">产物 1 · 领读</th>
-              <th className="py-3 px-4 font-semibold">产物 2 · 文稿</th>
-              <th className="py-3 px-4 font-semibold">产物 3 · Edge</th>
-              <th className="py-3 px-4 font-semibold">产物 3 · Fish</th>
+              <th className="py-3 px-4 font-semibold">产物 1 · 专栏</th>
+              <th className="py-3 px-4 font-semibold">产物 2 · 演播稿</th>
+              <th className="py-3 px-4 font-semibold">产物 3 · 单人音轨</th>
               <th className="py-3 px-4 font-semibold">产物 4 · 视频</th>
               <th className="py-3 px-4 font-semibold text-right">操作</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-stone-200 dark:divide-stone-800">
             {books.map((book) => {
-              const episode = getPodcastEpisodeByBookSlug(book.slug);
+              const episode = getSoloPodcastEpisodeByBookSlug(book.slug);
               const probe = probes[book.slug];
-              const spokenChars = episode ? countSpokenCharacters(episode.segments) : 0;
+              const spokenChars = episode ? countSoloSpokenCharacters(episode.segments) : 0;
+              const primaryTrack = probe?.tracks.find((t) => t.available);
 
               return (
                 <tr
@@ -133,7 +133,7 @@ export const ArtifactMatrix: React.FC<ArtifactMatrixProps> = ({
                   <td className="py-3.5 px-4 text-xs">
                     <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-medium">
                       <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-                      {book.dataset.chapters.length} 章
+                      {book.dataset.articles.length} 篇 · {book.dataset.decisionCard.overallScore.toFixed(1)} 分
                     </span>
                   </td>
 
@@ -157,36 +157,19 @@ export const ArtifactMatrix: React.FC<ArtifactMatrixProps> = ({
                   </td>
 
                   <td className="py-3.5 px-4 text-xs font-index">
-                    {probe?.edge.available ? (
+                    {primaryTrack ? (
                       <div>
                         <span className="text-emerald-700 dark:text-emerald-400 font-medium">
-                          {probe.edge.durationSec ? formatTimeMMSS(probe.edge.durationSec) : '就绪'}
+                          {primaryTrack.durationSec
+                            ? formatTimeMMSS(primaryTrack.durationSec)
+                            : '就绪'}
                         </span>
                         <div className="text-[11px] text-stone-500 dark:text-stone-400">
-                          {formatMb(probe.edge.fileSizeBytes)}
+                          {primaryTrack.label} · {formatMb(primaryTrack.fileSizeBytes)}
                         </div>
                       </div>
                     ) : (
-                      <span className="text-stone-400 dark:text-stone-500">
-                        {probe?.edge.timingsAvailable ? '缺 MP3' : '未生成'}
-                      </span>
-                    )}
-                  </td>
-
-                  <td className="py-3.5 px-4 text-xs font-index">
-                    {probe?.fish.available ? (
-                      <div>
-                        <span className="text-emerald-700 dark:text-emerald-400 font-medium">
-                          {probe.fish.durationSec ? formatTimeMMSS(probe.fish.durationSec) : '就绪'}
-                        </span>
-                        <div className="text-[11px] text-stone-500 dark:text-stone-400">
-                          {formatMb(probe.fish.fileSizeBytes)}
-                        </div>
-                      </div>
-                    ) : (
-                      <span className="text-stone-400 dark:text-stone-500">
-                        {probe?.fish.timingsAvailable ? '缺 MP3' : '未生成'}
-                      </span>
+                      <span className="text-stone-400 dark:text-stone-500">未生成</span>
                     )}
                   </td>
 

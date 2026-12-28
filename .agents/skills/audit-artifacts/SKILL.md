@@ -18,8 +18,8 @@ description: >-
    ```
    自动输出全书目的：
    - 原书底本（`artifacts/sources/<slug>.md`）
-   - 产物 1（章节数 / Key20 原文核验数）
-   - 产物 2 & 3 单人播客主线（演播稿字数、男声/女声成品就绪时长）及历史双人音轨状态
+   - 产物 1（连载专栏篇数 / 总字数 / 客观总评）
+   - 产物 2 & 3 单人播客主线（演播稿字数、成品就绪时长）
    - 产物 4（分镜 / 生图帧数 / 成片状态）
    - 公开站隔离性检查（`apps/web/`、`content/reading/` 与 `dist/`）及 Git 忽略边界校验。
 
@@ -29,5 +29,5 @@ description: >-
    ```
 
 3. **异常修复提示**
-   - 如 `solo-script.md` 或 `script.md` 缺失/过期，执行 `npm run podcast:export`。
-   - 如单人男声/女声音轨缺失，按 `produce-podcast-audio` 流程使用 `npm run podcast:solo -- --book <slug> --voice both --provider fish` 补齐。
+   - 如 `solo-script.md` 缺失或过期，执行 `npm run podcast:export`。
+   - 如单人音轨缺失，按 `produce-podcast-audio` 流程使用 `npm run podcast:solo -- --book <slug> --provider fish` 补齐。

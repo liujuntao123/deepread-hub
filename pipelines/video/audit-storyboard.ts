@@ -25,7 +25,7 @@ async function fileExistsNonEmpty(p: string): Promise<boolean> {
 
 async function main() {
   const args = process.argv.slice(2);
-  const bookSlug = readArg(args, '--book', 'amusing-ourselves-to-death');
+  const bookSlug = readArg(args, '--book', 'surfaces-and-essences');
   const sourceArg = readArg(args, '--source', 'solo');
   const voiceArg = readArg(args, '--voice', 'default');
   const variantArg = readArg(args, '--variant', '');

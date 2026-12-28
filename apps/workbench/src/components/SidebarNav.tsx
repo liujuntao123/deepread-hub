@@ -9,7 +9,7 @@ import {
   X,
 } from 'lucide-react';
 import type { BookEntry } from '@content/reading/types';
-import { getPodcastEpisodeByBookSlug } from '@content/podcast/registry';
+import { getSoloPodcastEpisodeByBookSlug } from '@content/podcast/soloRegistry';
 import type { BookArtifactProbe } from '../lib/artifactProbe';
 
 export type SidebarFilter = 'all' | 'has-podcast' | 'todo-podcast';
@@ -35,7 +35,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
   const [filter, setFilter] = useState<SidebarFilter>('all');
 
   const filteredBooks = books.filter((book) => {
-    const hasEpisode = Boolean(getPodcastEpisodeByBookSlug(book.slug));
+    const hasEpisode = Boolean(getSoloPodcastEpisodeByBookSlug(book.slug));
     if (filter === 'has-podcast' && !hasEpisode) return false;
     if (filter === 'todo-podcast' && hasEpisode) return false;
 
@@ -49,12 +49,11 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
   });
 
   const podcastReadyCount = books.filter((b) =>
-    Boolean(getPodcastEpisodeByBookSlug(b.slug))
+    Boolean(getSoloPodcastEpisodeByBookSlug(b.slug))
   ).length;
 
   return (
     <aside className="w-full lg:w-76 xl:w-80 shrink-0 border-b lg:border-b-0 lg:border-r border-stone-200 dark:border-stone-800 bg-[#F6F2EA]/75 dark:bg-stone-950/60 flex flex-col lg:h-[calc(100vh-3rem)] lg:sticky lg:top-12">
-      {/* Top Overview Switch + Search */}
       <div className="p-3.5 space-y-3 border-b border-stone-200 dark:border-stone-800">
         <button
           type="button"
@@ -127,11 +126,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
         </div>
       </div>
 
-      {/* Scrollable Works List */}
-      <nav
-        aria-label="作品导航列表"
-        className="flex-1 overflow-y-auto p-2.5 space-y-1.5"
-      >
+      <nav aria-label="作品导航列表" className="flex-1 overflow-y-auto p-2.5 space-y-1.5">
         {filteredBooks.length === 0 ? (
           <div className="py-8 text-center text-xs text-stone-500 dark:text-stone-400">
             无匹配作品
@@ -139,10 +134,9 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
         ) : (
           filteredBooks.map((book) => {
             const isActive = mode === 'book' && book.slug === selectedSlug;
-            const episode = getPodcastEpisodeByBookSlug(book.slug);
+            const episode = getSoloPodcastEpisodeByBookSlug(book.slug);
             const probe = probes[book.slug];
-            const audioCount =
-              (probe?.edge.available ? 1 : 0) + (probe?.fish.available ? 1 : 0);
+            const audioCount = probe?.tracks.filter((t) => t.available).length ?? 0;
             const videoReady = Boolean(probe?.video.finalVideoAvailable);
             const storyboardReady = Boolean(probe?.video.storyboardAvailable);
 
@@ -175,18 +169,17 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
                   </div>
                 </div>
 
-                {/* Compact 4-Artifact Status Badges */}
                 <div className="flex flex-wrap items-center gap-1 text-[10px] font-index">
                   <span
-                    title="产物 1：深度领读已就绪"
+                    title="产物 1：深度专栏已就绪"
                     className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-emerald-100/80 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300"
                   >
                     <BookOpen className="w-2.5 h-2.5" aria-hidden="true" />
-                    领读
+                    专栏
                   </span>
 
                   <span
-                    title={episode ? '产物 2：播客文稿已就绪' : '产物 2：待创作'}
+                    title={episode ? '产物 2：单人演播稿已就绪' : '产物 2：待创作'}
                     className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded ${
                       episode
                         ? 'bg-emerald-100/80 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300'
@@ -198,17 +191,15 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
                   </span>
 
                   <span
-                    title={`产物 3：双引擎音频 ${audioCount}/2 就绪`}
+                    title={`产物 3：已就绪单人音轨 ${audioCount} 条`}
                     className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded ${
-                      audioCount === 2
+                      audioCount > 0
                         ? 'bg-emerald-100/80 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300'
-                        : audioCount === 1
-                          ? 'bg-amber-100/80 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300'
-                          : 'bg-stone-200/70 dark:bg-stone-800 text-stone-500 dark:text-stone-400'
+                        : 'bg-stone-200/70 dark:bg-stone-800 text-stone-500 dark:text-stone-400'
                     }`}
                   >
                     <Headphones className="w-2.5 h-2.5" aria-hidden="true" />
-                    音 {audioCount}/2
+                    音 {audioCount}
                   </span>
 
                   <span
