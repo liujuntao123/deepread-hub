@@ -1,33 +1,27 @@
 ---
 name: audit-artifacts
 description: >-
-  Use this skill when auditing project health, checking which books are missing
-  reading/script/audio/video artifacts, verifying web vs workbench isolation,
-  or running pre-commit/pre-release checks in deepread-hub.
+  Use this skill when auditing project health, checking book reading columns,
+  verifying static build cleanliness, or running pre-commit checks in
+  deepread-hub.
 ---
 
-# 全仓产物盘点与健康体检流程
+# 全仓专栏盘点与健康体检流程
 
-用于快速盘点全书目产物 1~4 覆盖情况、核查公开站与本地工作台边界、并执行构建/测试/Git 同步策略检查。
+用于快速盘点全书目深度解读专栏的完整度，并核查静态构建产物与 Git 边界。
 
 ## 执行步骤
 
-1. **运行一键产物与边界审计 CLI**
+1. **运行一键审计 CLI**
    ```bash
    npm run audit
    ```
-   自动输出全书目的：
-   - 原书底本（`artifacts/sources/<slug>.md`）
-   - 产物 1（连载专栏篇数 / 总字数 / 客观总评）
-   - 产物 2 & 3 单人播客主线（演播稿字数、成品就绪时长）
-   - 产物 4（分镜 / 生图帧数 / 成片状态）
-   - 公开站隔离性检查（`apps/web/`、`content/reading/` 与 `dist/`）及 Git 忽略边界校验。
+   自动检查并输出：
+   - 各书目的原书底本（`artifacts/sources/<slug>.md`）、连载源稿（`artifacts/<slug>/essay/`）与专栏数据概览（篇数 / 总字数 / 客观总评）
+   - `dist/` 静态站产物纯净度
+   - Git 同步边界校验（确保 `artifacts/sources/` 与本地缓存未进入暂存或跟踪）
 
-2. **执行全量静态检查、单测与双端构建**
+2. **执行全量静态检查、单测与构建**
    ```bash
-   npm run lint && npm test && npm run build && npm run workbench:build
+   npm run lint && npm test && npm run build
    ```
-
-3. **异常修复提示**
-   - 如 `solo-script.md` 缺失或过期，执行 `npm run podcast:export`。
-   - 如单人音轨缺失，按 `produce-podcast-audio` 流程使用 `npm run podcast:solo -- --book <slug> --provider fish` 补齐。

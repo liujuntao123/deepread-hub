@@ -17,8 +17,7 @@
     "allowJs": true,
     "jsx": "react-jsx",
     "paths": {
-      "@content/*": ["./content/*"],
-      "@pipelines/*": ["./pipelines/*"]
+      "@content/*": ["./content/*"]
     },
     "allowImportingTsExtensions": true,
     "noEmit": true
@@ -28,8 +27,7 @@
     "apps/**/*.tsx",
     "content/**/*.ts",
     "pipelines/**/*.ts",
-    "vite.config.ts",
-    "vite.workbench.config.ts"
+    "vite.config.ts"
   ],
-  "exclude": ["dist", "dist-workbench", "node_modules", "pipelines/video/remotion"]
+  "exclude": ["dist", "node_modules"]
 }

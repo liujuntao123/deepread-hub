@@ -4,8 +4,8 @@ import path from 'node:path';
 import { defineConfig } from 'vite';
 
 /**
- * Public static Web Reader (Artifact 1: Deep Reading Content ONLY).
- * Strictly isolated from local podcast scripts, audio files, raw book sources, and production pipelines.
+ * Public static Web Reader for 深度解读 (deepread-hub).
+ * Strictly contains book deep-analysis columns (decision card + serialized essays).
  */
 export default defineConfig(() => {
   const rootDir = import.meta.dirname;

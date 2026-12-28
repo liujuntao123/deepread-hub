@@ -130,11 +130,11 @@ export default function App() {
 
   useEffect(() => {
     if (route === 'library') {
-      document.title = '深度领读集';
+      document.title = '深度解读';
     } else if (activeArticle) {
       document.title = `${activeArticle.shortLabel} · ${activeBook.title}`;
     } else if (activeBook) {
-      document.title = `${activeBook.title} · 深度领读集`;
+      document.title = `${activeBook.title} · 深度解读`;
     }
   }, [route, activeBook, activeArticle]);
 

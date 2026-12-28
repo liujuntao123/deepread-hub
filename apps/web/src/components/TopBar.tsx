@@ -50,7 +50,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             className="w-3 h-3 sm:w-3.5 sm:h-3.5 bg-[#E10600] dark:bg-[#FF2A1F] shrink-0 transition-transform duration-150 group-hover:scale-110"
           />
           <span className="font-display text-[15px] sm:text-base font-extrabold tracking-tight text-[#0A0A0A] dark:text-[#F4F4F0]">
-            深度领读集
+            深度解读
           </span>
         </a>
 

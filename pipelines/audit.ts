@@ -4,8 +4,6 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 import { countDatasetChars } from '../content/reading/filters.ts';
 import { BOOKS_CATALOG } from '../content/reading/registry.ts';
-import { getSoloPodcastEpisodeByBookSlug } from '../content/podcast/soloRegistry.ts';
-import { countSoloSpokenCharacters } from '../content/podcast/soloScript.ts';
 import type { BookEntry } from '../content/reading/types.ts';
 
 const execFileAsync = promisify(execFile);
@@ -55,46 +53,11 @@ function auditReadingColumn(book: BookEntry): { summary: string; warnings: strin
   return { summary, warnings };
 }
 
-async function auditSoloTracks(bookSlug: string): Promise<string> {
-  const soloEp = getSoloPodcastEpisodeByBookSlug(bookSlug);
-  const pDir = path.join(process.cwd(), 'artifacts', bookSlug, 'podcast');
-  if (!soloEp) return '未建稿';
-
-  const stems = [
-    { stem: 'solo-male-fish', label: '男声' },
-    { stem: 'solo-female-fish', label: '女声' },
-    { stem: 'solo-fish', label: soloEp.host.voice === 'female' ? '女声' : '男声' },
-  ];
-
-  const ready: string[] = [];
-  for (const item of stems) {
-    const mp3Ok = await pathExists(path.join(pDir, `${item.stem}.mp3`));
-    const timOk = await pathExists(path.join(pDir, `${item.stem}.timings.json`));
-    if (mp3Ok && timOk) {
-      const raw = await fs.readFile(path.join(pDir, `${item.stem}.timings.json`), 'utf8');
-      const parsed = JSON.parse(raw) as { durationSec?: number };
-      const mins =
-        typeof parsed.durationSec === 'number'
-          ? `${(parsed.durationSec / 60).toFixed(1)}m`
-          : '✓';
-      ready.push(`${item.label}(${mins})`);
-    }
-  }
-  const chars = countSoloSpokenCharacters(soloEp.segments);
-  return ready.length > 0 ? `${chars}字/${ready.join('+')}` : `${chars}字/待合成`;
-}
-
-async function auditVideo(bookSlug: string): Promise<string> {
-  const vDir = path.join(process.cwd(), 'artifacts', bookSlug, 'video');
-  const entries = (await pathExists(vDir)) ? await fs.readdir(vDir) : [];
-  const hasStoryboard = entries.some((f) => f.endsWith('storyboard.json'));
-  const hasFinal = entries.some((f) => f.endsWith('final.mp4'));
-  const frames = await listFilesRecursive(path.join(vDir, 'frames'));
-  const pngCount = frames.filter((f) => f.endsWith('.png')).length;
-
-  if (hasFinal) return `成片(${pngCount}图)`;
-  if (hasStoryboard) return `分镜(${pngCount}图)`;
-  return '预留';
+async function countEssayMarkdowns(root: string, bookSlug: string): Promise<number> {
+  const essayDir = path.join(root, 'artifacts', bookSlug, 'essay');
+  if (!(await pathExists(essayDir))) return 0;
+  const entries = await fs.readdir(essayDir);
+  return entries.filter((name) => name.endsWith('.md')).length;
 }
 
 async function main() {
@@ -102,41 +65,26 @@ async function main() {
   const warnings: string[] = [];
   const errors: string[] = [];
 
-  console.log('\n=== deepread-hub 全仓产物与工程边界审计 ===\n');
+  console.log('\n=== deepread-hub（深度解读）专栏与工程边界审计 ===\n');
   console.log(
-    `${'书目 Slug'.padEnd(28)} | ${'原稿'.padEnd(4)} | ${'产物1(专栏/评分)'.padEnd(18)} | ${'产物2&3(单人播客)'.padEnd(22)} | 产物4(视频)`
+    `${'书目 Slug'.padEnd(28)} | ${'原书底本'.padEnd(8)} | ${'连载源稿'.padEnd(8)} | 深度解读专栏`
   );
-  console.log('-'.repeat(98));
+  console.log('-'.repeat(72));
 
   for (const book of BOOKS_CATALOG) {
     const srcOk = await pathExists(path.join(root, 'artifacts', 'sources', `${book.slug}.md`));
+    const essayCount = await countEssayMarkdowns(root, book.slug);
     const readingAudit = auditReadingColumn(book);
-    const soloSummary = await auditSoloTracks(book.slug);
-    const videoSummary = await auditVideo(book.slug);
 
     warnings.push(...readingAudit.warnings);
 
     console.log(
-      `${book.slug.padEnd(28)} | ${(srcOk ? '✓' : '✗').padEnd(4)} | ${readingAudit.summary.padEnd(18)} | ${soloSummary.padEnd(22)} | ${videoSummary}`
+      `${book.slug.padEnd(28)} | ${(srcOk ? '✓' : '✗').padEnd(8)} | ${`${essayCount} 篇`.padEnd(8)} | ${readingAudit.summary}`
     );
   }
 
-  // 1. Verify public web isolation (apps/web + content/reading must not import podcast/pipelines/artifacts)
-  console.log('\n--- 1. 公开站隔离检查 ---');
-  const webFiles = [
-    ...(await listFilesRecursive(path.join(root, 'apps', 'web'))),
-    ...(await listFilesRecursive(path.join(root, 'content', 'reading'))),
-  ].filter((f) => /\.(ts|tsx)$/.test(f) && !f.endsWith('.test.ts'));
-
-  for (const file of webFiles) {
-    const text = await fs.readFile(file, 'utf8');
-    if (/@content\/podcast|content\/podcast|@pipelines\/|pipelines\/|artifacts\//.test(text)) {
-      errors.push(
-        `公开站隔离违规: ${path.relative(root, file)} 引用了 podcast、pipelines 或 artifacts 模块`
-      );
-    }
-  }
-
+  // 1. Verify public web cleanliness
+  console.log('\n--- 1. 静态站构建纯净度检查 ---');
   const distFiles = await listFilesRecursive(path.join(root, 'dist'));
   if (distFiles.length > 0) {
     let totalDistBytes = 0;
@@ -153,7 +101,7 @@ async function main() {
     console.log('dist/ 尚未构建（可运行 npm run build 后复查）');
   }
 
-  // 2. Verify Git boundary (no large binary audio/video, raw sources, frames, or cache tracked)
+  // 2. Verify Git boundary
   console.log('\n--- 2. Git 同步边界检查 ---');
   try {
     const { stdout } = await execFileAsync('git', ['status', '--short']);
@@ -167,17 +115,15 @@ async function main() {
       return (
         /(^|\/)\.cache\//.test(target) ||
         /^artifacts\/sources\//.test(target) ||
-        /^artifacts\/bgm\//.test(target) ||
-        /^artifacts\/.*\.(mp3|wav|ogg|mp4|mov)$/.test(target) ||
-        /^artifacts\/.*\/video\/frames\//.test(target)
+        /\.(mp3|wav|ogg|mp4|mov)$/.test(target)
       );
     });
     if (forbiddenTracked.length > 0) {
       for (const bad of forbiddenTracked) {
-        errors.push(`Git 边界违规（不应入库的大文件/本地源）: ${bad}`);
+        errors.push(`Git 边界违规（不应入库的本地源或媒体文件）: ${bad}`);
       }
     } else {
-      console.log('Git 边界检查通过：无 .mp3/.mp4/sources/frames/.cache 待入库');
+      console.log('Git 边界检查通过：无本地原书底本或大体积临时文件待入库');
     }
   } catch {
     console.log('跳过 Git 检查（当前目录不可执行 git status）');
@@ -194,7 +140,7 @@ async function main() {
     process.exit(1);
   }
 
-  console.log('\n✅ 全部工程边界与产物结构审计通过。\n');
+  console.log('\n✅ 全部深度解读专栏与工程边界审计通过。\n');
 }
 
 main().catch((err) => {
