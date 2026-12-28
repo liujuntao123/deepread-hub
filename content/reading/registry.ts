@@ -1,9 +1,11 @@
 import { BOOK_CATALOG_METAS } from './metas';
 import { BOOK_DATASET as SURFACES_AND_ESSENCES_DATASET } from './books/surfaces-and-essences';
+import { BOOK_DATASET as SAPIENS_DATASET } from './books/sapiens';
 import type { BookEntry, BookReadingDataset } from './types';
 
 const BOOK_DATASETS_BY_SLUG: Record<string, BookReadingDataset> = {
   'surfaces-and-essences': SURFACES_AND_ESSENCES_DATASET,
+  sapiens: SAPIENS_DATASET,
 };
 
 export const BOOKS_CATALOG: BookEntry[] = BOOK_CATALOG_METAS.map((meta) => {

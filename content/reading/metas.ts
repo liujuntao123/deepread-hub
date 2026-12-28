@@ -3,7 +3,7 @@ import type { BookCatalogMeta } from './types';
 /**
  * Single source of truth for lightweight catalog metadata shared by:
  * - `catalog.ts` (public Web lazy-loading catalog)
- * - `registry.ts` (full reading registry for workbench, pipelines, and tests)
+ * - `registry.ts` (full reading registry for audits, tests, and external consumers)
  */
 export const BOOK_CATALOG_METAS: BookCatalogMeta[] = [
   {
@@ -27,6 +27,29 @@ export const BOOK_CATALOG_METAS: BookCatalogMeta[] = [
       totalChars: 28279,
       totalReadingMinutes: 49,
       overallScore: 3.6,
+    },
+  },
+  {
+    slug: 'sapiens',
+    title: '《人类简史》',
+    originalTitle: 'Sapiens: A Brief History of Humankind',
+    author: '尤瓦尔·赫拉利',
+    translator: '林俊宏 译',
+    publisherInfo: '中信出版社 2014',
+    publicationYear: '2012',
+    category: '人类史与文明哲学',
+    readingTimeLabel: '7 篇连载 · 约 63 分钟',
+    premiseHook:
+      '七万年前还是食物链中段敲骨吸髓的小角色，智人凭什么一夜站上地球顶端？从标致汽车到小麦驯化人类、从会计师库辛的泥板到会变大的资本主义大饼，七篇深度解读带你穿行七万年，并站在 2026 年回头检验赫拉利哪些洞见依然锋利、哪些预判已被现实修正。',
+    oneLineVerdict:
+      '极顶级的“破执之书”，而非滴水不漏的世界通史：它用罕见的跨学科想象力一刀划开人类习以为常的共识幻觉，值得一读，但切忌把作者犀利的修辞暴论当成学界定论。',
+    coreThesis:
+      '智人之所以从食物链中段的边缘动物跃升为地球主宰，靠的是通过虚构故事让陌生人大规模协作的能力；但从认知革命、农业革命到科学革命，整体文明力量的暴涨从未自动换来个体幸福，反而将手握神力的智人推到了改写生命规则却不知自己究竟想要什么的危险路口。',
+    stats: {
+      articleCount: 7,
+      totalChars: 34127,
+      totalReadingMinutes: 63,
+      overallScore: 4.2,
     },
   },
 ];
