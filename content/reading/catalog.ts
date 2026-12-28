@@ -11,6 +11,8 @@ export async function loadBookDataset(slug: string): Promise<BookReadingDataset>
       return (await import('./books/sapiens')).BOOK_DATASET;
     case 'the-craft-of-writing':
       return (await import('./books/the-craft-of-writing')).BOOK_DATASET;
+    case 'homo-deus':
+      return (await import('./books/homo-deus')).BOOK_DATASET;
     default:
       throw new Error(`Unknown reading book slug: ${slug}`);
   }

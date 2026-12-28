@@ -74,4 +74,27 @@ export const BOOK_CATALOG_METAS: BookCatalogMeta[] = [
       overallScore: 4.3,
     },
   },
+  {
+    slug: 'homo-deus',
+    title: '《未来简史》',
+    originalTitle: 'Homo Deus: A Brief History of Tomorrow',
+    author: '尤瓦尔·赫拉利',
+    translator: '林俊宏 译',
+    publisherInfo: '中信出版社 2017',
+    publicationYear: '2016',
+    category: '人类史与文明哲学',
+    readingTimeLabel: '7 篇连载 · 约 56 分钟',
+    premiseHook:
+      '如果糖已经比火药更致命，饥荒、瘟疫与战争不再被视作天命，手握算法与基因编辑的智人会把方向盘打向哪里？在《未来简史》问世十周年的 2026 年，从贵族草坪、裂脑人圆谎、卡尼曼冷水实验到“智能与意识大分离”和数据主义，七篇专栏带你冷静检验哪些预言已成日常、哪些暴论已被现实修正。',
+    oneLineVerdict:
+      '半部被 2026 年 AI 浪潮精准印证的神预言，半部受限于 2016 年全球化滤镜与硅谷决定论的警世寓言：后半部关于“智能与意识脱钩”“算法接管权威”与“数据主义”极为震撼，但切忌把作者极端的还原论修辞当成科学定论。',
+    coreThesis:
+      '当人类凭借“现代契约”与人文主义逐步驯服饥荒、瘟疫与战争，并向长生、快乐与神性狂奔时，真正动摇人类中心地位的恰恰是人类自己造出的生命科学与人工智能——一旦“智能与意识脱钩”、无意识算法比人类更懂人类，“以人为中心”的人文主义将被“以信息流为中心”的数据主义推到退场边缘。',
+    stats: {
+      articleCount: 7,
+      totalChars: 31355,
+      totalReadingMinutes: 56,
+      overallScore: 4.0,
+    },
+  },
 ];
