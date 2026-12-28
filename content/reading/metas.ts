@@ -52,4 +52,26 @@ export const BOOK_CATALOG_METAS: BookCatalogMeta[] = [
       overallScore: 4.2,
     },
   },
+  {
+    slug: 'the-craft-of-writing',
+    title: '《写作是门手艺（修订版）》',
+    originalTitle: 'The Craft of Writing (Revised Edition)',
+    author: '刘军强',
+    publisherInfo: '天津人民出版社 / 果麦文化 2026（2020 初版）',
+    publicationYear: '2026',
+    category: '写作方法论与批判思维',
+    readingTimeLabel: '7 篇连载 · 约 62 分钟',
+    premiseHook:
+      '从小到大写了十二年作文，为什么一碰毕业论文、行业调研和职场报告就瞬间哑火？在 AI 十秒吐出“预制菜金句”的今天，手工写作会不会沦为下一个非遗？从高考满分作文盲评翻车、酒吧高脚凳谜题到华为中美公关信，七篇深度解读拆透这本中国写字阶层的思维成人礼。',
+    oneLineVerdict:
+      '中文世界极稀缺的“说理写作思维操作系统”：它精准切中中国式应试作文的后遗症，用变量思维把上百本西方经典融成了接地气、极好读的实操指南，但底层明显偏重实证社科范式，并非全能万能药。',
+    coreThesis:
+      '说理写作绝非辞藻修饰或天赋灵感的副产品，而是一套以“清晰如透明玻璃”为美学、以“比较差异、寻找机制”的变量思维为引擎、以读者共情与反馈回路为闭环的可习得手艺；在 AI 批量生成预制菜文字的时代，亲手写作更是守住人类认知肌肉与独立判断力的最后防线。',
+    stats: {
+      articleCount: 7,
+      totalChars: 34276,
+      totalReadingMinutes: 62,
+      overallScore: 4.3,
+    },
+  },
 ];
