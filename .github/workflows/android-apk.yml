@@ -11,7 +11,7 @@ on:
         description: 'Publish APK to GitHub Releases'
         required: false
         type: boolean
-        default: false
+        default: true
   push:
     branches:
       - main
@@ -78,8 +78,10 @@ jobs:
           else
             APP_VER="$PKG_VER"
           fi
+          SHORT_SHA="${GITHUB_SHA::7}"
           echo "APP_VER=$APP_VER" >> "$GITHUB_ENV"
           echo "APP_CODE=$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
+          echo "SHORT_SHA=$SHORT_SHA" >> "$GITHUB_ENV"
 
           node -e "
             const fs = require('fs');
@@ -109,19 +111,21 @@ jobs:
               -Pandroid.injected.signing.key.password="$KEY_PASS"
             rm -f app/release-keystore.jks
             APK_SRC=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
-            APK_NAME="deepread-hub-v${APP_VER}-release.apk"
+            BUILD_FLAVOR="release"
           else
             echo "No signing secrets configured -> building installable Debug APK"
             ./gradlew assembleDebug
             APK_SRC=$(find app/build/outputs/apk/debug -name "*.apk" | head -n 1)
-            APK_NAME="deepread-hub-v${APP_VER}-debug.apk"
+            BUILD_FLAVOR="debug"
           fi
 
           mkdir -p ../release-out
+          APK_NAME="deepread-hub-v${APP_VER}-${BUILD_FLAVOR}.apk"
           cp "$APK_SRC" "../release-out/$APK_NAME"
           ls -lh "../release-out/$APK_NAME"
           echo "APK_PATH=apps/android/release-out/$APK_NAME" >> "$GITHUB_ENV"
           echo "APK_NAME=$APK_NAME" >> "$GITHUB_ENV"
+          echo "BUILD_FLAVOR=$BUILD_FLAVOR" >> "$GITHUB_ENV"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
@@ -130,14 +134,45 @@ jobs:
           path: ${{ env.APK_PATH }}
           retention-days: 30
 
-      - name: Publish GitHub Release (on tag or manual request)
-        if: startsWith(github.ref, 'refs/tags/v') || inputs.publish_release == true
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('android-v{0}-{1}', env.APP_VER, github.run_number) }}
-          name: 深度解读 Android v${{ env.APP_VER }}
-          body: |
-            自动构建产物：`${{ env.APK_NAME }}`
+      - name: Publish APK to GitHub Releases
+        if: github.event_name != 'workflow_dispatch' || inputs.publish_release != false
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            RELEASE_TAG="${GITHUB_REF_NAME}"
+            RELEASE_TITLE="深度解读 Android ${GITHUB_REF_NAME}"
+            IS_ROLLING=false
+          else
+            RELEASE_TAG="android-latest"
+            RELEASE_TITLE="深度解读 Android 最新构建 (v${APP_VER} #${APP_CODE})"
+            IS_ROLLING=true
+          fi
 
-            直接下载下方 `.apk` 文件到安卓手机安装即可离线阅读全部深度解读专栏。
-          files: ${{ env.APK_PATH }}
+          RELEASE_NOTES=$(printf '%s\n' \
+            "- **安装包**：\`${APK_NAME}\`（\`${BUILD_FLAVOR}\` 构建）" \
+            "- **版本 / 构建号**：\`v${APP_VER}\`（versionCode \`${APP_CODE}\`）" \
+            "- **对应提交**：\`${SHORT_SHA}\`" \
+            "" \
+            "直接下载下方 \`.apk\` 文件到安卓手机安装即可离线阅读全部深度解读专栏。")
+
+          if [ "$IS_ROLLING" = true ]; then
+            git tag -f "$RELEASE_TAG" "$GITHUB_SHA"
+            git push -f origin "refs/tags/$RELEASE_TAG"
+          fi
+
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            # Clean old .apk assets on rolling release so only the latest APK remains
+            if [ "$IS_ROLLING" = true ]; then
+              OLD_ASSETS=$(gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name' || true)
+              for asset in $OLD_ASSETS; do
+                if [[ "$asset" == *.apk ]]; then
+                  gh release delete-asset "$RELEASE_TAG" "$asset" -y || true
+                fi
+              done
+            fi
+            gh release upload "$RELEASE_TAG" "$APK_PATH" --clobber
+            gh release edit "$RELEASE_TAG" --title "$RELEASE_TITLE" --notes "$RELEASE_NOTES" --latest
+          else
+            gh release create "$RELEASE_TAG" "$APK_PATH" --title "$RELEASE_TITLE" --notes "$RELEASE_NOTES" --latest
+          fi

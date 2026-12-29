@@ -11,7 +11,7 @@
 ## 触发构建与下载 APK
 
 1. 推送 `content/reading/**`、`apps/miniprogram/**` 或 `apps/android/**` 到 `main`，或在 GitHub 仓库的 **Actions → Build Android APK** 页面点击 **Run workflow** 手动触发。
-2. 构建完成后，在对应运行记录底部的 **Artifacts** 中下载 `.apk` 文件安装到安卓手机；推送 `v*` 标签（或手动勾选 `publish_release`）时会自动发布到 **GitHub Releases**。
+2. 构建完成后会自动发布到 **GitHub Releases**（`main` 分支默认持续更新 `android-latest`，打 `v*` 标签则归档对应正式版本 Release），直接在手机浏览器打开仓库 Releases 页面点击 `.apk` 即可下载安装；同时也会保留一份 Actions Artifact 备份。
 
 ## 可选：配置正式签名（支持覆盖升级不丢本地记录）
 
