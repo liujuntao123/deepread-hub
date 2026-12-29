@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import Taro, { useDidShow } from '@tarojs/taro';
 import { Input, Text, View } from '@tarojs/components';
+import { H5NavBar } from '../../components/H5NavBar';
 import { SwissIcon } from '../../components/SwissIcon';
 import { BOOK_CATALOG_METAS, filterBooks } from '../../data/books';
 import {
@@ -94,6 +95,7 @@ export default function SearchPage() {
     <View className={`swiss-root search-page ${themeClass}`}>
       {/* Sticky Generous Search Input Bar */}
       <View className='search-sticky-bar'>
+        <H5NavBar title='搜索与筛选' showBack />
         <View className='search-input-box'>
           <View className='search-input-icon'>
             <SwissIcon name='search' size='md' />

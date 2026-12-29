@@ -1,0 +1,44 @@
+.h5-nav-bar {
+  padding-top: env(safe-area-inset-top);
+  background-color: var(--swiss-canvas);
+  border-bottom: 2rpx solid var(--swiss-rule);
+}
+
+.h5-nav-inner {
+  height: 92rpx;
+  padding: 0 24rpx;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.h5-nav-back {
+  width: 72rpx;
+  height: 72rpx;
+  margin-left: -12rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--swiss-ink);
+  flex-shrink: 0;
+}
+
+.h5-nav-brand-sq {
+  width: 22rpx;
+  height: 22rpx;
+  background-color: var(--swiss-accent);
+  flex-shrink: 0;
+}
+
+.h5-nav-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 34rpx;
+  font-weight: 900;
+  letter-spacing: -0.5rpx;
+  color: var(--swiss-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

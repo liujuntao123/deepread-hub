@@ -5,6 +5,7 @@ import Taro, {
   useShareTimeline,
 } from '@tarojs/taro';
 import { ScrollView, Text, View } from '@tarojs/components';
+import { H5NavBar } from '../../components/H5NavBar';
 import {
   ShareCardSheet,
   type ShareCardPayload,
@@ -135,6 +136,7 @@ export default function LibraryPage() {
     <View className={`swiss-root library-page ${themeClass}`}>
       {/* Clean Sticky Top Bar: Tap-to-Search/Filter Entry Button + Generous Icon Actions */}
       <View className='library-sticky-top'>
+        <H5NavBar title='深度解读' showBrandMark />
         <View className='library-top-row'>
           <View
             className='search-trigger-btn'

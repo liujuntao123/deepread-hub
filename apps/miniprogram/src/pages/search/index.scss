@@ -6,12 +6,12 @@
   position: sticky;
   top: 0;
   z-index: 20;
-  padding: 20rpx 26rpx;
   background-color: var(--swiss-canvas);
   border-bottom: 2rpx solid var(--swiss-rule);
 }
 
 .search-input-box {
+  margin: 20rpx 26rpx;
   height: 92rpx;
   padding: 0 22rpx;
   border: 3rpx solid var(--swiss-border);

@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "mp:dev": "npm --prefix apps/miniprogram run dev:weapp",
     "mp:build": "npm --prefix apps/miniprogram run build:weapp",
+    "mp:h5:build": "npm --prefix apps/miniprogram run build:h5",
     "mp:lint": "npm --prefix apps/miniprogram run lint",
     "mp:ci:check": "node apps/miniprogram/scripts/ci.mjs check",
     "mp:preview": "node apps/miniprogram/scripts/ci.mjs preview",

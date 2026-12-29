@@ -12,12 +12,14 @@ import {
   type SelectedParagraphTarget,
 } from '../../components/ColumnReader';
 import { DecisionCard } from '../../components/DecisionCard';
+import { H5NavBar } from '../../components/H5NavBar';
 import {
   ShareCardSheet,
   type ShareCardPayload,
 } from '../../components/ShareCardSheet';
 import { SwissIcon } from '../../components/SwissIcon';
 import { getBookEntryBySlug, getCatalogNumber } from '../../data/books';
+import { isH5Env, shareTextCrossPlatform } from '../../utils/platform';
 import {
   estimateRemainingMinutes,
   stripInlineMarkdown,
@@ -50,6 +52,7 @@ interface ReaderSectionItem {
 }
 
 function triggerLightHaptic() {
+  if (isH5Env()) return;
   try {
     Taro.vibrateShort({ type: 'light' });
   } catch {
@@ -539,6 +542,11 @@ export default function ReaderPage() {
     >
       {/* Slim Sticky Segmented Mode Bar + Live Reading Progress Line */}
       <View className='reader-top-nav'>
+        <H5NavBar
+          title={activeArticle ? activeArticle.shortLabel : book.title}
+          showBack
+          onBack={handleGoLibrary}
+        />
         <View className='reader-seg-tabs'>
           <View
             className={`reader-seg-tab ${activeSection.kind === 'decision' ? 'is-active' : ''}`}
@@ -1081,23 +1089,51 @@ export default function ReaderPage() {
             </View>
 
             <View className='share-menu-body safe-bottom'>
-              <Button
-                openType='share'
-                className='share-option-card'
-                hoverClass='is-pressed'
-                onClick={() => setShareMenuOpen(false)}
-              >
-                <View className='share-option-icon'>
-                  <SwissIcon name='share' size='md' />
+              {isH5Env() ? (
+                <View
+                  className='share-option-card'
+                  hoverClass='is-pressed'
+                  onClick={() => {
+                    setShareMenuOpen(false);
+                    const title = activeArticle
+                      ? `${activeArticle.title} · ${book.title}`
+                      : `${book.title}（${book.stats.overallScore.toFixed(1)}/5.0）`;
+                    const text = activeArticle
+                      ? activeArticle.leadSummary || activeArticle.title
+                      : book.dataset.decisionCard.oneLineVerdict;
+                    shareTextCrossPlatform(title, `${text}\n—— 来自「深度解读」`);
+                  }}
+                >
+                  <View className='share-option-icon'>
+                    <SwissIcon name='share' size='md' />
+                  </View>
+                  <View className='share-option-info'>
+                    <Text className='share-option-title'>系统分享 / 复制推荐</Text>
+                    <Text className='share-option-desc'>
+                      调用系统分享或复制本篇核心观点给好友
+                    </Text>
+                  </View>
+                  <SwissIcon name='chevron-right' size='sm' />
                 </View>
-                <View className='share-option-info'>
-                  <Text className='share-option-title'>转发给微信好友</Text>
-                  <Text className='share-option-desc'>
-                    发送小程序直达卡片，好友点开即读本篇
-                  </Text>
-                </View>
-                <SwissIcon name='chevron-right' size='sm' />
-              </Button>
+              ) : (
+                <Button
+                  openType='share'
+                  className='share-option-card'
+                  hoverClass='is-pressed'
+                  onClick={() => setShareMenuOpen(false)}
+                >
+                  <View className='share-option-icon'>
+                    <SwissIcon name='share' size='md' />
+                  </View>
+                  <View className='share-option-info'>
+                    <Text className='share-option-title'>转发给微信好友</Text>
+                    <Text className='share-option-desc'>
+                      发送小程序直达卡片，好友点开即读本篇
+                    </Text>
+                  </View>
+                  <SwissIcon name='chevron-right' size='sm' />
+                </Button>
+              )}
 
               <View
                 className='share-option-card'

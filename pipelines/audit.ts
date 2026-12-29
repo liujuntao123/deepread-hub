@@ -142,7 +142,7 @@ async function main() {
         /^artifacts\/sources\//.test(target) ||
         /project\.private\.config\.json$/.test(target) ||
         /\.ci\.local\.json$/.test(target) ||
-        /\.key$/.test(target) ||
+        /\.(key|jks|keystore)$/.test(target) ||
         /:Zone\.Identifier$/.test(target) ||
         /\/\.swc\//.test(target) ||
         /\.(mp3|wav|ogg|mp4|mov)$/.test(target)

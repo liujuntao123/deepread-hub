@@ -6,19 +6,24 @@
   "scripts": {
     "dev:weapp": "taro build --type weapp --watch",
     "build:weapp": "taro build --type weapp",
+    "dev:h5": "taro build --type h5 --watch",
+    "build:h5": "taro build --type h5",
     "ci:check": "node scripts/ci.mjs check",
     "ci:preview": "node scripts/ci.mjs preview",
     "ci:upload": "node scripts/ci.mjs upload",
     "lint": "tsc --noEmit",
-    "clean": "rm -rf dist .ci-preview.*"
+    "clean": "rm -rf dist dist-h5 .ci-preview.*"
   },
   "dependencies": {
     "@babel/runtime": "^7.26.0",
     "@tarojs/components": "4.3.3",
+    "@tarojs/components-react": "^4.3.3",
     "@tarojs/helper": "4.3.3",
     "@tarojs/plugin-framework-react": "4.3.3",
+    "@tarojs/plugin-platform-h5": "^4.3.3",
     "@tarojs/plugin-platform-weapp": "4.3.3",
     "@tarojs/react": "4.3.3",
+    "@tarojs/router": "^4.3.3",
     "@tarojs/runtime": "4.3.3",
     "@tarojs/shared": "4.3.3",
     "@tarojs/taro": "4.3.3",

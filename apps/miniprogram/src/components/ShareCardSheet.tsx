@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Taro from '@tarojs/taro';
 import { Canvas, Text, View } from '@tarojs/components';
+import { isH5Env, shareOrDownloadImageH5 } from '../utils/platform';
 import { stripInlineMarkdown, wrapTextByChars } from '../utils/quoteCard';
 import { SwissIcon } from './SwissIcon';
 import './ShareCardSheet.scss';
@@ -26,6 +27,99 @@ type PosterStyle = 'paper' | 'ink';
 const CANVAS_W = 320;
 const CANVAS_H = 440;
 
+function drawPosterToContext(
+  ctx: CanvasRenderingContext2D,
+  payload: ShareCardPayload,
+  cleanQuote: string,
+  posterStyle: PosterStyle
+) {
+  const isInk = posterStyle === 'ink';
+  const outerBg = isInk ? '#0B0B0B' : '#EAEAE4';
+  const cardBg = isInk ? '#141414' : '#FAF8F4';
+  const border = isInk ? '#F4F4F0' : '#0A0A0A';
+  const ink = isInk ? '#F4F4F0' : '#0A0A0A';
+  const muted = isInk ? '#A1A19A' : '#52524E';
+  const rule = isInk ? '#2A2A27' : '#D0D0C8';
+  const accent = isInk ? '#FF2A1F' : '#E10600';
+
+  ctx.fillStyle = outerBg;
+  ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+
+  const pad = 16;
+  const cardW = CANVAS_W - pad * 2;
+  const cardH = CANVAS_H - pad * 2;
+  ctx.fillStyle = cardBg;
+  ctx.fillRect(pad, pad, cardW, cardH);
+
+  ctx.strokeStyle = border;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(pad + 1, pad + 1, cardW - 2, cardH - 2);
+
+  ctx.fillStyle = accent;
+  ctx.fillRect(pad + 20, pad + 22, 10, 10);
+
+  ctx.fillStyle = ink;
+  ctx.font = 'bold 13px sans-serif';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('深度解读', pad + 36, pad + 27);
+
+  ctx.fillStyle = muted;
+  ctx.font = '10px sans-serif';
+  const tagLabel = payload.kind === 'quote' ? '划线摘录' : '30秒阅读决策卡';
+  ctx.fillText(tagLabel, pad + 98, pad + 27);
+
+  if (typeof payload.score === 'number') {
+    const scoreStr = `${payload.score.toFixed(1)} / 5.0`;
+    ctx.fillStyle = accent;
+    ctx.font = 'bold 12px monospace';
+    const textW = ctx.measureText(scoreStr).width;
+    ctx.fillText(scoreStr, pad + cardW - 20 - textW, pad + 27);
+  }
+
+  ctx.fillStyle = rule;
+  ctx.fillRect(pad + 20, pad + 46, cardW - 40, 1);
+
+  ctx.fillStyle = accent;
+  ctx.font = 'bold 30px Georgia, serif';
+  ctx.textBaseline = 'top';
+  ctx.fillText('“', pad + 18, pad + 58);
+
+  const lines = wrapTextByChars(cleanQuote, 15.5, 8);
+  ctx.fillStyle = ink;
+  ctx.font = '500 15px sans-serif';
+  let y = pad + 94;
+  const lineH = 25;
+  for (let i = 0; i < lines.length; i += 1) {
+    ctx.fillText(lines[i], pad + 22, y);
+    y += lineH;
+  }
+
+  const footerTop = pad + cardH - 92;
+  ctx.fillStyle = accent;
+  ctx.fillRect(pad + 20, footerTop, 28, 3);
+
+  ctx.fillStyle = ink;
+  ctx.font = 'bold 14px sans-serif';
+  const titleLines = wrapTextByChars(payload.bookTitle, 17, 1);
+  ctx.fillText(titleLines[0] || payload.bookTitle, pad + 20, footerTop + 14);
+
+  ctx.fillStyle = muted;
+  ctx.font = '11px sans-serif';
+  const metaLines = wrapTextByChars(
+    `${payload.author} · ${payload.sectionLabel}`,
+    24,
+    1
+  );
+  ctx.fillText(metaLines[0] || payload.author, pad + 20, footerTop + 36);
+
+  ctx.fillStyle = rule;
+  ctx.fillRect(pad + 20, pad + cardH - 32, cardW - 40, 1);
+
+  ctx.fillStyle = muted;
+  ctx.font = '10px sans-serif';
+  ctx.fillText('深度解读 · 30秒阅读决策卡与深度连载', pad + 20, pad + cardH - 20);
+}
+
 export function ShareCardSheet({
   visible,
   payload,
@@ -48,7 +142,21 @@ export function ShareCardSheet({
   const cleanQuote = stripInlineMarkdown(payload.quoteText);
   const previewLines = wrapTextByChars(cleanQuote, 16, 7);
 
-  const exportPosterImage = (): Promise<string> => {
+  const exportPosterH5DataUrl = (): string => {
+    const canvas = document.createElement('canvas');
+    const dpr = 2;
+    canvas.width = CANVAS_W * dpr;
+    canvas.height = CANVAS_H * dpr;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      throw new Error('当前环境不支持 Canvas 2D');
+    }
+    ctx.scale(dpr, dpr);
+    drawPosterToContext(ctx, payload, cleanQuote, posterStyle);
+    return canvas.toDataURL('image/png', 1);
+  };
+
+  const exportPosterWeappPath = (): Promise<string> => {
     return new Promise((resolve, reject) => {
       const query = Taro.createSelectorQuery();
       query
@@ -67,100 +175,7 @@ export function ShareCardSheet({
           canvas.width = CANVAS_W * dpr;
           canvas.height = CANVAS_H * dpr;
           ctx.scale(dpr, dpr);
-
-          const isInk = posterStyle === 'ink';
-          const outerBg = isInk ? '#0B0B0B' : '#EAEAE4';
-          const cardBg = isInk ? '#141414' : '#FAF8F4';
-          const border = isInk ? '#F4F4F0' : '#0A0A0A';
-          const ink = isInk ? '#F4F4F0' : '#0A0A0A';
-          const muted = isInk ? '#A1A19A' : '#52524E';
-          const rule = isInk ? '#2A2A27' : '#D0D0C8';
-          const accent = isInk ? '#FF2A1F' : '#E10600';
-
-          // Outer mat
-          ctx.fillStyle = outerBg;
-          ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
-
-          // Swiss inner card
-          const pad = 16;
-          const cardW = CANVAS_W - pad * 2;
-          const cardH = CANVAS_H - pad * 2;
-          ctx.fillStyle = cardBg;
-          ctx.fillRect(pad, pad, cardW, cardH);
-
-          ctx.strokeStyle = border;
-          ctx.lineWidth = 2;
-          ctx.strokeRect(pad + 1, pad + 1, cardW - 2, cardH - 2);
-
-          // Top header bar
-          ctx.fillStyle = accent;
-          ctx.fillRect(pad + 20, pad + 22, 10, 10);
-
-          ctx.fillStyle = ink;
-          ctx.font = 'bold 13px sans-serif';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('深度解读', pad + 36, pad + 27);
-
-          ctx.fillStyle = muted;
-          ctx.font = '10px sans-serif';
-          const tagLabel = payload.kind === 'quote' ? '划线摘录' : '30秒阅读决策卡';
-          ctx.fillText(tagLabel, pad + 98, pad + 27);
-
-          if (typeof payload.score === 'number') {
-            const scoreStr = `${payload.score.toFixed(1)} / 5.0`;
-            ctx.fillStyle = accent;
-            ctx.font = 'bold 12px monospace';
-            const textW = ctx.measureText(scoreStr).width;
-            ctx.fillText(scoreStr, pad + cardW - 20 - textW, pad + 27);
-          }
-
-          // Top divider
-          ctx.fillStyle = rule;
-          ctx.fillRect(pad + 20, pad + 46, cardW - 40, 1);
-
-          // Swiss accent quote bar & quote mark
-          ctx.fillStyle = accent;
-          ctx.font = 'bold 30px Georgia, serif';
-          ctx.textBaseline = 'top';
-          ctx.fillText('“', pad + 18, pad + 58);
-
-          // Main quote lines
-          const lines = wrapTextByChars(cleanQuote, 15.5, 8);
-          ctx.fillStyle = ink;
-          ctx.font = '500 15px sans-serif';
-          let y = pad + 94;
-          const lineH = 25;
-          for (let i = 0; i < lines.length; i += 1) {
-            ctx.fillText(lines[i], pad + 22, y);
-            y += lineH;
-          }
-
-          // Bottom book attribution block
-          const footerTop = pad + cardH - 92;
-          ctx.fillStyle = accent;
-          ctx.fillRect(pad + 20, footerTop, 28, 3);
-
-          ctx.fillStyle = ink;
-          ctx.font = 'bold 14px sans-serif';
-          const titleLines = wrapTextByChars(payload.bookTitle, 17, 1);
-          ctx.fillText(titleLines[0] || payload.bookTitle, pad + 20, footerTop + 14);
-
-          ctx.fillStyle = muted;
-          ctx.font = '11px sans-serif';
-          const metaLines = wrapTextByChars(
-            `${payload.author} · ${payload.sectionLabel}`,
-            24,
-            1
-          );
-          ctx.fillText(metaLines[0] || payload.author, pad + 20, footerTop + 36);
-
-          // Bottom divider + footer mark
-          ctx.fillStyle = rule;
-          ctx.fillRect(pad + 20, pad + cardH - 32, cardW - 40, 1);
-
-          ctx.fillStyle = muted;
-          ctx.font = '10px sans-serif';
-          ctx.fillText('微信搜索「深度解读」阅读全文', pad + 20, pad + cardH - 20);
+          drawPosterToContext(ctx, payload, cleanQuote, posterStyle);
 
           Taro.canvasToTempFilePath({
             canvas,
@@ -177,14 +192,23 @@ export function ShareCardSheet({
     if (rendering) return;
     setRendering(true);
     try {
-      const filePath = await exportPosterImage();
+      if (isH5Env()) {
+        const dataUrl = exportPosterH5DataUrl();
+        await shareOrDownloadImageH5(dataUrl, `deepread-card-${Date.now()}.png`, false);
+        return;
+      }
+
+      const filePath = await exportPosterWeappPath();
       if (typeof Taro.showShareImageMenu === 'function') {
         await Taro.showShareImageMenu({ path: filePath });
       } else {
         await Taro.previewImage({ urls: [filePath], current: filePath });
       }
     } catch (err) {
-      const msg = err && (err as { errMsg?: string }).errMsg ? String((err as { errMsg?: string }).errMsg) : '';
+      const msg =
+        err && (err as { errMsg?: string }).errMsg
+          ? String((err as { errMsg?: string }).errMsg)
+          : '';
       if (!msg.includes('cancel')) {
         Taro.showToast({ title: '生成卡片失败，请重试', icon: 'none' });
       }
@@ -197,11 +221,20 @@ export function ShareCardSheet({
     if (rendering) return;
     setRendering(true);
     try {
-      const filePath = await exportPosterImage();
+      if (isH5Env()) {
+        const dataUrl = exportPosterH5DataUrl();
+        await shareOrDownloadImageH5(dataUrl, `deepread-card-${Date.now()}.png`, true);
+        return;
+      }
+
+      const filePath = await exportPosterWeappPath();
       await Taro.saveImageToPhotosAlbum({ filePath });
       Taro.showToast({ title: '已保存到手机相册', icon: 'success' });
     } catch (err) {
-      const msg = err && (err as { errMsg?: string }).errMsg ? String((err as { errMsg?: string }).errMsg) : '';
+      const msg =
+        err && (err as { errMsg?: string }).errMsg
+          ? String((err as { errMsg?: string }).errMsg)
+          : '';
       if (msg.includes('auth deny') || msg.includes('authorize')) {
         Taro.showModal({
           title: '需要相册写入权限',
@@ -241,7 +274,6 @@ export function ShareCardSheet({
         </View>
 
         <View className='poster-stage safe-bottom'>
-          {/* Visual Preview Matching Canvas Render */}
           <View className={`poster-preview ${posterStyle === 'ink' ? 'is-ink' : ''}`}>
             <View className='poster-card-frame'>
               <View className='poster-top'>
@@ -260,9 +292,7 @@ export function ShareCardSheet({
               </View>
 
               <Text className='poster-quote-mark'>“</Text>
-              <Text className='poster-quote-body'>
-                {previewLines.join('')}
-              </Text>
+              <Text className='poster-quote-body'>{previewLines.join('')}</Text>
 
               <View className='poster-footer'>
                 <View className='poster-accent-line' />
@@ -274,7 +304,6 @@ export function ShareCardSheet({
             </View>
           </View>
 
-          {/* Style Switcher */}
           <View className='poster-style-row'>
             <View
               className={`poster-style-chip ${posterStyle === 'paper' ? 'is-active' : ''}`}
@@ -292,22 +321,23 @@ export function ShareCardSheet({
             </View>
           </View>
 
-          {/* Primary Actions */}
           <View className='poster-actions'>
             <View
               className='poster-btn poster-btn-secondary'
               hoverClass='is-pressed'
               onClick={handleSaveAlbum}
             >
-              <SwissIcon name='image' size='xs' />
-              <Text className='poster-btn-text'>保存相册</Text>
+              <SwissIcon name='image' size='sm' />
+              <Text className='poster-btn-text'>
+                {isH5Env() ? '导出图片' : '保存相册'}
+              </Text>
             </View>
             <View
               className='poster-btn poster-btn-primary'
               hoverClass='is-pressed'
               onClick={handleShareCard}
             >
-              <SwissIcon name='share' size='xs' />
+              <SwissIcon name='share' size='sm' />
               <Text className='poster-btn-text'>
                 {rendering ? '生成中...' : '转发卡片'}
               </Text>
@@ -315,13 +345,14 @@ export function ShareCardSheet({
           </View>
         </View>
 
-        {/* Offscreen 2D Canvas for Retina PNG Export */}
-        <Canvas
-          id='swiss-share-canvas'
-          type='2d'
-          className='offscreen-share-canvas'
-          style={{ width: `${CANVAS_W}px`, height: `${CANVAS_H}px` }}
-        />
+        {!isH5Env() ? (
+          <Canvas
+            id='swiss-share-canvas'
+            type='2d'
+            className='offscreen-share-canvas'
+            style={{ width: `${CANVAS_W}px`, height: `${CANVAS_H}px` }}
+          />
+        ) : null}
       </View>
     </View>
   );

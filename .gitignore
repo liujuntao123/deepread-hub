@@ -10,12 +10,18 @@ coverage/
 # Local-only raw book sources
 artifacts/sources/
 
-# Mini program local build artifacts, CI secrets, and private IDE config
+# Mini program & Android local build artifacts, CI secrets, and private IDE config
 apps/miniprogram/dist/
+apps/miniprogram/dist-h5/
 apps/miniprogram/node_modules/
 apps/miniprogram/.swc/
 apps/miniprogram/project.private.config.json
 apps/miniprogram/.ci.local.json
 apps/miniprogram/.ci-preview.*
 apps/miniprogram/*.key
+apps/android/node_modules/
+apps/android/android/
+apps/android/release-out/
+*.jks
+*.keystore
 *:Zone.Identifier

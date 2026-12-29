@@ -1,4 +1,5 @@
 import Taro from '@tarojs/taro';
+import { syncNativeStatusBar } from './platform';
 
 export type ThemeMode = 'light' | 'sepia' | 'dark';
 export type MiniFontScale = 'standard' | 'comfortable' | 'large';
@@ -314,19 +315,5 @@ export function clearSearchHistory(): void {
 }
 
 export function applyThemeNavigationBar(theme: ThemeMode): void {
-  const isDark = theme === 'dark';
-  const bg =
-    theme === 'dark' ? '#0B0B0B' : theme === 'sepia' ? '#F3ECE0' : '#F4F4F0';
-  try {
-    Taro.setNavigationBarColor({
-      frontColor: isDark ? '#ffffff' : '#000000',
-      backgroundColor: bg,
-      animation: {
-        duration: 150,
-        timingFunc: 'easeIn',
-      },
-    });
-  } catch {
-    // Ignore if unsupported
-  }
+  syncNativeStatusBar(theme);
 }

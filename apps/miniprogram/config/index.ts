@@ -5,6 +5,7 @@ import prodConfig from './prod';
 
 export default defineConfig<'webpack5'>(async (merge) => {
   const contentDir = path.resolve(__dirname, '../../../content');
+  const isH5 = process.env.TARO_ENV === 'h5';
 
   const baseConfig: UserConfigExport<'webpack5'> = {
     projectName: 'deepread-hub-miniprogram',
@@ -17,7 +18,7 @@ export default defineConfig<'webpack5'>(async (merge) => {
       828: 1.81 / 2,
     },
     sourceRoot: 'src',
-    outputRoot: 'dist',
+    outputRoot: isH5 ? 'dist-h5' : 'dist',
     plugins: [],
     defineConstants: {},
     copy: {
@@ -53,13 +54,35 @@ export default defineConfig<'webpack5'>(async (merge) => {
         },
       },
       webpackChain(chain) {
-        // Ensure shared TS modules under ../../content are transpiled by babel/swc loader
         chain.module.rule('script').include.add(contentDir);
       },
     },
     h5: {
-      publicPath: '/',
+      publicPath: './',
       staticDirectory: 'static',
+      router: {
+        mode: 'hash',
+      },
+      postcss: {
+        autoprefixer: {
+          enable: true,
+          config: {},
+        },
+        pxtransform: {
+          enable: true,
+          config: {},
+        },
+        cssModules: {
+          enable: false,
+          config: {
+            namingPattern: 'module',
+            generateScopedName: '[name]__[local]___[hash:base64:5]',
+          },
+        },
+      },
+      webpackChain(chain) {
+        chain.module.rule('script').include.add(contentDir);
+      },
     },
   };
 
