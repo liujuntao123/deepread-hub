@@ -1,6 +1,0 @@
-{
-  "appid": "wx_your_real_appid_here",
-  "privateKeyPath": "./private.wx_your_real_appid_here.key",
-  "version": "1.0.0",
-  "robot": 1
-}

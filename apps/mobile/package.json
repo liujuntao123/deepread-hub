@@ -1,0 +1,40 @@
+{
+  "name": "deepread-hub-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "深度解读（deepread-hub）移动端同构客户端（Android APK 与移动端 Web 共享）",
+  "scripts": {
+    "dev": "taro build --type h5 --watch",
+    "build": "taro build --type h5",
+    "lint": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@babel/runtime": "^7.26.0",
+    "@tarojs/components": "4.3.3",
+    "@tarojs/components-react": "^4.3.3",
+    "@tarojs/helper": "4.3.3",
+    "@tarojs/plugin-framework-react": "4.3.3",
+    "@tarojs/plugin-platform-h5": "^4.3.3",
+    "@tarojs/react": "4.3.3",
+    "@tarojs/router": "^4.3.3",
+    "@tarojs/runtime": "4.3.3",
+    "@tarojs/shared": "4.3.3",
+    "@tarojs/taro": "4.3.3",
+    "react": "^18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.26.0",
+    "@babel/preset-react": "^7.29.17",
+    "@babel/preset-typescript": "^7.29.17",
+    "@tarojs/cli": "4.3.3",
+    "@tarojs/webpack5-runner": "4.3.3",
+    "@types/node": "^22.14.0",
+    "@types/react": "^18.3.1",
+    "babel-preset-taro": "4.3.3",
+    "sass": "^1.86.0",
+    "typescript": "^5.8.2",
+    "webpack": "5.91.0"
+  }
+}

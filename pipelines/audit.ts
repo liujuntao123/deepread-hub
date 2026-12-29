@@ -83,8 +83,8 @@ async function main() {
     );
   }
 
-  // 1. Verify public web cleanliness
-  console.log('\n--- 1. 静态站构建纯净度检查 ---');
+  // 1. Verify public Web + isomorphic mobile /m/ bundle cleanliness
+  console.log('\n--- 1. Web 静态站（含 /m/ 移动端同构入口）构建纯净度检查 ---');
   const distFiles = await listFilesRecursive(path.join(root, 'dist'));
   if (distFiles.length > 0) {
     let totalDistBytes = 0;
@@ -94,36 +94,34 @@ async function main() {
         errors.push(`公开站构建污染: dist/ 包含禁止文件 ${path.relative(root, f)}`);
       }
     }
+    const mobileEntryOk = await pathExists(path.join(root, 'dist', 'm', 'index.html'));
+    if (!mobileEntryOk) {
+      warnings.push('dist/m/index.html 不存在（请通过 npm run build 同步装配移动端同构入口）');
+    }
     console.log(
-      `dist/ 检查通过：${distFiles.length} 个文件，合计 ${(totalDistBytes / 1024).toFixed(1)} KB`
+      `dist/ 检查通过：${distFiles.length} 个文件，合计 ${(totalDistBytes / 1024).toFixed(1)} KB（/m/ 移动端入口：${mobileEntryOk ? '已装配' : '缺失'}）`
     );
   } else {
     console.log('dist/ 尚未构建（可运行 npm run build 后复查）');
   }
 
-  // 2. Verify mini program build cleanliness & package budget
-  console.log('\n--- 2. 微信小程序构建纯净度与包体预算检查 ---');
-  const mpDistDir = path.join(root, 'apps', 'miniprogram', 'dist');
-  const mpDistFiles = await listFilesRecursive(mpDistDir);
-  if (mpDistFiles.length > 0) {
-    let totalMpBytes = 0;
-    for (const f of mpDistFiles) {
-      totalMpBytes += (await fs.stat(f)).size;
+  // 2. Verify isomorphic mobile app build cleanliness
+  console.log('\n--- 2. 移动端同构包（apps/mobile/dist/）构建纯净度检查 ---');
+  const mobileDistDir = path.join(root, 'apps', 'mobile', 'dist');
+  const mobileDistFiles = await listFilesRecursive(mobileDistDir);
+  if (mobileDistFiles.length > 0) {
+    let totalMobileBytes = 0;
+    for (const f of mobileDistFiles) {
+      totalMobileBytes += (await fs.stat(f)).size;
       if (/\.(mp3|wav|mp4|mov)$/.test(f) || f.includes(`${path.sep}sources${path.sep}`)) {
-        errors.push(`小程序构建污染: apps/miniprogram/dist/ 包含禁止文件 ${path.relative(root, f)}`);
+        errors.push(`移动端构建污染: apps/mobile/dist/ 包含禁止文件 ${path.relative(root, f)}`);
       }
     }
-    const mpKb = totalMpBytes / 1024;
-    if (totalMpBytes > 2 * 1024 * 1024) {
-      warnings.push(
-        `apps/miniprogram/dist/ 总大小 ${mpKb.toFixed(1)} KB 已超过微信小程序 2 MB 主包上限，请启用分包或远端加载`
-      );
-    }
     console.log(
-      `apps/miniprogram/dist/ 检查通过：${mpDistFiles.length} 个文件，合计 ${mpKb.toFixed(1)} KB（主包上限 2048 KB）`
+      `apps/mobile/dist/ 检查通过：${mobileDistFiles.length} 个文件，合计 ${(totalMobileBytes / 1024).toFixed(1)} KB`
     );
   } else {
-    console.log('apps/miniprogram/dist/ 尚未构建（可运行 npm run mp:build 后复查）');
+    console.log('apps/mobile/dist/ 尚未构建（可运行 npm run mobile:build 后复查）');
   }
 
   // 3. Verify Git boundary
@@ -140,8 +138,6 @@ async function main() {
       return (
         /(^|\/)\.cache\//.test(target) ||
         /^artifacts\/sources\//.test(target) ||
-        /project\.private\.config\.json$/.test(target) ||
-        /\.ci\.local\.json$/.test(target) ||
         /\.(key|jks|keystore)$/.test(target) ||
         /:Zone\.Identifier$/.test(target) ||
         /\/\.swc\//.test(target) ||
@@ -150,10 +146,10 @@ async function main() {
     });
     if (forbiddenTracked.length > 0) {
       for (const bad of forbiddenTracked) {
-        errors.push(`Git 边界违规（不应入库的本地源或媒体文件）: ${bad}`);
+        errors.push(`Git 边界违规（不应入库的本地源、密钥或媒体文件）: ${bad}`);
       }
     } else {
-      console.log('Git 边界检查通过：无本地原书底本或大体积临时文件待入库');
+      console.log('Git 边界检查通过：无本地原书底本、证书密钥或大体积临时文件待入库');
     }
   } catch {
     console.log('跳过 Git 检查（当前目录不可执行 git status）');

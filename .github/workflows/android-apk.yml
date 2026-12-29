@@ -17,7 +17,7 @@ on:
       - main
     paths:
       - 'content/reading/**'
-      - 'apps/miniprogram/**'
+      - 'apps/mobile/**'
       - 'apps/android/**'
       - '.github/workflows/android-apk.yml'
     tags:
@@ -46,11 +46,17 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Install Taro mobile dependencies
-        run: npm --prefix apps/miniprogram ci
+      - name: Install mobile dependencies
+        run: npm --prefix apps/mobile ci
 
-      - name: Build Taro H5 mobile bundle
-        run: npm --prefix apps/miniprogram run build:h5
+      - name: Build isomorphic mobile bundle
+        env:
+          FEISHU_READER_APP_ID: ${{ secrets.FEISHU_READER_APP_ID }}
+          FEISHU_READER_APP_SECRET: ${{ secrets.FEISHU_READER_APP_SECRET }}
+          FEISHU_BASE_TOKEN: ${{ secrets.FEISHU_BASE_TOKEN }}
+          FEISHU_BOOKS_TABLE_ID: ${{ secrets.FEISHU_BOOKS_TABLE_ID }}
+          FEISHU_ARTICLES_TABLE_ID: ${{ secrets.FEISHU_ARTICLES_TABLE_ID }}
+        run: npm --prefix apps/mobile run build
 
       - name: Install Capacitor Android wrapper dependencies
         run: npm --prefix apps/android ci

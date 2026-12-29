@@ -5,19 +5,18 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "npm run mobile:build && vite build && node pipelines/assemble-dist.mjs",
+    "build:web": "vite build",
     "preview": "vite preview",
-    "mp:dev": "npm --prefix apps/miniprogram run dev:weapp",
-    "mp:build": "npm --prefix apps/miniprogram run build:weapp",
-    "mp:h5:build": "npm --prefix apps/miniprogram run build:h5",
-    "mp:lint": "npm --prefix apps/miniprogram run lint",
-    "mp:ci:check": "node apps/miniprogram/scripts/ci.mjs check",
-    "mp:preview": "node apps/miniprogram/scripts/ci.mjs preview",
-    "mp:upload": "node apps/miniprogram/scripts/ci.mjs upload",
+    "mobile:dev": "npm --prefix apps/mobile run dev",
+    "mobile:build": "npm --prefix apps/mobile run build",
+    "mobile:lint": "npm --prefix apps/mobile run lint",
+    "feishu:init": "tsx pipelines/feishu-sync.ts init",
+    "feishu:sync": "tsx pipelines/feishu-sync.ts sync",
     "audit": "tsx pipelines/audit.ts",
     "lint": "tsc --noEmit",
-    "test": "tsx --test content/reading/filters.test.ts apps/miniprogram/src/utils/richtext.test.ts apps/miniprogram/src/utils/catalog.test.ts apps/miniprogram/src/utils/quoteCard.test.ts",
-    "clean": "rm -rf dist apps/miniprogram/dist"
+    "test": "tsx --test content/reading/filters.test.ts apps/web/src/utils/mobileRedirect.test.ts apps/mobile/src/utils/richtext.test.ts apps/mobile/src/utils/catalog.test.ts apps/mobile/src/utils/quoteCard.test.ts apps/mobile/src/utils/feishuCloud.test.ts pipelines/feishu-sync.test.ts",
+    "clean": "rm -rf dist apps/mobile/dist"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
