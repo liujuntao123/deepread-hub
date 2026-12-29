@@ -101,8 +101,33 @@ async function main() {
     console.log('dist/ 尚未构建（可运行 npm run build 后复查）');
   }
 
-  // 2. Verify Git boundary
-  console.log('\n--- 2. Git 同步边界检查 ---');
+  // 2. Verify mini program build cleanliness & package budget
+  console.log('\n--- 2. 微信小程序构建纯净度与包体预算检查 ---');
+  const mpDistDir = path.join(root, 'apps', 'miniprogram', 'dist');
+  const mpDistFiles = await listFilesRecursive(mpDistDir);
+  if (mpDistFiles.length > 0) {
+    let totalMpBytes = 0;
+    for (const f of mpDistFiles) {
+      totalMpBytes += (await fs.stat(f)).size;
+      if (/\.(mp3|wav|mp4|mov)$/.test(f) || f.includes(`${path.sep}sources${path.sep}`)) {
+        errors.push(`小程序构建污染: apps/miniprogram/dist/ 包含禁止文件 ${path.relative(root, f)}`);
+      }
+    }
+    const mpKb = totalMpBytes / 1024;
+    if (totalMpBytes > 2 * 1024 * 1024) {
+      warnings.push(
+        `apps/miniprogram/dist/ 总大小 ${mpKb.toFixed(1)} KB 已超过微信小程序 2 MB 主包上限，请启用分包或远端加载`
+      );
+    }
+    console.log(
+      `apps/miniprogram/dist/ 检查通过：${mpDistFiles.length} 个文件，合计 ${mpKb.toFixed(1)} KB（主包上限 2048 KB）`
+    );
+  } else {
+    console.log('apps/miniprogram/dist/ 尚未构建（可运行 npm run mp:build 后复查）');
+  }
+
+  // 3. Verify Git boundary
+  console.log('\n--- 3. Git 同步边界检查 ---');
   try {
     const { stdout } = await execFileAsync('git', ['status', '--short']);
     const lines = stdout
@@ -115,6 +140,11 @@ async function main() {
       return (
         /(^|\/)\.cache\//.test(target) ||
         /^artifacts\/sources\//.test(target) ||
+        /project\.private\.config\.json$/.test(target) ||
+        /\.ci\.local\.json$/.test(target) ||
+        /\.key$/.test(target) ||
+        /:Zone\.Identifier$/.test(target) ||
+        /\/\.swc\//.test(target) ||
         /\.(mp3|wav|ogg|mp4|mov)$/.test(target)
       );
     });

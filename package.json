@@ -7,10 +7,16 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "mp:dev": "npm --prefix apps/miniprogram run dev:weapp",
+    "mp:build": "npm --prefix apps/miniprogram run build:weapp",
+    "mp:lint": "npm --prefix apps/miniprogram run lint",
+    "mp:ci:check": "node apps/miniprogram/scripts/ci.mjs check",
+    "mp:preview": "node apps/miniprogram/scripts/ci.mjs preview",
+    "mp:upload": "node apps/miniprogram/scripts/ci.mjs upload",
     "audit": "tsx pipelines/audit.ts",
     "lint": "tsc --noEmit",
-    "test": "tsx --test content/reading/filters.test.ts",
-    "clean": "rm -rf dist"
+    "test": "tsx --test content/reading/filters.test.ts apps/miniprogram/src/utils/richtext.test.ts apps/miniprogram/src/utils/catalog.test.ts apps/miniprogram/src/utils/quoteCard.test.ts",
+    "clean": "rm -rf dist apps/miniprogram/dist"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",

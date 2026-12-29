@@ -9,3 +9,13 @@ coverage/
 
 # Local-only raw book sources
 artifacts/sources/
+
+# Mini program local build artifacts, CI secrets, and private IDE config
+apps/miniprogram/dist/
+apps/miniprogram/node_modules/
+apps/miniprogram/.swc/
+apps/miniprogram/project.private.config.json
+apps/miniprogram/.ci.local.json
+apps/miniprogram/.ci-preview.*
+apps/miniprogram/*.key
+*:Zone.Identifier

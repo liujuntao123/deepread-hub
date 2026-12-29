@@ -23,11 +23,11 @@
     "noEmit": true
   },
   "include": [
-    "apps/**/*.ts",
-    "apps/**/*.tsx",
+    "apps/web/**/*.ts",
+    "apps/web/**/*.tsx",
     "content/**/*.ts",
     "pipelines/**/*.ts",
     "vite.config.ts"
   ],
-  "exclude": ["dist", "node_modules"]
+  "exclude": ["dist", "node_modules", "apps/miniprogram"]
 }

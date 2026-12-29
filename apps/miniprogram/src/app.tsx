@@ -1,0 +1,11 @@
+import type { PropsWithChildren } from 'react';
+import { useLaunch } from '@tarojs/taro';
+import './app.scss';
+
+export default function App({ children }: PropsWithChildren) {
+  useLaunch(() => {
+    // Mini program lifecycle entry
+  });
+
+  return children;
+}
