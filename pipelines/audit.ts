@@ -83,8 +83,8 @@ async function main() {
     );
   }
 
-  // 1. Verify public Web + isomorphic mobile /m/ bundle cleanliness
-  console.log('\n--- 1. Web 静态站（含 /m/ 移动端同构入口）构建纯净度检查 ---');
+  // 1. Verify public Web + isomorphic mobile /m/ + static JSON /api/ bundle cleanliness
+  console.log('\n--- 1. Web 静态站（含 /m/ 移动端与 /api/ 静态接口）构建纯净度检查 ---');
   const distFiles = await listFilesRecursive(path.join(root, 'dist'));
   if (distFiles.length > 0) {
     let totalDistBytes = 0;
@@ -95,11 +95,23 @@ async function main() {
       }
     }
     const mobileEntryOk = await pathExists(path.join(root, 'dist', 'm', 'index.html'));
+    const apiCatalogOk = await pathExists(path.join(root, 'dist', 'api', 'catalog.json'));
+    let missingApiBooks = 0;
+    for (const book of BOOKS_CATALOG) {
+      if (!(await pathExists(path.join(root, 'dist', 'api', 'books', `${book.slug}.json`)))) {
+        missingApiBooks += 1;
+      }
+    }
     if (!mobileEntryOk) {
       warnings.push('dist/m/index.html 不存在（请通过 npm run build 同步装配移动端同构入口）');
     }
+    if (!apiCatalogOk || missingApiBooks > 0) {
+      warnings.push(
+        `dist/api/ 静态接口不完整（catalog.json=${apiCatalogOk ? '✓' : '✗'}，缺失单书 JSON=${missingApiBooks}）`
+      );
+    }
     console.log(
-      `dist/ 检查通过：${distFiles.length} 个文件，合计 ${(totalDistBytes / 1024).toFixed(1)} KB（/m/ 移动端入口：${mobileEntryOk ? '已装配' : '缺失'}）`
+      `dist/ 检查通过：${distFiles.length} 个文件，合计 ${(totalDistBytes / 1024).toFixed(1)} KB（/m/：${mobileEntryOk ? '已装配' : '缺失'}，/api/：${apiCatalogOk && missingApiBooks === 0 ? `${BOOKS_CATALOG.length}部就绪` : '不完整'}）`
     );
   } else {
     console.log('dist/ 尚未构建（可运行 npm run build 后复查）');

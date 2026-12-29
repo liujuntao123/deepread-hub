@@ -51,11 +51,7 @@ jobs:
 
       - name: Build isomorphic mobile bundle
         env:
-          FEISHU_READER_APP_ID: ${{ secrets.FEISHU_READER_APP_ID }}
-          FEISHU_READER_APP_SECRET: ${{ secrets.FEISHU_READER_APP_SECRET }}
-          FEISHU_BASE_TOKEN: ${{ secrets.FEISHU_BASE_TOKEN }}
-          FEISHU_BOOKS_TABLE_ID: ${{ secrets.FEISHU_BOOKS_TABLE_ID }}
-          FEISHU_ARTICLES_TABLE_ID: ${{ secrets.FEISHU_ARTICLES_TABLE_ID }}
+          REMOTE_API_ORIGIN: ${{ vars.REMOTE_API_ORIGIN || 'https://deepread-hub.aizhi.site' }}
         run: npm --prefix apps/mobile run build
 
       - name: Install Capacitor Android wrapper dependencies

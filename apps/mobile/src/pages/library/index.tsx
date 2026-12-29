@@ -16,12 +16,13 @@ import {
   type BookCatalogMeta,
   type CloudSyncSnapshot,
 } from '../../data/books';
-import {
-  clearRuntimeFeishuConfig,
-  resolveFeishuReaderConfig,
-  saveRuntimeFeishuConfig,
-} from '../../utils/feishuCloud';
 import { stripInlineMarkdown } from '../../utils/quoteCard';
+import {
+  clearCustomApiOrigin,
+  DEFAULT_REMOTE_API_ORIGIN,
+  resolveRemoteApiOrigin,
+  saveCustomApiOrigin,
+} from '../../utils/remoteSync';
 import {
   applyThemeNavigationBar,
   getMostRecentBookSlug,
@@ -61,12 +62,7 @@ export default function LibraryPage() {
   const [notesTab, setNotesTab] = useState<'highlights' | 'bookmarks'>('highlights');
   const [cloudSheetOpen, setCloudSheetOpen] = useState(false);
   const [cloudConfigOpen, setCloudConfigOpen] = useState(false);
-
-  const [cfgAppId, setCfgAppId] = useState('');
-  const [cfgAppSecret, setCfgAppSecret] = useState('');
-  const [cfgBaseToken, setCfgBaseToken] = useState('');
-  const [cfgBooksTableId, setCfgBooksTableId] = useState('');
-  const [cfgArticlesTableId, setCfgArticlesTableId] = useState('');
+  const [cfgOrigin, setCfgOrigin] = useState('');
 
   const [sharePayload, setSharePayload] = useState<ShareCardPayload | null>(null);
   const [theme, setTheme] = useState<ThemeMode>('light');
@@ -79,8 +75,7 @@ export default function LibraryPage() {
       setBooks(getActiveBookMetas());
       setCloudSnap(getCloudSyncSnapshot());
     };
-    const unsubscribe = subscribeBooksChange(refreshStore);
-    return unsubscribe;
+    return subscribeBooksChange(refreshStore);
   }, []);
 
   useDidShow(() => {
@@ -110,65 +105,50 @@ export default function LibraryPage() {
   };
 
   const handleOpenCloudSheet = () => {
-    const resolved = resolveFeishuReaderConfig();
-    setCfgAppId(resolved.appId);
-    setCfgAppSecret(resolved.appSecret);
-    setCfgBaseToken(resolved.baseToken);
-    setCfgBooksTableId(resolved.booksTableId);
-    setCfgArticlesTableId(resolved.articlesTableId);
-    setCloudConfigOpen(!cloudSnap.configured);
+    setCfgOrigin(resolveRemoteApiOrigin());
+    setCloudConfigOpen(false);
     setCloudSheetOpen(true);
   };
 
   const handleSyncCloudNow = async () => {
     if (cloudSnap.status === 'syncing') return;
     try {
-      const res = await triggerCloudSync();
+      const res = await triggerCloudSync({ bustCache: true });
       Taro.showToast({
         title:
-          res.updatedBooks > 0
-            ? `同步完成：更新 ${res.updatedBooks} 部，共 ${res.totalBooks} 部`
-            : `已是最新：共 ${res.totalBooks} 部云端书目`,
+          res.downloadedBooks > 0
+            ? `已更新 ${res.downloadedBooks} 部，共 ${res.totalBooks} 部书目`
+            : `已是最新（共 ${res.totalBooks} 部书目）`,
         icon: 'none',
         duration: 2000,
       });
     } catch (err) {
-      const msg = err instanceof Error ? err.message : '同步失败，请检查网络或配置';
+      const msg = err instanceof Error ? err.message : '同步失败，请稍后重试';
       Taro.showToast({
         title: msg.slice(0, 42),
         icon: 'none',
-        duration: 2600,
+        duration: 2400,
       });
     }
   };
 
-  const handleSaveCloudConfigAndSync = async () => {
-    saveRuntimeFeishuConfig({
-      appId: cfgAppId,
-      appSecret: cfgAppSecret,
-      baseToken: cfgBaseToken,
-      booksTableId: cfgBooksTableId,
-      articlesTableId: cfgArticlesTableId,
-    });
+  const handleSaveOriginAndSync = async () => {
+    saveCustomApiOrigin(cfgOrigin);
     setCloudSnap(getCloudSyncSnapshot());
     await handleSyncCloudNow();
   };
 
-  const handleResetCloudConfig = () => {
-    clearRuntimeFeishuConfig();
-    const resolved = resolveFeishuReaderConfig();
-    setCfgAppId(resolved.appId);
-    setCfgAppSecret(resolved.appSecret);
-    setCfgBaseToken(resolved.baseToken);
-    setCfgBooksTableId(resolved.booksTableId);
-    setCfgArticlesTableId(resolved.articlesTableId);
+  const handleResetOrigin = () => {
+    clearCustomApiOrigin();
+    const resolved = resolveRemoteApiOrigin();
+    setCfgOrigin(resolved);
     setCloudSnap(getCloudSyncSnapshot());
-    Taro.showToast({ title: '已恢复默认数据源配置', icon: 'none', duration: 1500 });
+    Taro.showToast({ title: '已恢复默认站点源', icon: 'none', duration: 1400 });
   };
 
   const handleClearCloudCache = () => {
     clearCloudBooks();
-    Taro.showToast({ title: '已切回随包内置书库', icon: 'none', duration: 1500 });
+    Taro.showToast({ title: '已切回随包内置书库', icon: 'none', duration: 1400 });
   };
 
   const handleCycleTheme = () => {
@@ -249,7 +229,7 @@ export default function LibraryPage() {
             onClick={handleOpenCloudSheet}
           >
             <SwissIcon name='cloud' size='md' />
-            {cloudSnap.cloudBookCount > 0 ? (
+            {cloudSnap.remoteBookCount > 0 ? (
               <View className='cloud-status-dot is-online' />
             ) : cloudSnap.status === 'error' ? (
               <View className='cloud-status-dot is-error' />
@@ -352,7 +332,7 @@ export default function LibraryPage() {
         <View className='catalog-header'>
           <Text className='catalog-header-title font-index'>
             全部专栏 · {books.length} 部
-            {cloudSnap.cloudBookCount > 0 ? ' · 已同步飞书云端' : ''}
+            {cloudSnap.remoteBookCount > 0 ? ' · 已同步最新' : ''}
           </Text>
           <View
             className='catalog-filter-link'
@@ -443,7 +423,7 @@ export default function LibraryPage() {
         </View>
       </View>
 
-      {/* Bottom Sheet: Feishu Cloud Sync & Read-Only Reader Config */}
+      {/* Bottom Sheet: Cloud Book Sync (Web APP Static JSON API) */}
       {cloudSheetOpen ? (
         <View className='sheet-overlay' catchMove>
           <View
@@ -456,11 +436,9 @@ export default function LibraryPage() {
             </View>
             <View className='sheet-head'>
               <View className='sheet-title-wrap'>
-                <Text className='sheet-title'>飞书云端书库同步</Text>
+                <Text className='sheet-title'>云端书库同步</Text>
                 <Text className='sheet-subtitle font-index'>
-                  {cloudSnap.isNative
-                    ? 'Android 原生直连（只读权限密钥）'
-                    : '移动端 Web 模式（当前使用随包离线书库）'}
+                  直连 Web 站静态数据接口 · 按哈希增量更新
                 </Text>
               </View>
               <View
@@ -476,10 +454,10 @@ export default function LibraryPage() {
               <View className='cloud-sheet-body safe-bottom'>
                 <View className='cloud-status-card'>
                   <View className='cloud-stat-row'>
-                    <Text className='cloud-stat-label'>当前书目来源</Text>
+                    <Text className='cloud-stat-label'>当前书目状态</Text>
                     <Text className='cloud-stat-val font-index'>
-                      {cloudSnap.cloudBookCount > 0
-                        ? `飞书云端 ${cloudSnap.cloudBookCount} 部（离线已缓存）`
+                      {cloudSnap.remoteBookCount > 0
+                        ? `已同步 ${cloudSnap.remoteBookCount} 部（支持离线阅读）`
                         : `随包内置 ${cloudSnap.totalBookCount} 部`}
                     </Text>
                   </View>
@@ -490,27 +468,19 @@ export default function LibraryPage() {
                     </Text>
                   </View>
                   <View className='cloud-stat-row'>
-                    <Text className='cloud-stat-label'>数据源配置</Text>
+                    <Text className='cloud-stat-label'>数据源站点</Text>
                     <Text className='cloud-stat-val font-index'>
-                      {cloudSnap.configured ? '已配置只读凭据' : '待填写只读凭据'}
+                      {cloudSnap.sourceOrigin.replace(/^https?:\/\//, '')}
                     </Text>
                   </View>
                   {cloudSnap.lastError ? (
                     <View className='cloud-error-box'>
                       <Text className='cloud-error-text'>
-                        上次同步提示：{cloudSnap.lastError}
+                        上次检查提示：{cloudSnap.lastError}
                       </Text>
                     </View>
                   ) : null}
                 </View>
-
-                {!cloudSnap.isNative ? (
-                  <View className='cloud-notice-box'>
-                    <Text className='cloud-notice-text'>
-                      浏览器环境受飞书 Open API 跨域限制，云端直连仅在 Android APK 客户端内生效；移动端网页将始终展示最新发布的离线书库。
-                    </Text>
-                  </View>
-                ) : null}
 
                 <View className='cloud-actions-row'>
                   <View
@@ -520,11 +490,11 @@ export default function LibraryPage() {
                   >
                     <SwissIcon name='refresh' size='sm' />
                     <Text className='cloud-primary-btn-text'>
-                      {cloudSnap.status === 'syncing' ? '同步中...' : '立即从飞书同步'}
+                      {cloudSnap.status === 'syncing' ? '检查更新中...' : '立即检查更新'}
                     </Text>
                   </View>
 
-                  {cloudSnap.cloudBookCount > 0 ? (
+                  {cloudSnap.remoteBookCount > 0 ? (
                     <View
                       className='cloud-secondary-btn'
                       hoverClass='is-pressed'
@@ -541,7 +511,7 @@ export default function LibraryPage() {
                   onClick={() => setCloudConfigOpen((prev) => !prev)}
                 >
                   <Text className='cloud-config-toggle-text'>
-                    只读飞书数据源配置（本机覆盖）
+                    自定义数据源站点（可选）
                   </Text>
                   <SwissIcon
                     name={cloudConfigOpen ? 'chevron-up' : 'chevron-down'}
@@ -552,57 +522,16 @@ export default function LibraryPage() {
                 {cloudConfigOpen ? (
                   <View className='cloud-config-form'>
                     <Text className='cloud-form-hint'>
-                      请仅使用授予「bitable:app:readonly / 可阅读」的专用只读应用凭据，切勿填入具备写入或聊天权限的主应用密钥。
+                      默认直接拉取 {DEFAULT_REMOTE_API_ORIGIN}/api/catalog.json；仅当切换镜像域名或测试环境时才需修改。
                     </Text>
 
                     <View className='cloud-field'>
-                      <Text className='cloud-field-label font-index'>只读 App ID</Text>
+                      <Text className='cloud-field-label font-index'>Web 站点域名</Text>
                       <Input
                         className='cloud-field-input font-index'
-                        value={cfgAppId}
-                        onInput={(e) => setCfgAppId(e.detail.value)}
-                        placeholder='cli_xxxxxxxxxxxxxxxx'
-                      />
-                    </View>
-
-                    <View className='cloud-field'>
-                      <Text className='cloud-field-label font-index'>只读 App Secret</Text>
-                      <Input
-                        className='cloud-field-input font-index'
-                        password
-                        value={cfgAppSecret}
-                        onInput={(e) => setCfgAppSecret(e.detail.value)}
-                        placeholder='填入只读应用 App Secret'
-                      />
-                    </View>
-
-                    <View className='cloud-field'>
-                      <Text className='cloud-field-label font-index'>Base Token</Text>
-                      <Input
-                        className='cloud-field-input font-index'
-                        value={cfgBaseToken}
-                        onInput={(e) => setCfgBaseToken(e.detail.value)}
-                        placeholder='多维表格 base_token'
-                      />
-                    </View>
-
-                    <View className='cloud-field'>
-                      <Text className='cloud-field-label font-index'>书目总表 Table ID</Text>
-                      <Input
-                        className='cloud-field-input font-index'
-                        value={cfgBooksTableId}
-                        onInput={(e) => setCfgBooksTableId(e.detail.value)}
-                        placeholder='tblxxxxxxxxxxxxxx'
-                      />
-                    </View>
-
-                    <View className='cloud-field'>
-                      <Text className='cloud-field-label font-index'>连载专栏 Table ID</Text>
-                      <Input
-                        className='cloud-field-input font-index'
-                        value={cfgArticlesTableId}
-                        onInput={(e) => setCfgArticlesTableId(e.detail.value)}
-                        placeholder='tblxxxxxxxxxxxxxx'
+                        value={cfgOrigin}
+                        onInput={(e) => setCfgOrigin(e.detail.value)}
+                        placeholder={DEFAULT_REMOTE_API_ORIGIN}
                       />
                     </View>
 
@@ -610,14 +539,14 @@ export default function LibraryPage() {
                       <View
                         className='cloud-secondary-btn'
                         hoverClass='is-pressed'
-                        onClick={handleResetCloudConfig}
+                        onClick={handleResetOrigin}
                       >
                         <Text className='cloud-secondary-btn-text'>恢复默认</Text>
                       </View>
                       <View
                         className='cloud-primary-btn'
                         hoverClass='is-pressed'
-                        onClick={handleSaveCloudConfigAndSync}
+                        onClick={handleSaveOriginAndSync}
                       >
                         <Text className='cloud-primary-btn-text'>保存并同步</Text>
                       </View>

@@ -5,17 +5,8 @@ import prodConfig from './prod';
 
 export default defineConfig<'webpack5'>(async (merge) => {
   const contentDir = path.resolve(__dirname, '../../../content');
-
-  // Optional build-time read-only Feishu Bitable cloud sync config (injected in APK CI via Secrets).
-  // Never commit real AppSecrets into source control.
-  const feishuCloudEnv = {
-    appId: process.env.FEISHU_READER_APP_ID || '',
-    appSecret: process.env.FEISHU_READER_APP_SECRET || '',
-    baseToken: process.env.FEISHU_BASE_TOKEN || '',
-    booksTableId: process.env.FEISHU_BOOKS_TABLE_ID || '',
-    articlesTableId: process.env.FEISHU_ARTICLES_TABLE_ID || '',
-    apiBase: process.env.FEISHU_API_BASE || 'https://open.feishu.cn',
-  };
+  const remoteApiOrigin =
+    process.env.REMOTE_API_ORIGIN || 'https://deepread-hub.aizhi.site';
 
   const baseConfig: UserConfigExport<'webpack5'> = {
     projectName: 'deepread-hub-mobile',
@@ -31,7 +22,7 @@ export default defineConfig<'webpack5'>(async (merge) => {
     outputRoot: 'dist',
     plugins: [],
     defineConstants: {
-      __FEISHU_CLOUD_ENV__: JSON.stringify(feishuCloudEnv),
+      __REMOTE_API_ORIGIN__: JSON.stringify(remoteApiOrigin),
     },
     copy: {
       patterns: [],

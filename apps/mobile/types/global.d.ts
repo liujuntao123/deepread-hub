@@ -4,11 +4,4 @@ declare module '*.png';
 declare module '*.jpg';
 declare module '*.svg';
 
-declare const __FEISHU_CLOUD_ENV__: {
-  appId: string;
-  appSecret: string;
-  baseToken: string;
-  booksTableId: string;
-  articlesTableId: string;
-  apiBase: string;
-};
+declare const __REMOTE_API_ORIGIN__: string;

@@ -1,17 +1,15 @@
 import { BOOKS_CATALOG, DEFAULT_BOOK_SLUG } from '@content/reading/registry';
 import { filterBooks, getBookBySlug, getBookCategories } from '@content/reading/filters';
 import type { BookCatalogMeta, BookEntry, BookReadingDataset } from '@content/reading/types';
+import { isCapacitorNative } from '../utils/http';
 import {
-  clearCloudBooksCache,
-  isFeishuReaderConfigured,
-  loadCloudBooksCache,
+  clearRemoteBooksCache,
+  loadRemoteBooksCache,
   mergeCatalogBooks,
-  resolveFeishuReaderConfig,
-  syncBooksFromFeishu,
-  type FeishuReaderConfig,
-  type FeishuSyncResult,
-} from '../utils/feishuCloud';
-import { isCapacitorNative } from '../utils/platform';
+  resolveRemoteApiOrigin,
+  syncBooksFromWebApi,
+  type RemoteSyncResult,
+} from '../utils/remoteSync';
 
 export { BOOKS_CATALOG, DEFAULT_BOOK_SLUG, filterBooks, getBookCategories };
 export type { BookCatalogMeta, BookEntry, BookReadingDataset };
@@ -19,9 +17,9 @@ export type { BookCatalogMeta, BookEntry, BookReadingDataset };
 export interface CloudSyncSnapshot {
   status: 'idle' | 'syncing' | 'synced' | 'error';
   syncedAt: number | null;
-  cloudBookCount: number;
+  remoteBookCount: number;
   totalBookCount: number;
-  configured: boolean;
+  sourceOrigin: string;
   isNative: boolean;
   lastError: string | null;
 }
@@ -30,14 +28,14 @@ type BooksListener = () => void;
 
 const listeners = new Set<BooksListener>();
 
-let cachedCloud = loadCloudBooksCache();
+let cachedRemote = loadRemoteBooksCache();
 let activeBooks: BookEntry[] = mergeCatalogBooks(
   BOOKS_CATALOG,
-  cachedCloud?.books || []
+  cachedRemote?.books || []
 );
-let syncStatus: CloudSyncSnapshot['status'] = cachedCloud ? 'synced' : 'idle';
+let syncStatus: CloudSyncSnapshot['status'] = cachedRemote ? 'synced' : 'idle';
 let lastSyncError: string | null = null;
-let inflightSync: Promise<FeishuSyncResult> | null = null;
+let inflightSync: Promise<RemoteSyncResult> | null = null;
 
 function notifyListeners(): void {
   listeners.forEach((fn) => {
@@ -80,38 +78,42 @@ export function subscribeBooksChange(listener: BooksListener): () => void {
 }
 
 export function getCloudSyncSnapshot(): CloudSyncSnapshot {
-  const cfg = resolveFeishuReaderConfig();
   return {
     status: syncStatus,
-    syncedAt: cachedCloud?.syncedAt ?? null,
-    cloudBookCount: cachedCloud?.books.length ?? 0,
+    syncedAt: cachedRemote?.syncedAt ?? null,
+    remoteBookCount: cachedRemote?.books.length ?? 0,
     totalBookCount: activeBooks.length,
-    configured: isFeishuReaderConfigured(cfg),
+    sourceOrigin: resolveRemoteApiOrigin(),
     isNative: isCapacitorNative(),
     lastError: lastSyncError,
   };
 }
 
 export async function triggerCloudSync(options?: {
-  config?: Partial<FeishuReaderConfig>;
+  origin?: string;
   silent?: boolean;
-}): Promise<FeishuSyncResult> {
+  bustCache?: boolean;
+}): Promise<RemoteSyncResult> {
   if (inflightSync) return inflightSync;
 
   syncStatus = 'syncing';
   lastSyncError = null;
   notifyListeners();
 
-  inflightSync = syncBooksFromFeishu({
-    config: options?.config,
-    previousCache: cachedCloud,
+  inflightSync = syncBooksFromWebApi({
+    bundledBooks: BOOKS_CATALOG,
+    origin: options?.origin,
+    previousCache: cachedRemote,
     persist: true,
+    bustCache: options?.bustCache ?? !options?.silent,
   })
     .then((result) => {
-      cachedCloud = {
+      cachedRemote = {
         books: result.books,
         hashesBySlug: result.hashesBySlug,
+        catalogHash: result.catalogHash,
         syncedAt: result.syncedAt,
+        sourceOrigin: result.sourceOrigin,
       };
       activeBooks = mergeCatalogBooks(BOOKS_CATALOG, result.books);
       syncStatus = 'synced';
@@ -127,12 +129,13 @@ export async function triggerCloudSync(options?: {
         throw err;
       }
       return {
-        books: cachedCloud?.books || [],
-        hashesBySlug: cachedCloud?.hashesBySlug || {},
+        books: cachedRemote?.books || [],
+        hashesBySlug: cachedRemote?.hashesBySlug || {},
+        catalogHash: cachedRemote?.catalogHash || '',
         totalBooks: activeBooks.length,
-        updatedBooks: 0,
-        syncedAt: cachedCloud?.syncedAt || 0,
-        fetchedArticlesTable: false,
+        downloadedBooks: 0,
+        syncedAt: cachedRemote?.syncedAt || 0,
+        sourceOrigin: resolveRemoteApiOrigin(options?.origin),
       };
     })
     .finally(() => {
@@ -143,8 +146,8 @@ export async function triggerCloudSync(options?: {
 }
 
 export function clearCloudBooks(): void {
-  clearCloudBooksCache();
-  cachedCloud = null;
+  clearRemoteBooksCache();
+  cachedRemote = null;
   activeBooks = BOOKS_CATALOG;
   syncStatus = 'idle';
   lastSyncError = null;
@@ -152,13 +155,10 @@ export function clearCloudBooks(): void {
 }
 
 /**
- * Automatically triggers a silent background Feishu Bitable sync on Android APK cold start
- * when read-only credentials are configured. Safe no-op on mobile Web browsers (CORS) or
- * when offline.
+ * Automatically checks the Web APP static JSON API silently on app launch
+ * so newly published books appear without reinstalling the APK.
  */
 export function maybeAutoSyncCloudBooks(): void {
   if (!isCapacitorNative()) return;
-  const cfg = resolveFeishuReaderConfig();
-  if (!isFeishuReaderConfigured(cfg)) return;
-  triggerCloudSync({ silent: true }).catch(() => {});
+  triggerCloudSync({ silent: true, bustCache: false }).catch(() => {});
 }

@@ -5,17 +5,16 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "npm run mobile:build && vite build && node pipelines/assemble-dist.mjs",
+    "build": "node pipelines/build-all.mjs",
     "build:web": "vite build",
+    "build:api": "tsx pipelines/export-static-api.ts",
     "preview": "vite preview",
     "mobile:dev": "npm --prefix apps/mobile run dev",
     "mobile:build": "npm --prefix apps/mobile run build",
     "mobile:lint": "npm --prefix apps/mobile run lint",
-    "feishu:init": "tsx pipelines/feishu-sync.ts init",
-    "feishu:sync": "tsx pipelines/feishu-sync.ts sync",
     "audit": "tsx pipelines/audit.ts",
     "lint": "tsc --noEmit",
-    "test": "tsx --test content/reading/filters.test.ts apps/web/src/utils/mobileRedirect.test.ts apps/mobile/src/utils/richtext.test.ts apps/mobile/src/utils/catalog.test.ts apps/mobile/src/utils/quoteCard.test.ts apps/mobile/src/utils/feishuCloud.test.ts pipelines/feishu-sync.test.ts",
+    "test": "tsx --test content/reading/filters.test.ts apps/web/src/utils/mobileRedirect.test.ts apps/mobile/src/utils/richtext.test.ts apps/mobile/src/utils/catalog.test.ts apps/mobile/src/utils/quoteCard.test.ts apps/mobile/src/utils/remoteSync.test.ts pipelines/export-static-api.test.ts",
     "clean": "rm -rf dist apps/mobile/dist"
   },
   "dependencies": {
