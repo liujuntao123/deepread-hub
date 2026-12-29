@@ -103,14 +103,26 @@ jobs:
           chmod +x gradlew
           if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASS" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASS" ]; then
             echo "Keystore secrets detected -> building signed Release APK"
-            echo "$KEYSTORE_B64" | base64 -d > app/release-keystore.jks
+            trap 'rm -f app/release-keystore.jks' EXIT
+            echo "$KEYSTORE_B64" | tr -d '\n\r ' | base64 -d > app/release-keystore.jks
             ./gradlew assembleRelease \
               -Pandroid.injected.signing.store.file="$(pwd)/app/release-keystore.jks" \
               -Pandroid.injected.signing.store.password="$KEYSTORE_PASS" \
               -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
               -Pandroid.injected.signing.key.password="$KEY_PASS"
             rm -f app/release-keystore.jks
-            APK_SRC=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
+            APK_SRC=$(find app/build/outputs/apk/release -name "*.apk" ! -name "*-unsigned.apk" | head -n 1)
+            if [ -z "$APK_SRC" ]; then
+              echo "ERROR: Expected signed Release APK not found in app/build/outputs/apk/release" >&2
+              ls -la app/build/outputs/apk/release || true
+              exit 1
+            fi
+            APKSIGNER=$(find "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools" -name "apksigner" | sort -V | tail -n 1)
+            if [ -z "$APKSIGNER" ]; then
+              echo "ERROR: apksigner not found under Android SDK build-tools" >&2
+              exit 1
+            fi
+            "$APKSIGNER" verify --verbose --print-certs "$APK_SRC"
             BUILD_FLAVOR="release"
           else
             echo "No signing secrets configured -> building installable Debug APK"
@@ -149,12 +161,18 @@ jobs:
             IS_ROLLING=true
           fi
 
+          if [ "${BUILD_FLAVOR}" = "release" ]; then
+            SIGN_NOTE="已使用固定正式证书签名，后续版本可直接覆盖安装并保留本地阅读进度、书签与划线笔记（首次从旧 Debug 版切换时需先卸载旧版一次）。"
+          else
+            SIGN_NOTE="当前为 Debug 构建，直接下载下方 \`.apk\` 文件到安卓手机安装即可离线阅读全部深度解读专栏。"
+          fi
+
           RELEASE_NOTES=$(printf '%s\n' \
             "- **安装包**：\`${APK_NAME}\`（\`${BUILD_FLAVOR}\` 构建）" \
             "- **版本 / 构建号**：\`v${APP_VER}\`（versionCode \`${APP_CODE}\`）" \
             "- **对应提交**：\`${SHORT_SHA}\`" \
             "" \
-            "直接下载下方 \`.apk\` 文件到安卓手机安装即可离线阅读全部深度解读专栏。")
+            "${SIGN_NOTE}")
 
           if [ "$IS_ROLLING" = true ]; then
             git tag -f "$RELEASE_TAG" "$GITHUB_SHA"

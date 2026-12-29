@@ -13,11 +13,13 @@
 1. 推送 `content/reading/**`、`apps/miniprogram/**` 或 `apps/android/**` 到 `main`，或在 GitHub 仓库的 **Actions → Build Android APK** 页面点击 **Run workflow** 手动触发。
 2. 构建完成后会自动发布到 **GitHub Releases**（`main` 分支默认持续更新 `android-latest`，打 `v*` 标签则归档对应正式版本 Release），直接在手机浏览器打开仓库 Releases 页面点击 `.apk` 即可下载安装；同时也会保留一份 Actions Artifact 备份。
 
-## 可选：配置正式签名（支持覆盖升级不丢本地记录）
+## 正式签名配置（支持覆盖升级保留本地记录）
 
-默认无密钥时流水线会产出可直接安装的 Debug APK；如需正式签名的 Release APK，可在 GitHub 仓库 **Settings → Secrets and variables → Actions** 中添加以下 4 个 Secret（未配置时自动回退 Debug 构建）：
+在 GitHub 仓库 **Settings → Secrets and variables → Actions** 中配置以下 4 个 Secret 后，流水线将自动构建正式签名的 Release APK 并通过 `apksigner verify` 校验签名完整性（未配置时自动回退为 Debug APK）：
 
-- `ANDROID_KEYSTORE_BASE64`：`.jks` 证书文件的 Base64 编码
+- `ANDROID_KEYSTORE_BASE64`：`.keystore` / `.jks` 证书文件的 Base64 编码
 - `ANDROID_KEYSTORE_PASSWORD`：Keystore 密码
 - `ANDROID_KEY_ALIAS`：密钥别名
 - `ANDROID_KEY_PASSWORD`：密钥密码
+
+使用同一证书签名的 Release APK 可在手机上直接覆盖安装升级，保留本地阅读进度、书签与划线笔记；首次从 Debug 构建切换为 Release 构建前需先卸载旧的 Debug 安装包一次。
