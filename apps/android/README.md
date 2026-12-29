@@ -5,7 +5,7 @@
 ## 构建架构
 
 - 前端代码与内容单一事实源：复用 `apps/miniprogram/src/`（Taro H5 输出至 `apps/miniprogram/dist-h5/`）与 `content/reading/`，包含独立搜索筛选页、最近阅读续读卡、右侧悬浮工具组、段落划线笔记、暖纸护眼主题与 Canvas 2D 金句卡片。
-- 原生壳与能力桥接：`apps/android/capacitor.config.ts` 集成 Android 物理返回键、状态栏主题联动、系统原生分享与本地离线运行。
+- 原生壳与能力桥接：`apps/android/capacitor.config.json` 集成 Android 物理返回键、状态栏主题联动、系统原生分享与本地离线运行。
 - 云端流水线：[`.github/workflows/android-apk.yml`](../../.github/workflows/android-apk.yml) 在 GitHub `ubuntu-latest` 中自动执行构建、生成图标与开屏、打包 APK 并产出下载制品。
 
 ## 触发构建与下载 APK
